@@ -75,7 +75,7 @@ PANEL.pesan = v => {
             .join('')}</ul>${dafis([
             ...p.isi.map(([o, q]) => [`${Ob(o).n} × ${q}`, rp(Ob(o).h * q)]),
             ['<b class="tebal" style="color:var(--tinta)">Total</b>', `<b class="tebal">${rp(totP(p))}</b>`]
-        ])}<div>${aksiP(p, v)}</div>`
+        ])}<div>${aksiP(p, v)}</div>${kotakWa('pesan', v)}`
     ];
 };
 

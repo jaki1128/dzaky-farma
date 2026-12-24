@@ -109,6 +109,8 @@ A.konfirmasi = v => {
     const i = S.online.findIndex(o => o.kode === v);
     const o = S.online.splice(i, 1)[0];
     const k = daftarkan(pasienOnline(o), { asal: 'Online', kel: o.kel, kode: o.kode, unit: o.unit || unitKu() || D('ou' + o.kode, 'umum') });
+    /* rinciannya langsung terbuka, supaya nomornya bisa dikabarkan ke pasien */
+    S.panel = { j: 'kunj', v: String(k.id) };
     kabar(`${o.nama} dikonfirmasi di ${Un(k.unit).n}, nomor antrean ${k.no}.`);
 };
 

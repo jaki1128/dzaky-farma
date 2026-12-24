@@ -52,7 +52,7 @@ HAL.jual = {
                 <h2>Keranjang</h2>${l.length
             ? `<ul class="tumpuk">${l.map(([i, q]) => `<li class="baris ujung"><span>${Ob(i).n}<br><span class="redup kecil angka">${q} × ${rp(Ob(i).h)}</span></span><span class="baris" style="gap:6px">${btn('−', 'keranjang', i + '/-1', 'b2 pas', 'aria-label="Kurangi"')}<b class="angka" style="min-width:22px;text-align:center">${q}</b>${btn('+', 'keranjang', i + '/1', 'b2 pas', `aria-label="Tambah"${q >= Ob(i).stok ? ' disabled' : ''}`)}</span></li>`)
                 .join('')}</ul>
-                <p class="baris ujung" style="border-top:1px solid var(--garis);padding-top:14px"><span>Total</span><b class="besar">${rp(tot)}</b></p>${saring('jual.cara', [['Tunai', 'Tunai'], ['QRIS', 'QRIS'], ['Debit', 'Debit']], 'Tunai')}<div>${S.shift.buka ? btn('Terima pembayaran', 'bayarBebas') : btn('Buka shift dulu', 'tab', 'shift', 'b2')}</div>`
+                <p class="baris ujung" style="border-top:1px solid var(--garis);padding-top:14px"><span>Total</span><b class="besar">${rp(tot)}</b></p>${saring('jual.cara', [['Tunai', 'Tunai'], ['QRIS', 'QRIS'], ['Debit', 'Debit']], 'Tunai')}${D('jual.cara', 'Tunai') === 'QRIS' ? qrisContoh(tot) : ''}<div>${S.shift.buka ? btn('Terima pembayaran', 'bayarBebas') : btn('Buka shift dulu', 'tab', 'shift', 'b2')}</div>`
             : '<p class="redup">Belum ada barang dipilih.</p>'}</section></div>`;
     }
 };

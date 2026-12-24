@@ -115,7 +115,7 @@ const dialog = (h, c) => {
     d.open || d.showModal();
 };
 
-const kop = () => `<div class="kop"><svg aria-hidden="true"><use href="#lambang"/></svg><div><b>Dzaky Farma</b><p class="kecil redup">Jl. Sao Sao No. 238, Kota Kendari</p>
+const kop = () => `<div class="kop"><svg aria-hidden="true"><use href="#lambang"/></svg><div><b>Dzaky Farma</b><p class="kecil redup">${APOTEK.alamat}</p>
       </div>
     </div>`;
 

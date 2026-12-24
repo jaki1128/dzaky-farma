@@ -1599,6 +1599,21 @@ fieldset {
   text-underline-offset: 4px;
 }
 
+.duaT {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.tombol.polos {
+  background: #fff;
+  box-shadow: inset 0 0 0 1.5px var(--garis);
+}
+
+.tombol.polos:hover {
+  background: var(--es);
+}
+
 .kaki {
   background: var(--tinta);
   color: #d5e0ff;

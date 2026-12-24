@@ -1511,3 +1511,45 @@ dialog[open]::backdrop {
     font-size: 15px;
   }
 }
+
+/* kabar WhatsApp dan contoh QRIS */
+.kabarWa {
+  display: grid;
+  gap: 12px;
+}
+
+.kabarWa .obrol p {
+  max-width: 100%;
+}
+
+.qris {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  max-width: 280px;
+  padding: 14px 12px;
+  border: 1px solid var(--garis2);
+  border-radius: 18px;
+  background: #fff;
+  text-align: center;
+}
+
+.qris b {
+  font-weight: 600;
+}
+
+.qris .qr {
+  width: 100%;
+  max-width: 148px;
+  height: auto;
+  opacity: .5;
+}
+
+.cth {
+  padding: 5px 11px;
+  border-radius: 9px;
+  font-size: 15.5px;
+  background: var(--emas);
+  color: var(--tinta);
+  font-weight: 600;
+}
