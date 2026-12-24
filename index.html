@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Halaman depan Dzaky Farma</title>
+  <meta name="robots" content="noindex">
+  <meta name="description" content="Daftar berobat dari HP dan pantau giliran Anda dari mana saja.">
+  <meta property="og:title" content="Dzaky Farma">
+  <meta property="og:description" content="Daftar berobat dari HP dan pantau giliran Anda dari mana saja.">
+  <meta name="theme-color" content="#2430e4">
+  <link rel="icon" type="image/svg+xml" href="assets/gambar/logo.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <style>
+    /* perpindahan halus antarhalaman, harus dibaca sebelum berkas CSS lain */
+    @view-transition { navigation: auto; }
+    @media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
+  </style>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@500;600&family=Funnel+Sans:wght@400;500;600&family=League+Spartan:wght@700&display=swap">
+  <link rel="stylesheet" href="css/depan.css">
+  <script>if(!matchMedia('(prefers-reduced-motion:reduce)').matches&&!location.hash){document.documentElement.classList.add('buka');setTimeout(()=>document.documentElement.classList.remove('buka'),8000)}</script>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="lambang" viewBox="-145 -162 290 324">
+        <path fill="#fff" stroke="#000" stroke-width="4.2" d="M-8.5 -152.1A17 17 0 0 1 8.5 -152.1L127.5 -83.4A17 17 0 0 1 136.0 -68.7L136.0 68.7A17 17 0 0 1 127.5 83.4L8.5 152.1A17 17 0 0 1 -8.5 152.1L-127.5 83.4A17 17 0 0 1 -136.0 68.7L-136.0 -68.7A17 17 0 0 1 -127.5 -83.4Z"/>
+        <path fill="#2727dd" d="M-3.5 -146.2A7 7 0 0 1 3.5 -146.2L124.9 -76.2A7 7 0 0 1 128.4 -70.1L128.4 70.1A7 7 0 0 1 124.9 76.2L3.5 146.2A7 7 0 0 1 -3.5 146.2L-124.9 76.2A7 7 0 0 1 -128.4 70.1L-128.4 -70.1A7 7 0 0 1 -124.9 -76.2Z"/>
+        <g fill="#fff">
+          <path d="M113 -75.5Q113 -77.5 115 -76.6L121.8 -73.2Q123 -72.5 123 -71V71Q123 72.5 121.8 73.2L115 76.6Q113 77.5 113 75.5Z"/>
+          <path d="M113 -75.5Q113 -77.5 115 -76.6L121.8 -73.2Q123 -72.5 123 -71V71Q123 72.5 121.8 73.2L115 76.6Q113 77.5 113 75.5Z" transform="rotate(120)"/>
+          <path d="M113 -75.5Q113 -77.5 115 -76.6L121.8 -73.2Q123 -72.5 123 -71V71Q123 72.5 121.8 73.2L115 76.6Q113 77.5 113 75.5Z" transform="rotate(-120)"/>
+        </g>
+        <use href="#zf" fill="#efc325"/>
+      </symbol>
+      <path id="zf" transform="translate(-254.6 -185.7)" d="M268.8 93.0C269.3 92.9 270.2 93.6 270.4 94.2C270.6 94.9 270.3 95.9 270.1 96.7C270.0 97.5 269.9 98.4 269.6 99.2C269.3 99.9 268.9 100.7 268.4 101.4C267.9 102.1 267.3 102.6 266.8 103.3C266.2 103.9 265.7 104.5 265.1 105.1C264.6 105.8 264.1 106.5 263.6 107.1C263.0 107.8 262.5 108.4 262.0 109.0C261.5 109.7 261.1 110.4 260.6 111.1C260.1 111.8 259.4 112.3 258.9 113.0C258.4 113.7 258.1 114.4 257.6 115.1C257.1 115.8 256.6 116.4 256.1 117.1C255.6 117.8 255.1 118.5 254.7 119.2C254.2 119.8 253.7 120.5 253.2 121.2C252.7 121.9 252.3 122.6 251.8 123.2C251.3 123.9 250.8 124.6 250.3 125.2C249.8 125.9 249.3 126.6 248.8 127.3C248.4 128.0 247.9 128.7 247.4 129.3C247.0 130.0 246.4 130.7 246.0 131.4C245.5 132.0 245.0 132.7 244.5 133.4C244.1 134.1 243.6 134.8 243.1 135.5C242.6 136.2 242.2 136.9 241.7 137.5C241.2 138.2 240.7 138.9 240.2 139.6C239.8 140.2 239.3 141.0 238.9 141.6C238.4 142.3 237.9 143.0 237.5 143.7C237.0 144.4 236.5 145.1 236.0 145.8C235.5 146.4 235.1 147.1 234.6 147.8C234.2 148.5 233.7 149.2 233.3 149.9C232.8 150.6 232.3 151.3 231.8 152.0C231.3 152.6 230.9 153.3 230.4 154.0C230.0 154.7 229.5 155.4 229.0 156.1C228.6 156.8 228.1 157.5 227.7 158.2C227.2 158.9 226.7 159.6 226.2 160.3C225.8 160.9 225.4 161.7 224.9 162.4C224.5 163.1 224.1 163.8 223.6 164.5C223.2 165.2 222.7 165.9 222.2 166.6C221.8 167.3 221.4 168.0 220.9 168.7C220.5 169.5 220.0 170.2 219.6 170.9C219.2 171.6 218.7 172.3 218.3 173.0C217.8 173.7 217.4 174.4 217.0 175.1C216.5 175.8 216.1 176.5 215.7 177.3C215.3 178.0 214.8 178.7 214.5 179.5C214.2 180.2 213.7 181.2 213.9 181.8C214.2 182.5 215.1 183.0 215.8 183.4C216.5 183.8 217.4 183.9 218.2 184.1C219.0 184.3 219.9 184.5 220.7 184.6C221.5 184.8 222.3 185.0 223.1 185.2C223.9 185.4 224.7 185.6 225.5 185.8C226.3 186.0 227.1 186.2 227.9 186.5C228.7 186.7 229.5 187.1 230.3 187.3C231.1 187.5 231.9 187.7 232.7 187.9C233.5 188.2 234.3 188.5 235.1 188.8C235.9 189.1 236.7 189.3 237.5 189.6C238.3 189.8 239.1 190.0 239.9 190.2C240.7 190.5 241.4 190.9 242.2 191.1C243.0 191.4 243.8 191.7 244.6 191.9C245.4 192.2 246.2 192.4 247.0 192.7C247.8 192.9 248.5 193.3 249.3 193.5C250.1 193.7 250.9 193.9 251.7 194.1C252.6 194.3 253.4 194.5 254.2 194.8C255.0 195.0 255.8 195.3 256.6 195.4C257.4 195.6 258.2 195.7 259.1 195.7C259.9 195.8 260.9 196.0 261.6 195.8C262.3 195.6 263.0 195.0 263.4 194.4C263.7 193.7 263.6 192.7 263.7 191.9C263.8 191.1 263.8 190.2 263.9 189.4C263.9 188.5 263.9 187.7 264.0 186.9C264.0 186.0 264.1 185.2 264.1 184.4C264.2 183.5 264.2 182.7 264.3 181.9C264.4 181.1 264.5 180.2 264.5 179.4C264.6 178.6 264.6 177.7 264.7 176.9C264.8 176.1 265.1 175.3 265.2 174.4C265.3 173.6 265.3 172.8 265.3 171.9C265.4 171.1 265.5 170.3 265.6 169.4C265.7 168.6 265.8 167.8 265.9 167.0C266.0 166.1 266.2 165.3 266.4 164.5C266.5 163.7 266.7 162.9 266.9 162.1C267.1 161.2 267.3 160.5 267.5 159.7C267.8 158.9 268.1 158.1 268.4 157.3C268.7 156.5 269.0 155.7 269.4 155.0C269.7 154.2 270.1 153.5 270.5 152.8C271.0 152.1 271.5 151.4 272.0 150.8C272.6 150.2 273.3 149.7 274.0 149.3C274.7 148.9 275.5 148.6 276.3 148.4C277.1 148.2 278.0 148.1 278.8 148.0C279.6 147.8 280.4 147.7 281.3 147.6C282.1 147.5 282.9 147.4 283.8 147.3C284.6 147.3 285.4 147.3 286.3 147.2C287.1 147.1 287.9 147.0 288.7 146.9C289.6 146.8 290.4 146.7 291.2 146.5C292.0 146.4 292.9 146.2 293.7 146.0C294.5 145.9 295.3 145.7 296.1 145.5C296.9 145.2 297.6 144.7 298.4 144.4C299.1 144.1 299.9 143.8 300.7 143.5C301.4 143.1 302.2 142.7 303.0 142.4C303.7 142.1 304.5 141.9 305.3 141.7C306.2 141.5 307.1 141.2 307.8 141.4C308.5 141.6 309.4 142.4 309.4 143.0C309.5 143.6 308.6 144.4 308.2 145.1C307.7 145.8 307.2 146.4 306.6 147.1C306.1 147.7 305.5 148.3 304.9 148.9C304.3 149.4 303.7 150.0 303.0 150.5C302.3 151.0 301.6 151.3 300.8 151.7C300.1 152.1 299.4 152.5 298.6 152.9C297.8 153.2 297.0 153.4 296.2 153.7C295.4 153.9 294.6 154.2 293.8 154.4C293.0 154.6 292.3 154.9 291.4 155.1C290.6 155.3 289.8 155.4 289.0 155.6C288.2 155.7 287.3 155.8 286.5 155.9C285.7 156.1 284.8 156.1 284.0 156.3C283.2 156.4 282.4 156.5 281.6 156.7C280.7 156.8 279.8 156.8 279.1 157.2C278.4 157.6 277.8 158.2 277.3 158.9C276.9 159.5 276.7 160.4 276.5 161.2C276.3 162.0 276.2 162.8 276.1 163.7C275.9 164.5 275.8 165.3 275.6 166.1C275.4 166.9 275.3 167.8 275.1 168.6C275.0 169.4 274.9 170.2 274.8 171.1C274.6 171.9 274.5 172.7 274.4 173.5C274.2 174.4 274.1 175.2 274.0 176.0C273.9 176.8 273.9 177.7 273.8 178.5C273.8 179.3 273.8 180.2 273.8 181.0C273.7 181.8 273.7 182.7 273.7 183.5C273.7 184.3 273.6 185.2 273.6 186.0C273.6 186.8 273.6 187.7 273.6 188.5C273.6 189.3 273.6 190.2 273.6 191.0C273.6 191.8 273.7 192.7 273.7 193.5C273.7 194.3 273.5 195.2 273.7 196.0C273.9 196.8 274.1 197.8 274.6 198.2C275.2 198.7 276.3 198.6 277.1 198.7C277.9 198.8 278.7 198.8 279.6 198.8C280.4 198.9 281.2 198.9 282.1 198.9C282.9 198.9 283.7 198.9 284.6 198.8C285.4 198.8 286.3 198.8 287.1 198.7C287.9 198.6 288.7 198.4 289.5 198.3C290.4 198.1 291.2 198.0 292.0 197.8C292.8 197.7 293.6 197.5 294.5 197.3C295.3 197.1 296.1 196.9 296.9 196.6C297.7 196.4 298.5 196.2 299.3 196.0C300.1 195.8 300.9 195.7 301.7 195.5C302.6 195.4 303.4 195.1 304.2 195.0C305.0 194.9 306.0 194.5 306.7 194.8C307.3 195.0 307.9 195.8 308.0 196.5C308.1 197.1 307.5 198.1 307.1 198.8C306.6 199.5 306.0 200.0 305.4 200.7C304.9 201.3 304.3 201.9 303.7 202.5C303.0 203.0 302.3 203.3 301.5 203.7C300.8 204.1 300.1 204.5 299.3 204.8C298.5 205.1 297.7 205.4 296.9 205.7C296.2 205.9 295.3 206.1 294.5 206.3C293.7 206.5 292.9 206.8 292.1 206.9C291.3 207.1 290.5 207.2 289.6 207.4C288.8 207.5 288.0 207.7 287.2 207.8C286.4 207.9 285.5 207.9 284.7 208.0C283.8 208.0 283.0 208.1 282.2 208.1C281.3 208.2 280.5 208.2 279.7 208.2C278.8 208.3 278.0 208.2 277.2 208.4C276.4 208.7 275.6 209.0 274.9 209.5C274.3 210.0 273.8 210.7 273.4 211.4C273.0 212.2 272.9 213.0 272.7 213.9C272.6 214.7 272.4 215.5 272.3 216.3C272.3 217.2 272.2 218.0 272.2 218.8C272.2 219.7 272.1 220.5 272.1 221.3C272.0 222.2 272.0 223.0 272.0 223.8C271.9 224.7 271.9 225.5 271.9 226.3C271.9 227.2 271.9 228.0 271.9 228.8C271.9 229.7 271.9 230.5 271.9 231.3C271.9 232.2 271.8 233.0 271.8 233.8C271.8 234.7 271.8 235.5 271.8 236.3C271.8 237.2 271.8 238.0 271.8 238.8C271.8 239.7 271.7 240.5 271.7 241.3C271.7 242.2 271.7 243.0 271.7 243.8C271.6 244.7 271.6 245.5 271.6 246.4C271.6 247.2 271.5 248.0 271.5 248.9C271.5 249.7 271.4 250.5 271.4 251.4C271.3 252.2 271.3 253.0 271.2 253.9C271.2 254.7 271.0 255.5 270.9 256.3C270.8 257.2 270.8 258.0 270.7 258.8C270.7 259.7 270.6 260.5 270.5 261.3C270.4 262.2 270.4 263.0 270.3 263.8C270.2 264.6 270.1 265.5 270.0 266.3C270.0 267.1 269.9 268.0 269.8 268.8C269.8 269.6 269.8 270.5 269.6 271.3C269.5 272.1 269.3 272.9 269.1 273.7C268.9 274.6 268.8 275.4 268.6 276.2C268.5 277.0 268.3 277.8 268.1 278.6C267.9 279.5 267.8 280.3 267.5 281.1C267.3 281.9 267.1 282.7 266.8 283.5C266.6 284.3 266.4 285.1 266.1 285.9C265.8 286.7 265.6 287.5 265.3 288.2C265.0 289.0 264.6 289.8 264.3 290.5C263.9 291.3 263.6 292.0 263.2 292.8C262.8 293.5 262.4 294.2 262.0 294.9C261.5 295.7 261.0 296.3 260.5 297.0C260.0 297.6 259.5 298.3 258.9 298.9C258.3 299.4 257.6 300.0 256.9 300.5C256.3 301.0 255.6 301.4 254.8 301.8C254.1 302.2 253.3 302.7 252.5 302.7C251.8 302.8 250.6 302.7 250.3 302.2C249.9 301.7 250.2 300.6 250.4 299.8C250.6 299.0 251.1 298.3 251.5 297.6C251.9 296.9 252.5 296.2 253.0 295.6C253.5 294.9 254.1 294.3 254.7 293.7C255.2 293.0 255.7 292.4 256.1 291.7C256.5 291.0 256.9 290.2 257.2 289.4C257.5 288.6 257.7 287.8 257.9 287.0C258.2 286.2 258.2 285.4 258.4 284.6C258.6 283.8 258.8 283.0 259.0 282.1C259.2 281.3 259.4 280.5 259.5 279.7C259.6 278.9 259.7 278.0 259.8 277.2C259.9 276.4 259.9 275.5 260.0 274.7C260.1 273.9 260.1 273.0 260.2 272.2C260.3 271.4 260.5 270.6 260.5 269.7C260.6 268.9 260.7 268.1 260.7 267.2C260.8 266.4 260.9 265.6 260.9 264.7C261.0 263.9 261.1 263.1 261.2 262.3C261.3 261.4 261.4 260.6 261.4 259.8C261.5 258.9 261.5 258.1 261.6 257.3C261.7 256.4 261.8 255.6 261.8 254.8C261.9 253.9 261.9 253.1 261.9 252.3C261.9 251.4 261.9 250.6 262.0 249.8C262.0 248.9 262.0 248.1 262.1 247.3C262.1 246.4 262.1 245.6 262.1 244.8C262.2 243.9 262.2 243.1 262.2 242.3C262.2 241.4 262.3 240.6 262.3 239.8C262.3 238.9 262.4 238.1 262.4 237.3C262.4 236.4 262.4 235.6 262.4 234.8C262.5 233.9 262.5 233.1 262.5 232.3C262.5 231.4 262.5 230.6 262.5 229.7C262.6 228.9 262.6 228.1 262.6 227.2C262.6 226.4 262.6 225.6 262.6 224.7C262.6 223.9 262.6 223.1 262.6 222.2C262.5 221.4 262.5 220.6 262.5 219.7C262.5 218.9 262.5 218.1 262.5 217.2C262.4 216.4 262.4 215.6 262.4 214.7C262.3 213.9 262.3 213.1 262.3 212.2C262.2 211.4 262.3 210.5 262.2 209.7C262.1 208.9 262.1 207.9 261.7 207.3C261.3 206.7 260.4 206.3 259.7 205.9C258.9 205.6 258.0 205.7 257.2 205.4C256.4 205.2 255.7 204.8 254.9 204.5C254.1 204.3 253.3 204.2 252.4 204.0C251.6 203.8 250.8 203.6 250.0 203.4C249.2 203.2 248.4 203.0 247.6 202.7C246.8 202.5 246.0 202.3 245.2 202.1C244.4 201.9 243.6 201.7 242.8 201.4C242.0 201.2 241.1 201.0 240.3 200.8C239.6 200.5 238.8 200.2 238.0 200.0C237.2 199.7 236.4 199.5 235.6 199.3C234.8 199.0 234.0 198.7 233.2 198.5C232.4 198.2 231.6 197.9 230.8 197.7C230.0 197.4 229.2 197.2 228.4 197.0C227.6 196.7 226.9 196.5 226.1 196.2C225.3 196.0 224.5 195.7 223.7 195.5C222.9 195.2 222.1 195.0 221.3 194.7C220.5 194.5 219.7 194.3 218.9 194.1C218.0 193.9 217.2 193.8 216.4 193.6C215.6 193.5 214.8 193.2 214.0 193.1C213.1 193.0 212.3 192.9 211.5 193.0C210.6 193.0 209.7 192.9 209.0 193.2C208.2 193.5 207.6 194.1 207.0 194.6C206.3 195.2 205.8 195.8 205.2 196.4C204.7 197.0 204.2 197.7 203.7 198.4C203.1 199.0 202.5 199.6 201.9 200.1C201.3 200.7 200.6 201.2 199.9 201.7C199.3 202.2 198.6 202.7 198.0 203.2C197.3 203.7 196.4 204.0 195.9 204.6C195.3 205.1 194.9 205.9 194.7 206.7C194.4 207.5 194.6 208.4 194.5 209.2C194.5 210.0 194.6 210.9 194.6 211.7C194.6 212.5 194.7 213.4 194.5 214.2C194.4 215.0 194.1 215.9 193.7 216.6C193.3 217.2 192.6 218.2 192.0 218.3C191.4 218.5 190.5 218.0 190.1 217.5C189.7 217.0 189.6 215.9 189.4 215.1C189.3 214.3 189.3 213.4 189.4 212.6C189.4 211.8 189.5 210.9 189.6 210.1C189.7 209.3 189.8 208.4 190.1 207.6C190.3 206.8 190.6 206.1 190.9 205.3C191.2 204.5 191.5 203.7 191.9 203.0C192.2 202.2 192.7 201.5 193.1 200.8C193.5 200.1 194.0 199.4 194.4 198.7C194.9 198.0 195.3 197.3 195.8 196.6C196.3 195.9 196.9 195.3 197.4 194.6C197.9 194.0 198.3 193.3 198.9 192.6C199.4 192.0 200.1 191.5 200.6 190.9C201.2 190.2 201.6 189.5 202.2 188.9C202.7 188.3 203.3 187.7 203.8 187.0C204.3 186.4 204.8 185.7 205.3 185.0C205.8 184.3 206.4 183.7 206.8 183.0C207.3 182.4 207.8 181.7 208.3 181.0C208.7 180.3 209.2 179.6 209.7 178.9C210.2 178.3 210.6 177.5 211.1 176.9C211.6 176.2 212.2 175.6 212.6 174.9C213.1 174.2 213.6 173.5 214.1 172.8C214.6 172.1 215.1 171.5 215.6 170.8C216.0 170.1 216.5 169.4 216.9 168.7C217.4 168.0 217.9 167.4 218.4 166.7C218.8 166.0 219.3 165.3 219.8 164.6C220.3 164.0 220.8 163.3 221.3 162.6C221.8 161.9 222.2 161.2 222.6 160.5C223.1 159.8 223.6 159.2 224.0 158.5C224.5 157.8 225.0 157.1 225.5 156.5C226.0 155.8 226.3 155.0 226.8 154.3C227.3 153.6 227.7 152.9 228.2 152.3C228.7 151.6 229.1 150.9 229.6 150.2C230.1 149.5 230.6 148.8 231.1 148.1C231.5 147.4 232.0 146.7 232.4 146.0C232.9 145.3 233.4 144.7 233.8 144.0C234.3 143.3 234.8 142.6 235.2 141.9C235.7 141.2 236.2 140.5 236.7 139.8C237.1 139.1 237.5 138.4 238.0 137.7C238.5 137.0 239.0 136.4 239.5 135.7C240.0 135.0 240.3 134.3 240.8 133.6C241.2 132.9 241.6 132.1 242.1 131.5C242.5 130.8 243.1 130.1 243.5 129.4C244.0 128.7 244.5 128.0 244.9 127.3C245.3 126.6 245.7 125.9 246.1 125.2C246.6 124.5 247.1 123.8 247.6 123.1C248.0 122.4 248.4 121.7 248.9 121.0C249.3 120.3 249.9 119.7 250.3 118.9C250.7 118.2 251.2 117.2 251.0 116.6C250.8 115.9 249.9 115.5 249.2 115.1C248.4 114.7 247.6 114.6 246.8 114.4C245.9 114.2 245.1 114.1 244.3 114.0C243.5 113.8 242.6 113.6 241.9 113.4C241.1 113.1 240.4 112.7 239.6 112.4C238.8 112.1 238.0 111.9 237.2 111.5C236.5 111.2 235.8 110.7 235.1 110.3C234.3 109.9 233.6 109.5 232.8 109.2C232.1 108.8 231.3 108.5 230.6 108.1C229.8 107.8 229.0 107.5 228.2 107.2C227.5 106.9 226.7 106.7 225.8 106.5C225.0 106.3 224.2 106.1 223.4 106.0C222.6 105.9 221.7 105.8 220.9 105.8C220.1 105.8 219.2 105.8 218.4 106.0C217.6 106.2 216.7 106.5 216.2 107.1C215.6 107.6 215.3 108.5 215.1 109.3C214.9 110.1 214.9 111.0 214.9 111.8C214.8 112.6 214.8 113.5 214.7 114.3C214.7 115.1 214.8 116.0 214.5 116.8C214.3 117.5 213.9 118.4 213.3 118.9C212.7 119.4 211.8 119.8 211.1 119.9C210.3 120.0 209.2 119.9 208.7 119.5C208.2 119.0 208.1 117.9 207.9 117.1C207.8 116.3 207.9 115.4 207.9 114.6C207.9 113.8 207.8 112.9 207.9 112.1C207.9 111.3 208.0 110.4 208.2 109.6C208.4 108.8 208.7 108.1 209.1 107.3C209.4 106.6 209.9 105.8 210.3 105.1C210.8 104.4 211.2 103.7 211.8 103.1C212.3 102.5 213.0 101.9 213.6 101.4C214.2 100.8 214.8 100.3 215.5 99.8C216.2 99.3 217.0 98.9 217.7 98.6C218.5 98.3 219.3 98.0 220.1 97.8C220.9 97.5 221.6 97.2 222.5 97.0C223.3 96.8 224.1 96.7 224.9 96.7C225.8 96.6 226.6 96.7 227.4 96.7C228.3 96.8 229.1 96.9 229.9 97.1C230.7 97.3 231.5 97.6 232.3 97.8C233.1 98.0 233.9 98.2 234.7 98.5C235.5 98.9 236.2 99.3 236.9 99.7C237.6 100.1 238.4 100.4 239.1 100.8C239.9 101.3 240.5 101.8 241.2 102.2C241.9 102.6 242.7 103.0 243.5 103.3C244.2 103.7 245.0 104.1 245.7 104.4C246.5 104.6 247.3 104.9 248.2 105.0C249.0 105.1 249.8 105.1 250.7 105.1C251.5 105.1 252.3 104.9 253.1 104.8C253.9 104.6 254.8 104.4 255.5 104.1C256.3 103.9 257.1 103.4 257.8 103.0C258.5 102.6 259.3 102.2 259.9 101.8C260.6 101.3 261.2 100.7 261.9 100.2C262.5 99.7 263.2 99.2 263.8 98.6C264.4 98.0 264.8 97.2 265.3 96.6C265.9 96.0 266.4 95.3 267.0 94.7C267.6 94.1 268.2 93.1 268.8 93.0Z"/>
+      <symbol id="hex" viewBox="-104 -116 208 232">
+        <path d="M-7.5 -106.5A15 15 0 0 1 7.5 -106.5L88.5 -59.8A15 15 0 0 1 96.0 -46.8L96.0 46.8A15 15 0 0 1 88.5 59.8L7.5 106.5A15 15 0 0 1 -7.5 106.5L-88.5 59.8A15 15 0 0 1 -96.0 46.8L-96.0 -46.8A15 15 0 0 1 -88.5 -59.8Z"/>
+      </symbol>
+      <symbol id="t1" viewBox="0 0 214 52" preserveAspectRatio="none">
+        <path d="M0 52V20C0 9 9 0 20 0H158C171 0 176 6 182 17L194 40C198 48 204 52 214 52Z"/>
+      </symbol>
+      <symbol id="t2" viewBox="0 0 226 52" preserveAspectRatio="none">
+        <path d="M0 52C10 52 16 48 20 40L32 17C38 6 43 0 56 0H170C183 0 188 6 194 17L206 40C210 48 216 52 226 52Z"/>
+      </symbol>
+      <symbol id="i-daftar" viewBox="0 0 24 24">
+        <rect x="5" y="4.5" width="14" height="16.5" rx="2.6"/>
+        <path d="M9 6.5V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2.500zM8.700 11.500h6.600M8.700 15.500h4"/>
+      </symbol>
+      <symbol id="i-dokter" viewBox="0 0 24 24">
+        <path d="M6 3.200H4.800V8a5 5 0 0 0 10 0V3.200h-1.200M9.800 13v2.700a4.600 4.600 0 0 0 9.200 0V14"/>
+        <circle cx="19" cy="11.600" r="2.200"/>
+      </symbol>
+      <symbol id="i-obat" viewBox="0 0 24 24">
+        <rect x="2.200" y="7.800" width="19.600" height="8.400" rx="4.200" transform="rotate(-45 12 12)"/>
+        <path d="M9 9l6 6"/>
+      </symbol>
+      <symbol id="i-kasir" viewBox="0 0 24 24">
+        <path d="M6 3h12v18l-2-1.600-2 1.600-2-1.600-2 1.600-2-1.600L6 21zM9.200 8h5.600M9.200 12h5.600"/>
+      </symbol>
+      <symbol id="i-tas" viewBox="0 0 24 24">
+        <path d="M4.800 8h14.400l-1 12.500H5.800zM9 8V6.500a3 3 0 0 1 6 0V8M12 11.500v5.200M9.400 14.100h5.200"/>
+      </symbol>
+      <symbol id="i-sakit" viewBox="0 0 24 24">
+        <path d="M6.500 3h7.500l4 4v14H6.500zM14 3v4h4M12.200 11v6M9.200 14h6"/>
+      </symbol>
+      <symbol id="i-sehat" viewBox="0 0 24 24">
+        <path d="M6.500 3h7.500l4 4v14H6.500zM14 3v4h4M9.300 14.300l2.100 2.100 3.800-4.300"/>
+      </symbol>
+      <symbol id="i-rujuk" viewBox="0 0 24 24">
+        <path d="M6.500 3h7.500l4 4v14H6.500zM14 3v4h4M9.300 14.200h5.900M12.900 11.700l2.500 2.500-2.500 2.500"/>
+      </symbol>
+      <symbol id="i-cek" viewBox="0 0 24 24">
+        <path d="M5 12.500l4.500 4.500L19 7.500"/>
+      </symbol>
+      <symbol id="i-awas" viewBox="0 0 24 24">
+        <path d="M12 4l9 16H3zM12 10v4.500M12 17.200v.1"/>
+      </symbol>
+      <linearGradient id="gk" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#fff" stop-opacity=".62"/>
+        <stop offset=".5" stop-color="#cfe1ff" stop-opacity=".3"/>
+        <stop offset="1" stop-color="#8fb6ff" stop-opacity=".3"/>
+      </linearGradient>
+      <linearGradient id="ge" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#ffdf5e"/>
+        <stop offset="1" stop-color="#e2ae10"/>
+      </linearGradient>
+      <linearGradient id="gp" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#fff"/>
+        <stop offset="1" stop-color="#c9dcff"/>
+      </linearGradient>
+      <symbol id="kotak" viewBox="-120 -128 252 272">
+        <path transform="translate(9 13)" fill="#1a1ab4" opacity=".34" d="M-7.5 -106.5A15 15 0 0 1 7.5 -106.5L88.5 -59.8A15 15 0 0 1 96.0 -46.8L96.0 46.8A15 15 0 0 1 88.5 59.8L7.5 106.5A15 15 0 0 1 -7.5 106.5L-88.5 59.8A15 15 0 0 1 -96.0 46.8L-96.0 -46.8A15 15 0 0 1 -88.5 -59.8Z"/>
+        <path fill="url(#gk)" stroke="#fff" stroke-opacity=".85" stroke-width="2.5" d="M-7.5 -106.5A15 15 0 0 1 7.5 -106.5L88.5 -59.8A15 15 0 0 1 96.0 -46.8L96.0 46.8A15 15 0 0 1 88.5 59.8L7.5 106.5A15 15 0 0 1 -7.5 106.5L-88.5 59.8A15 15 0 0 1 -96.0 46.8L-96.0 -46.8A15 15 0 0 1 -88.5 -59.8Z"/>
+        <g fill="#fff" opacity=".6" transform="scale(.72)">
+          <path d="M113 -75.5Q113 -77.5 115 -76.6L121.8 -73.2Q123 -72.5 123 -71V71Q123 72.5 121.8 73.2L115 76.6Q113 77.5 113 75.5Z"/>
+          <path d="M113 -75.5Q113 -77.5 115 -76.6L121.8 -73.2Q123 -72.5 123 -71V71Q123 72.5 121.8 73.2L115 76.6Q113 77.5 113 75.5Z" transform="rotate(120)"/>
+          <path d="M113 -75.5Q113 -77.5 115 -76.6L121.8 -73.2Q123 -72.5 123 -71V71Q123 72.5 121.8 73.2L115 76.6Q113 77.5 113 75.5Z" transform="rotate(-120)"/>
+        </g>
+      </symbol>
+    </defs>
+  </svg>
+  <header class="nav">
+    <a class="merek" href="#atas"><svg aria-hidden="true">
+        <use href="#lambang"/>
+      </svg><span>Dzaky Farma</span></a>
+    <nav aria-label="Bagian halaman">
+      <a href="#alur">Alur kunjungan</a><a href="#layanan">Layanan</a><a href="#lokasi">Lokasi</a>
+    </nav>
+    <a class="masuk" href="halaman-staf.html">Masuk staf</a><a class="tombol" href="#daftar"><span>Daftar<span class="pjg"> berobat</span></span></a>
+    <button type="button" id="menu" aria-expanded="false" aria-controls="lembarMenu" aria-label="Menu">
+      <i></i><i></i>
+    </button>
+    <div id="lembarMenu">
+      <a href="#alur">Alur kunjungan</a><a href="#layanan">Layanan</a><a href="#lokasi">Lokasi</a><a href="halaman-staf.html">Masuk staf</a>
+    </div>
+  </header>
+  <main>
+    <section class="atas" id="atas">
+      <svg class="garis" aria-hidden="true">
+        <path id="kiri"/>
+        <path id="tengah"/>
+        <path id="kanan"/>
+      </svg>
+      <svg class="jejak" aria-hidden="true">
+        <use href="#hex" fill="#efc325"/>
+      </svg>
+      <div class="kaca k1" aria-hidden="true">
+        <svg viewBox="-120 -128 252 272">
+          <use href="#kotak" x="-120" y="-128" width="252" height="272"/>
+          <g transform="rotate(-38)">
+            <rect x="-66" y="-27" width="132" height="54" rx="27" fill="url(#gp)"/>
+            <path d="M0-27H39a27 27 0 0 1 0 54H0Z" fill="url(#ge)"/>
+            <path d="M-39 27H39A27 27 0 0 0 63 12H-63A27 27 0 0 0-39 27Z" fill="#10115c" opacity=".13"/>
+            <rect x="-46" y="-19" width="92" height="9" rx="4.500" fill="#fff" opacity=".8"/>
+          </g>
+        </svg>
+      </div>
+      <div class="kaca k2" aria-hidden="true">
+        <svg viewBox="-120 -128 252 272">
+          <use href="#kotak" x="-120" y="-128" width="252" height="272"/>
+          <g fill="none" stroke-linecap="round" stroke-width="10">
+            <path d="M-46-54C-52-14-38 6-14 6S24-14 18-54" stroke="#fff"/>
+            <path d="M-14 6V26C-14 60 40 62 42 28" stroke="#fff"/>
+            <path d="M-14 26C-14 60 40 62 42 28" stroke="#10115c" stroke-opacity=".12" transform="translate(0 4)" stroke-width="4"/>
+          </g>
+          <circle cx="-46" cy="-58" r="8" fill="#10115c"/>
+          <circle cx="18" cy="-58" r="8" fill="#10115c"/>
+          <circle cx="42" cy="14" r="20" fill="url(#ge)"/>
+          <circle cx="42" cy="14" r="11" fill="#fff"/>
+        </svg>
+      </div>
+      <div class="kaca k3" aria-hidden="true">
+        <svg viewBox="-120 -128 252 272">
+          <use href="#kotak" x="-120" y="-128" width="252" height="272"/>
+          <g>
+            <path d="M-58 6V22C-58 38-36 48-12 48S34 38 34 22V6Z" fill="#a9c6ff"/>
+            <ellipse cx="-12" cy="6" rx="46" ry="26" fill="url(#gp)"/>
+            <path d="M-40 17L16-5" stroke="#9dbcf7" stroke-width="5" stroke-linecap="round"/>
+            <path d="M-12-32V-20C-12-8 6 0 26 0S64-8 64-20V-32Z" fill="#cc9a07"/>
+            <ellipse cx="26" cy="-32" rx="38" ry="21" fill="url(#ge)"/>
+            <path d="M3-24L49-40" stroke="#c4930a" stroke-width="4.500" stroke-linecap="round"/>
+          </g>
+        </svg>
+      </div>
+      <div class="kaca k4" aria-hidden="true">
+        <svg viewBox="-120 -128 252 272">
+          <use href="#kotak" x="-120" y="-128" width="252" height="272"/>
+          <g>
+            <rect x="6" y="-72" width="17" height="76" rx="8.500" fill="url(#ge)" transform="rotate(30 14 -34)"/>
+            <path d="M-54-10H54C54 34 32 56 0 56S-54 34-54-10Z" fill="url(#gp)"/>
+            <path d="M54-10C54 34 32 56 0 56 26 44 36 20 36-10Z" fill="#10115c" opacity=".1"/>
+            <ellipse cy="-10" rx="54" ry="12" fill="#a9c6ff"/>
+            <rect x="-30" y="53" width="60" height="11" rx="5.500" fill="#fff"/>
+          </g>
+        </svg>
+      </div>
+      <h1>
+        <span class="baris"><span>Daftar dari rumah,</span></span>
+        <span class="baris"><span>datang saat giliran sudah dekat</span></span>
+      </h1>
+      <p>Ambil nomor antrean lewat HP tanpa membuat akun, lalu pantau giliran Anda dari mana saja.</p>
+      <div class="map" id="daftar">
+        <div role="tablist" aria-label="Pendaftaran">
+          <button class="tab tab-daftar" role="tab" id="tab-daftar" aria-controls="isi-daftar" aria-selected="true">Daftar berobat</button>
+          <button class="tab tab-cek" role="tab" id="tab-cek" aria-controls="isi-cek" aria-selected="false" tabindex="-1">Cek antrean</button>
+        </div>
+        <div class="berkas b-cek" role="tabpanel" id="isi-cek" aria-labelledby="tab-cek">
+          <svg class="telinga" aria-hidden="true">
+            <use href="#t2"/>
+          </svg>
+          <form class="isi" id="form-cek" novalidate>
+            <div>
+              <label for="kode">Kode booking</label><input type="text" id="kode" placeholder="Misalnya KD-4821" autocomplete="off" autocapitalize="characters" aria-describedby="salah-kode">
+              <div class="pesan">
+                <p class="salah" id="salah-kode" role="alert"></p>
+              </div>
+            </div>
+            <button class="tombol">Lihat antrean</button>
+            <p class="kabar" id="kabar" aria-live="polite">Masukkan kode booking untuk melihat posisi Anda hari ini.</p>
+            <p class="kecil">Tidak perlu akun. Kode booking ada di tiket pendaftaran Anda.</p>
+          </form>
+          <div class="papan" id="papan">
+            <div class="dua">
+              <div>
+                <small>Sedang dilayani</small><strong id="layani">A-05</strong>
+              </div>
+              <div class="anda">
+                <small>Nomor Anda</small><strong id="punya">A-00</strong>
+              </div>
+            </div>
+            <div class="barisan" aria-hidden="true">
+              <div class="deret" id="deret"></div>
+            </div>
+            <ol class="rel" id="rel">
+              <li class="lewat">
+                <span class="simpul"><svg>
+                    <use href="#hex"/>
+                  </svg><svg class="ikon">
+                    <use href="#i-daftar"/>
+                  </svg></span>Daftar</li>
+              <li>
+                <span class="simpul"><svg>
+                    <use href="#hex"/>
+                  </svg><svg class="ikon">
+                    <use href="#i-dokter"/>
+                  </svg></span>Dokter</li>
+              <li>
+                <span class="simpul"><svg>
+                    <use href="#hex"/>
+                  </svg><svg class="ikon">
+                    <use href="#i-obat"/>
+                  </svg></span>Obat</li>
+              <li>
+                <span class="simpul"><svg>
+                    <use href="#hex"/>
+                  </svg><svg class="ikon">
+                    <use href="#i-kasir"/>
+                  </svg></span>Kasir</li>
+            </ol>
+          </div>
+        </div>
+        <div class="berkas b-daftar depan" role="tabpanel" id="isi-daftar" aria-labelledby="tab-daftar">
+          <svg class="telinga" aria-hidden="true">
+            <use href="#t1"/>
+          </svg>
+          <form class="isi" id="form-daftar" novalidate>
+            <div>
+              <label for="nama">Nama lengkap</label><input type="text" id="nama" autocomplete="name" placeholder="Sesuai KTP" aria-describedby="salah-nama">
+              <div class="pesan">
+                <p class="salah" id="salah-nama" role="alert"></p>
+              </div>
+            </div>
+            <div>
+              <label for="wa">Nomor WhatsApp</label><input type="tel" id="wa" inputmode="numeric" autocomplete="tel" placeholder="08xx xxxx xxxx" aria-describedby="salah-wa">
+              <div class="pesan">
+                <p class="salah" id="salah-wa" role="alert"></p>
+              </div>
+            </div>
+            <fieldset>
+              <legend>Tanggal kunjungan</legend>
+              <div class="hari" id="hari"></div>
+            </fieldset>
+            <button class="tombol" id="kirim">
+              <span>Daftar berobat</span>
+            </button>
+            <p class="kecil">
+              <span id="ket-daftar">Contoh: pendaftaran masuk ke halaman staf di browser ini saja. Data lain dilengkapi di loket.</span>
+              <button type="button" id="lagi" hidden>Daftarkan orang lain</button>
+            </p>
+          </form>
+          <div class="tiket" id="tiket" aria-live="polite">
+            <header>
+              <svg aria-hidden="true">
+                <use href="#lambang"/>
+              </svg>Tiket antrean</header>
+            <div class="nomor">
+              <small id="status">Nomor antrean</small>
+              <div class="angka" aria-hidden="true">
+                <span id="huruf">A-</span><span class="gulung" id="d1"><span></span></span><span class="gulung" id="d2"><span></span></span>
+              </div>
+              <span class="diam" id="bacakan"></span>
+            </div>
+            <dl>
+              <dt>Nama</dt>
+              <dd id="t-nama" class="kosong">Nama Anda</dd>
+              <dt>Kunjungan</dt>
+              <dd id="t-hari"></dd>
+              <dt>Kode booking</dt>
+              <dd id="t-kode" class="kosong">Muncul di sini</dd>
+            </dl>
+            <svg class="cap" viewBox="-104 -116 208 232" aria-hidden="true">
+              <path d="M-7.5 -106.5A15 15 0 0 1 7.5 -106.5L88.5 -59.8A15 15 0 0 1 96.0 -46.8L96.0 46.8A15 15 0 0 1 88.5 59.8L7.5 106.5A15 15 0 0 1 -7.5 106.5L-88.5 59.8A15 15 0 0 1 -96.0 46.8L-96.0 -46.8A15 15 0 0 1 -88.5 -59.8Z" fill="#efc325"/>
+              <path d="M-7.5 -106.5A15 15 0 0 1 7.5 -106.5L88.5 -59.8A15 15 0 0 1 96.0 -46.8L96.0 46.8A15 15 0 0 1 88.5 59.8L7.5 106.5A15 15 0 0 1 -7.5 106.5L-88.5 59.8A15 15 0 0 1 -96.0 46.8L-96.0 -46.8A15 15 0 0 1 -88.5 -59.8Z" transform="scale(.86)" fill="none" stroke="#10115c" stroke-width="5"/>
+              <text text-anchor="middle" y="10" font-size="31" font-weight="600" fill="#10115c" font-family="Funnel Display,Segoe UI,sans-serif">Terdaftar</text>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </section>
+    <svg class="panggung" viewBox="-145 -162 290 324" aria-hidden="true">
+      <mask id="tulis" maskUnits="userSpaceOnUse" x="-145" y="-162" width="290" height="324">
+        <g fill="none" stroke="#fff" stroke-width="19" stroke-linecap="round" stroke-linejoin="round" transform="translate(-254.6 -185.7)">
+          <path id="g1" d="M211 121C205 100 220 97 232 99S250 110 258 108 268 98 271 91L253 116 212 184C206 196 192 204 191 221"/>
+          <path id="g2" d="M207 186C225 190 245 197 262 201S298 204 310 193"/>
+          <path id="g3" d="M311 140C300 151 288 150 277 152 268 168 268 185 268 205S268 262 262 284C259 295 255 301 249 305"/>
+        </g>
+      </mask>
+      <path id="dasar" fill="#fff" stroke="#000" stroke-width="4.2" d="M-8.5 -152.1A17 17 0 0 1 8.5 -152.1L127.5 -83.4A17 17 0 0 1 136.0 -68.7L136.0 68.7A17 17 0 0 1 127.5 83.4L8.5 152.1A17 17 0 0 1 -8.5 152.1L-127.5 83.4A17 17 0 0 1 -136.0 68.7L-136.0 -68.7A17 17 0 0 1 -127.5 -83.4Z"/>
+      <path id="isi-hex" fill="#2727dd" d="M-3.5 -146.2A7 7 0 0 1 3.5 -146.2L124.9 -76.2A7 7 0 0 1 128.4 -70.1L128.4 70.1A7 7 0 0 1 124.9 76.2L3.5 146.2A7 7 0 0 1 -3.5 146.2L-124.9 76.2A7 7 0 0 1 -128.4 70.1L-128.4 -70.1A7 7 0 0 1 -124.9 -76.2Z"/>
+      <g id="batang" fill="#fff">
+        <path d="M113 -75.5Q113 -77.5 115 -76.6L121.8 -73.2Q123 -72.5 123 -71V71Q123 72.5 121.8 73.2L115 76.6Q113 77.5 113 75.5Z"/>
+        <path d="M113 -75.5Q113 -77.5 115 -76.6L121.8 -73.2Q123 -72.5 123 -71V71Q123 72.5 121.8 73.2L115 76.6Q113 77.5 113 75.5Z" transform="rotate(120)"/>
+        <path d="M113 -75.5Q113 -77.5 115 -76.6L121.8 -73.2Q123 -72.5 123 -71V71Q123 72.5 121.8 73.2L115 76.6Q113 77.5 113 75.5Z" transform="rotate(-120)"/>
+      </g>
+      <g mask="url(#tulis)">
+        <use href="#zf" fill="#efc325"/>
+      </g>
+      <path id="lingkar" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" d="M-124.5 79.4L-6.5 147.5A13 13 0 0 0 6.5 147.5L124.5 79.4A13 13 0 0 0 131.0 68.1L131.0 -68.1A13 13 0 0 0 124.5 -79.4L6.5 -147.5A13 13 0 0 0 -6.5 -147.5L-124.5 -79.4A13 13 0 0 0 -131.0 -68.1L-131.0 68.1A13 13 0 0 0 -124.5 79.4"/>
+    </svg>
+    <section class="alur" id="alur">
+      <div class="lebar">
+        <header class="kepala">
+          <h2>Satu kunjungan, empat langkah</h2>
+          <p>Data Anda ikut berjalan dari loket sampai kasir, jadi tidak perlu mengulang cerita di setiap meja.</p>
+        </header>
+        <div class="dua-kolom">
+          <div class="lintasan" id="lintasan">
+            <svg class="jalur" viewBox="0 0 126 530" aria-hidden="true">
+              <path d="M-400 -80C-250 -88 31 -90 31 34C31 116 95 106 95 188S31 260 31 342S95 414 95 496"/>
+            </svg>
+            <div class="tirai" aria-hidden="true">
+              <svg class="jalur" viewBox="0 0 126 530">
+                <path id="isi-jalur" d="M-400 -80C-250 -88 31 -90 31 34C31 116 95 106 95 188S31 260 31 342S95 414 95 496"/>
+              </svg>
+            </div>
+            <svg class="pion" aria-hidden="true">
+              <use href="#hex" fill="#efc325" stroke="#fff" stroke-width="16"/>
+            </svg>
+            <ol id="stasiun"></ol>
+          </div>
+          <div class="langkah">
+            <article class="panel" id="l1">
+              <div>
+                <h3>Daftar</h3>
+                <p>Isi data dari rumah atau langsung di loket. Kode booking keluar saat itu juga, nomor antrean menyusul setelah dikonfirmasi petugas.</p>
+              </div>
+              <div class="gambar">
+                <div class="daftar-antre">
+                  <p>Antrean hari ini</p>
+                  <ul>
+                    <li>
+                      <b>A-05</b>Sedang diperiksa</li>
+                    <li>
+                      <b>A-06</b>Menunggu</li>
+                    <li class="anda">
+                      <b>A-07</b>Nomor Anda</li>
+                  </ul>
+                </div>
+              </div>
+            </article>
+            <article class="panel p2" id="l2">
+              <div>
+                <h3>Dokter</h3>
+                <p>Riwayat, alergi, dan tanda vital Anda terbuka dalam satu map, jadi dokter bisa langsung fokus ke keluhan hari ini.</p>
+              </div>
+              <div class="gambar">
+                <div class="rekam">
+                  <svg class="telinga" aria-hidden="true">
+                    <use href="#t1"/>
+                  </svg><span class="judul">Rekam medis</span>
+                  <div class="siapa">
+                    <b data-nama>Ahmad Fauzi</b><span>RM0001</span>
+                  </div>
+                  <dl class="vital">
+                    <div>
+                      <dt>Tekanan darah</dt>
+                      <dd>120/80</dd>
+                    </div>
+                    <div>
+                      <dt>Suhu<br>tubuh</dt>
+                      <dd>37,8 °C</dd>
+                    </div>
+                    <div>
+                      <dt>Nadi per menit</dt>
+                      <dd>88</dd>
+                    </div>
+                  </dl>
+                  <p>Demam dan batuk sejak dua hari lalu.</p>
+                  <p class="awas">
+                    <svg class="ikon">
+                      <use href="#i-awas"/>
+                    </svg>Alergi amoxicillin</p>
+                </div>
+              </div>
+            </article>
+            <article class="panel p3" id="l3">
+              <div>
+                <h3>Obat</h3>
+                <p>Resep langsung sampai ke apotek. Apoteker mengecek alergi, stok, dan tanggal kedaluwarsa sebelum obat diserahkan.</p>
+              </div>
+              <div class="gambar">
+                <div class="etiket-wadah">
+                  <div class="etiket">
+                    <header>
+                      <svg aria-hidden="true">
+                        <use href="#lambang"/>
+                      </svg><span><b>Apotek Dzaky Farma</b>Jl. Contoh No. 1, Kota Kendari</span>
+                    </header>
+                    <div class="baris2">
+                      <span data-nama>Ahmad Fauzi</span><span>No. 007</span>
+                    </div>
+                    <p class="aturan">3 × sehari 1 tablet</p>
+                    <p>Paracetamol 500 mg, sesudah makan</p>
+                  </div>
+                  <ul class="cekmini">
+                    <li>
+                      <svg class="ikon">
+                        <use href="#i-cek"/>
+                      </svg>Aman untuk alergi pasien</li>
+                    <li>
+                      <svg class="ikon">
+                        <use href="#i-cek"/>
+                      </svg>Stok cukup</li>
+                    <li>
+                      <svg class="ikon">
+                        <use href="#i-cek"/>
+                      </svg>Belum kedaluwarsa</li>
+                  </ul>
+                </div>
+              </div>
+            </article>
+            <article class="panel p4" id="l4">
+              <div>
+                <h3>Kasir</h3>
+                <p>Biaya pemeriksaan dan obat jadi satu nota, sehingga Anda cukup membayar sekali.</p>
+              </div>
+              <div class="gambar">
+                <div class="nota-wadah">
+                  <div class="nota">
+                    <p>Nota pembayaran</p>
+                    <span class="kecil" data-nama>Ahmad Fauzi</span>
+                    <ul>
+                      <li>
+                        <span>Pemeriksaan dokter</span><span>50.000</span>
+                      </li>
+                      <li>
+                        <span>Paracetamol 500 mg × 10</span><span>5.000</span>
+                      </li>
+                      <li>
+                        <span>Vitamin C 500 mg × 10</span><span>4.000</span>
+                      </li>
+                    </ul>
+                    <div class="total">
+                      <span>Total</span><span>Rp59.000</span>
+                    </div>
+                  </div>
+                  <svg class="lunas" viewBox="-104 -116 208 232" aria-hidden="true">
+                    <path d="M-7.5 -106.5A15 15 0 0 1 7.5 -106.5L88.5 -59.8A15 15 0 0 1 96.0 -46.8L96.0 46.8A15 15 0 0 1 88.5 59.8L7.5 106.5A15 15 0 0 1 -7.5 106.5L-88.5 59.8A15 15 0 0 1 -96.0 46.8L-96.0 -46.8A15 15 0 0 1 -88.5 -59.8Z" fill="#efc325"/>
+                    <path d="M-7.5 -106.5A15 15 0 0 1 7.5 -106.5L88.5 -59.8A15 15 0 0 1 96.0 -46.8L96.0 46.8A15 15 0 0 1 88.5 59.8L7.5 106.5A15 15 0 0 1 -7.5 106.5L-88.5 59.8A15 15 0 0 1 -96.0 46.8L-96.0 -46.8A15 15 0 0 1 -88.5 -59.8Z" transform="scale(.86)" fill="none" stroke="#10115c" stroke-width="5"/>
+                    <text text-anchor="middle" y="13" font-size="40" font-weight="600" fill="#10115c" font-family="Funnel Display,Segoe UI,sans-serif">Lunas</text>
+                  </svg>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="layanan" id="layanan">
+      <div class="lebar">
+        <div>
+          <h2>Enam layanan di satu tempat</h2>
+          <div class="uraian" aria-live="polite">
+            <b id="u-judul"></b>
+            <p id="u-isi"></p>
+          </div>
+        </div>
+        <div class="cincin" id="cincin">
+          <svg viewBox="-300 -320 600 640" aria-hidden="true">
+            <path id="ikatan" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round" d="M0.0 -210.0L181.9 -105.0L181.9 105.0L0.0 210.0L-181.9 105.0L-181.9 -105.0Z"/>
+            <g fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round">
+              <path d="M158-68V68"/>
+              <path d="M158-68V68" transform="rotate(120)"/>
+              <path d="M158-68V68" transform="rotate(-120)"/>
+            </g>
+            <use href="#zf" fill="#efc325" style="transform:scale(.98)"/>
+            <g id="biji">
+              <path d="M-7.5 -106.5A15 15 0 0 1 7.5 -106.5L88.5 -59.8A15 15 0 0 1 96.0 -46.8L96.0 46.8A15 15 0 0 1 88.5 59.8L7.5 106.5A15 15 0 0 1 -7.5 106.5L-88.5 59.8A15 15 0 0 1 -96.0 46.8L-96.0 -46.8A15 15 0 0 1 -88.5 -59.8Z" transform="scale(.17)" fill="#efc325"/>
+            </g>
+          </svg>
+        </div>
+      </div>
+    </section>
+    <section class="lokasi" id="lokasi">
+      <div class="lebar">
+        <div class="kunci">
+          <svg viewBox="-145 -162 290 324" role="img" aria-label="Logo Apotek Dzaky Farma">
+            <use href="#lambang" x="-145" y="-162" width="290" height="324"/>
+          </svg><b>APOTEK DZAKY FARMA</b><span>SOLUSI SEHAT KELUARGA ANDA</span>
+        </div>
+        <div>
+          <h2>Lokasi dan jam buka</h2>
+          <dl>
+            <dt>Alamat</dt>
+            <dd>Jl. Contoh No. 1, Kota Kendari</dd>
+            <dt>Jam buka</dt>
+            <dd>Senin sampai Sabtu, <span style="white-space:nowrap">08.00 sampai 20.00</span>
+            </dd>
+          </dl>
+          <a class="tombol" href="#daftar">Daftar berobat</a>
+          <p class="kecil" style="margin-top:16px">Alamat dan jam buka di atas data contoh.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="kaki">
+    <div class="lebar">
+      <p>Contoh desain halaman depan Dzaky Farma. Nama pasien, nomor, dan harga di halaman ini bukan data asli.</p>
+      <a href="halaman-staf.html" style="color:inherit;font-weight:600;padding:10px 0">Masuk staf</a>
+      <button id="ulang" type="button">Putar ulang pembuka</button>
+    </div>
+  </footer>
+
+  <script src="js/depan/dasar.js"></script>
+  <script src="js/depan/garis.js"></script>
+  <script src="js/depan/pembuka.js"></script>
+  <script src="js/depan/tab-map.js"></script>
+  <script src="js/depan/pendaftaran.js"></script>
+  <script src="js/depan/antrean.js"></script>
+  <script src="js/depan/alur.js"></script>
+  <script src="js/depan/menu.js"></script>
+  <script src="js/depan/layanan.js"></script>
+  <script src="js/depan/simpan-isian.js"></script>
+</body>
+</html>
