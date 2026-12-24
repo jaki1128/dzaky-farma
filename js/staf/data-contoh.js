@@ -45,19 +45,9 @@ const SEMUA = MENU.flatMap(m => m[1]);
 const NM = Object.fromEntries(SEMUA.map(m => [m[0], m[1]]));
 const IK = Object.fromEntries(SEMUA.map(m => [m[0], m[2]]));
 
-/* aplikasi utama = apotek, terhubung dengan empat klinik. h = huruf nomor antrean, bpjs = melayani BPJS */
-const UNIT = {
-    umum: { n: 'Klinik Umum', s: 'Umum', h: 'A', dok: 'dr. Nadia Putri', bpjs: 1 },
-    anak: { n: 'Klinik Anak', s: 'Anak', h: 'B', dok: 'dr. Citra Ayu, Sp.A' },
-    tht: { n: 'Klinik THT', s: 'THT', h: 'C', dok: 'dr. Farid Anwar, Sp.THT-KL' },
-    gigi: { n: 'Klinik Gigi', s: 'Gigi', h: 'D', dok: 'drg. Bayu Saputra', bpjs: 1 }
-};
-
-const U4 = Object.keys(UNIT);
-
 const USUL = {
     apoteker: ['home', 'resep', 'jual', 'beli', 'titip', 'stok', 'online', 'konsul', 'absensi'],
-    kasir: ['home', 'jual', 'kasir', 'qris', 'absensi'],
+    kasir: ['home', 'daftar', 'jual', 'kasir', 'qris', 'absensi'],
     admin: SEMUA.map(m => m[0]),
     analis: ['home', 'lab', 'absensi'],
     pemilik: ['home', 'dasbor', 'keuangan', 'bisnis', 'kpi', 'gaji', 'absensi', 'survey', 'wa'],
@@ -101,6 +91,16 @@ const ICD = [
     ['J30.4', 'Rinitis alergi']
 ];
 
+/* pilihan cepat dokter: diagnosis, obat, dan aturan pakai yang paling sering dipakai tiap klinik */
+const SERING = {
+    umum: { dx: ['J06.9', 'K30', 'I10', 'R50.9'], obat: [1, 11, 7, 9] },
+    anak: { dx: ['J06.9', 'R50.9', 'A09', 'J45.9'], obat: [13, 6, 11] },
+    tht: { dx: ['H61.2', 'J30.4', 'H66.9', 'J01.9'], obat: [3, 1, 2] },
+    gigi: { dx: ['K02.9', 'K04.0', 'K04.7', 'K05.0'], obat: [14, 2, 1] }
+};
+
+const ATURAN = ['3 x 1 sesudah makan', '2 x 1 sesudah makan', '1 x 1 pagi hari', '1 x 1 malam sebelum tidur', '3 x 1 bila perlu', '3 x 1 sendok takar', 'Sebelum makan'];
+
 const UJI = {
     hb: ['Hemoglobin', 'g/dL', { L: [13, 17], P: [12, 15] }, 35000],
     leu: ['Leukosit', 'ribu/µL', [4, 10], 35000],
@@ -129,6 +129,25 @@ const ST = {
 
 const lampau = m => Date.now() - m * 6e4;
 const pukul = t => new Date(t).toTimeString().slice(0, 5).replace(':', '.');
+
+/* riwayat stok seminggu ke belakang: [waktu, obat, perubahan, keterangan, sisa] */
+const riwayatAwal = obat => obat.flatMap((o, i) => {
+    const saat = (hari, jam) => {
+        const d = new Date();
+        d.setDate(d.getDate() - hari);
+        d.setHours(jam, i * 17 % 60, 0, 0);
+        return +d;
+    };
+    const a = Math.max(1, Math.round(o.jual / 60));
+    const b = Math.max(1, Math.round(o.jual / 40));
+    const c = o.s === 'botol' ? 12 : o.stok > 100 ? 100 : 20;
+    const ket = o.g === 'keras' ? 'Resep klinik' : o.g === 'alkes' ? 'Dikirim ke klinik' : 'Penjualan';
+    return [
+        [saat(1, 9 + i % 10), o.id, -a, ket, o.stok],
+        [saat(3, 10 + i % 9), o.id, -b, ket, o.stok + a],
+        [saat(6, 9 + i % 5), o.id, c, o.titip ? 'Titipan masuk' : 'Stok masuk', o.stok + a + b]
+    ];
+}).sort((x, y) => y[0] - x[0]);
 
 const awal = () => {
     const P = (id, rm, nama, jk, lahir, akhir, alergi, jamin, setuju, poin) => ({
@@ -186,7 +205,7 @@ const awal = () => {
         if (keluar[o])
             jurnal.push([o, '11.20', keluar[o][0], 0, keluar[o][1], 'Transfer', 'keluar']);
     });
-    return {
+    const s = {
         pakai: null,
         hal: 'home',
         tab: {},
@@ -197,7 +216,6 @@ const awal = () => {
         noSurat: 41,
         bayarDulu: false,
         jurnal,
-        mutasi: [],
         log: [],
         surat: [],
         rmBersama: false,
@@ -423,8 +441,9 @@ const awal = () => {
             { id: 'ON-116', nama: 'Nurhayati', isi: [[6, 5]], st: 2, kirim: 'Diantar', t: lampau(140) }
         ],
         obrol: [
-            { p: 1, t: lampau(14), isi: [[0, 'Halo, obat batuk OBH boleh diminum bareng vitamin C?']] },
+            { id: 'TA-1', p: 1, t: lampau(14), isi: [[0, 'Halo, obat batuk OBH boleh diminum bareng vitamin C?']] },
             {
+                id: 'TA-2',
                 p: 3,
                 t: lampau(200),
                 isi: [
@@ -581,4 +600,6 @@ const awal = () => {
         jaminan: ['Umum', 'BPJS'],
         kios: { l: 'awal', k: '' }
     };
+    s.mutasi = riwayatAwal(s.obat);
+    return s;
 };

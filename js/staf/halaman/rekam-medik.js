@@ -33,7 +33,7 @@ HAL.erm = {
 ${t === 'riwayat'
             ? `<ul class="riwayat">${kj.map(k => `<li>
                   <p class="t">Hari ini, ${pukul(k.t)}, ${Un(k.unit).n}, ${E(k.dok)}</p>
-                  <p class="tebal">${E(k.kel)}</p>
+                  <p class="tebal">${E(k.kel) || 'Keluhan belum dicatat'}</p>
                   <p class="redup">Diagnosis: ${dx(k.dx) || 'belum diisi'}</p>${k.v.td
                 ? `<p class="redup">Tekanan darah ${E(k.v.td)}, suhu ${E(k.v.suhu || '')} °C, nadi ${E(k.v.nadi || '')}, berat ${E(k.v.bb || '')} kg</p>`
                 : ''}${k.resep.length ? `<p class="redup">Obat: ${k.resep.map(r => `${Ob(r[0]).n} (${E(r[2])})`).join(', ')}</p>` : ''}</li>`)

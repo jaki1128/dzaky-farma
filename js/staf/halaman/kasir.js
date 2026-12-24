@@ -7,7 +7,7 @@ const nota = k => {
             <p class="redup kecil">Jl. Sao Sao No. 238, Kota Kendari</p>
           </div>
           <ul>
-            <li class="redup"><span>${k.no}, ${E(p.nama)}<br>${Un(k.unit).n}</span><span>${hr(0, { day: 'numeric', month: 'short', year: 'numeric' })}</span></li>${biaya(k).map(b => `<li><span>${E(b[0])}</span><span>${rp(b[1])}</span></li>`).join('')}<li class="tot"><span>Total</span><span>${rp(total(k))}</span></li>${k.bayar ? `<li class="redup"><span>Dibayar dengan</span><span>${k.bayar}</span></li>` : ''}</ul>
+            <li class="redup"><span>${k.no}, ${E(p.nama)}<br>${Un(k.unit).n}</span><span style="white-space:nowrap">${hr(0, { day: 'numeric', month: 'short', year: 'numeric' })}</span></li>${biaya(k).map(b => `<li><span>${E(b[0])}</span><span>${rp(b[1])}</span></li>`).join('')}<li class="tot"><span>Total</span><span>${rp(total(k))}</span></li>${k.bayar ? `<li class="redup"><span>Dibayar dengan</span><span>${k.bayar}</span></li>` : ''}</ul>
         </div>`;
 };
 
@@ -63,6 +63,7 @@ A.bayar = v => {
     const c = D('ks' + v + 'c', jm(k) === 'BPJS' ? 'BPJS' : 'Tunai');
     if (c === 'Tunai' && !S.shift.buka)
         return kabar('Buka shift dulu di Penjualan dan shift.'), false;
+    k.tetap = biaya(k);
     k.bayar = c;
     if (c !== 'BPJS') {
         const ob = k.ranap ? 0 : jum(k.resep, ([o, q]) => Ob(o).h * q);

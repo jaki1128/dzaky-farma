@@ -19,7 +19,7 @@
   </style>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@500;600&family=Funnel+Sans:wght@400;500;600&family=League+Spartan:wght@700&display=swap">
   <link rel="stylesheet" href="css/depan.css">
-  <script>if(!matchMedia('(prefers-reduced-motion:reduce)').matches&&!location.hash){document.documentElement.classList.add('buka');setTimeout(()=>document.documentElement.classList.remove('buka'),8000)}</script>
+  <script>if(!matchMedia('(prefers-reduced-motion:reduce)').matches&&!location.hash&&!location.search){document.documentElement.classList.add('buka');setTimeout(()=>document.documentElement.classList.remove('buka'),8000)}</script>
 </head>
 <body>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -106,14 +106,14 @@
         <use href="#lambang"/>
       </svg><span>Dzaky Farma</span></a>
     <nav aria-label="Bagian halaman">
-      <a href="#alur">Alur kunjungan</a><a href="#layanan">Layanan</a><a href="#lokasi">Lokasi</a>
+      <a href="#alur">Alur kunjungan</a><a href="#layanan">Layanan</a><a href="layanan-apotek.html">Beli obat</a><a href="#lokasi">Lokasi</a>
     </nav>
     <a class="masuk" href="halaman-staf.html">Masuk staf</a><a class="tombol" href="#daftar"><span>Daftar<span class="pjg"> berobat</span></span></a>
     <button type="button" id="menu" aria-expanded="false" aria-controls="lembarMenu" aria-label="Menu">
       <i></i><i></i>
     </button>
     <div id="lembarMenu">
-      <a href="#alur">Alur kunjungan</a><a href="#layanan">Layanan</a><a href="#lokasi">Lokasi</a><a href="halaman-staf.html">Masuk staf</a>
+      <a href="#alur">Alur kunjungan</a><a href="#layanan">Layanan</a><a href="layanan-apotek.html">Beli obat</a><a href="layanan-apotek.html#tanya">Tanya apoteker</a><a href="#lokasi">Lokasi</a><a href="halaman-staf.html">Masuk staf</a>
     </div>
   </header>
   <main>
@@ -199,6 +199,7 @@
             </div>
             <button class="tombol">Lihat antrean</button>
             <p class="kabar" id="kabar" aria-live="polite">Masukkan kode booking untuk melihat posisi Anda hari ini.</p>
+            <a class="nilai" id="nilai" href="layanan-apotek.html#nilai" hidden>Beri penilaian kunjungan</a>
             <p class="kecil">Tidak perlu akun. Kode booking ada di tiket pendaftaran Anda.</p>
           </form>
           <div class="papan" id="papan">
@@ -246,8 +247,16 @@
             <use href="#t1"/>
           </svg>
           <form class="isi" id="form-daftar" novalidate>
+            <fieldset aria-describedby="salah-klinik">
+              <legend>Klinik tujuan</legend>
+              <div class="hari empat" id="klinik"></div>
+              <p class="dokter" id="dokter" aria-live="polite">Pilih klinik untuk melihat dokternya.</p>
+              <div class="pesan">
+                <p class="salah" id="salah-klinik" role="alert"></p>
+              </div>
+            </fieldset>
             <div>
-              <label for="nama">Nama lengkap</label><input type="text" id="nama" autocomplete="name" placeholder="Sesuai KTP" aria-describedby="salah-nama">
+              <label for="nama">Nama pasien</label><input type="text" id="nama" autocomplete="name" placeholder="Sesuai KTP atau KIA" aria-describedby="salah-nama">
               <div class="pesan">
                 <p class="salah" id="salah-nama" role="alert"></p>
               </div>
@@ -266,7 +275,7 @@
               <span>Daftar berobat</span>
             </button>
             <p class="kecil">
-              <span id="ket-daftar">Contoh: pendaftaran masuk ke halaman staf di browser ini saja. Data lain dilengkapi di loket.</span>
+              <span id="ket-daftar">Contoh: data hanya tersimpan di browser ini. Data lain dilengkapi di loket.</span>
               <button type="button" id="lagi" hidden>Daftarkan orang lain</button>
             </p>
           </form>
@@ -285,6 +294,10 @@
             <dl>
               <dt>Nama</dt>
               <dd id="t-nama" class="kosong">Nama Anda</dd>
+              <dt>Klinik</dt>
+              <dd id="t-klinik" class="kosong">Belum dipilih</dd>
+              <dt>Dokter</dt>
+              <dd id="t-dokter" class="kosong">Mengikuti klinik</dd>
               <dt>Kunjungan</dt>
               <dd id="t-hari"></dd>
               <dt>Kode booking</dt>
@@ -475,6 +488,7 @@
           <div class="uraian" aria-live="polite">
             <b id="u-judul"></b>
             <p id="u-isi"></p>
+            <a id="u-ke" hidden></a>
           </div>
         </div>
         <div class="cincin" id="cincin">
@@ -509,6 +523,8 @@
             <dd>Setiap hari, <span style="white-space:nowrap">08.00 sampai 22.00</span></dd>
             <dt>Telepon</dt>
             <dd><a href="tel:+6281340486161">0813-4048-6161</a></dd>
+            <dt>Instagram</dt>
+            <dd><a href="https://www.instagram.com/apotekdzakyfarma/" target="_blank" rel="noopener">@apotekdzakyfarma</a></dd>
           </dl>
           <a class="tombol" href="#daftar">Daftar berobat</a>
         </div>
@@ -523,6 +539,8 @@
     </div>
   </footer>
 
+  <script src="js/bersama/klinik.js"></script>
+  <script src="js/bersama/penyimpanan.js"></script>
   <script src="js/depan/dasar.js"></script>
   <script src="js/depan/garis.js"></script>
   <script src="js/depan/pembuka.js"></script>
@@ -532,6 +550,5 @@
   <script src="js/depan/alur.js"></script>
   <script src="js/depan/menu.js"></script>
   <script src="js/depan/layanan.js"></script>
-  <script src="js/depan/simpan-isian.js"></script>
 </body>
 </html>

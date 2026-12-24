@@ -138,13 +138,11 @@ $('pencari').addEventListener('click', e => {
         $('pencari').close();
 });
 
-const hot = self.claude?.hot;
 let siap = false;
 
 function simpan() {
     if (!siap)
         return;
-    hot?.snapshot?.(() => S);
     clearTimeout(tunda);
     tunda = setTimeout(simpanBrowser, 150);
 }
@@ -242,7 +240,7 @@ A.keKasir = v => {
 };
 
 A.keObrol = v => {
-    S.pil.obrol = +v;
+    S.pil.obrol = v;
     buka('konsul');
     return false;
 };

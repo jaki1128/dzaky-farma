@@ -1,10 +1,6 @@
 /* Keuangan */
 
-const isoH = o => {
-    const d = new Date();
-    d.setDate(d.getDate() - o);
-    return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(x => String(x).padStart(2, '0')).join('-');
-};
+const isoH = o => isoTgl(-o);
 
 const jurnalR = () => {
     const a = D('uA', isoH(6));
@@ -16,7 +12,7 @@ const jurnalR = () => {
 };
 
 HAL.keuangan = {
-    alat: () => btn('Salin untuk Excel', 'salin', '', 'b2') + btn('Catat pengeluaran', 'panel', 'keluar/1'),
+    alat: () => btn('Unduh Excel', 'excelUang', '', 'b2') + btn('Catat pengeluaran', 'panel', 'keluar/1'),
     isi() {
         const l = jurnalR();
         const m = jum(l, j => j[3]);
@@ -68,12 +64,16 @@ A.keluarkan = () => {
     kabar(`Pengeluaran ${rp(n)} tercatat.`);
 };
 
-A.salin = () => {
-    const t = [
-        'Tanggal\tJam\tKeterangan\tCara\tMasuk\tKeluar',
-        ...jurnalR().map(j => [hr(j[0]), j[1], j[2], j[5], j[3], j[4]].join('\t'))
-    ].join('\n');
-    (navigator.clipboard?.writeText(t) || Promise.reject()).then(() => kabar('Tersalin. Buka Excel lalu tempel.'), () => kabar('Browser ini menolak menyalin.'));
+A.excelUang = () => {
+    const l = jurnalR();
+    if (!l.length)
+        return kabar('Tidak ada catatan di rentang ini.'), false;
+    const a = D('uA', isoH(6));
+    const b = D('uB', isoH(0));
+    unduhExcel(`Keuangan ${a} sampai ${b}`, [['Tanggal', 13], ['Jam', 8], ['Keterangan', 40], ['Cara bayar', 14], ['Masuk', 15], ['Keluar', 15]], [
+        ...l.map(j => [new Date(isoH(j[0]) + 'T00:00'), j[1], j[2], j[5], j[3], j[4]]),
+        ['Total', '', '', '', jum(l, j => j[3]), jum(l, j => j[4])]
+    ]);
     return false;
 };
 

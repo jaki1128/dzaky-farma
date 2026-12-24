@@ -28,6 +28,7 @@ function papan(no, layani, st, sisa, kabar) {
     [...rel].forEach((l, i) => l.className = i < s || !i ? 'lewat' : i === s ? 'kini' : '');
     $('rel').style.setProperty('--p', s ? Math.min(3, s) / 3 : sisa > 1 ? .1 : .22);
     ubah($('kabar'), kabar);
+    $('nilai').hidden = st !== 'selesai';
 }
 
 const kataTunggu = s => s > 1
@@ -48,14 +49,16 @@ function posisi(n) {
     papan('A-07', 'A-0' + n, n < 7 ? 'tunggu' : 'periksa', 7 - n, n < 7 ? kataTunggu(7 - n) : kataSt.periksa);
 }
 
-function belum(kabar) {
+function belum(kabar, u) {
+    const h = UNIT[u]?.h || 'A';
     $('papan').classList.remove('ada');
     $('papan').classList.add('nanti');
-    $('punya').textContent = 'A-00';
-    $('layani').textContent = antrean()?.layani?.A || 'A-00';
+    $('punya').textContent = h + '-00';
+    $('layani').textContent = antrean()?.layani?.[h] || h + '-00';
     token.forEach(e => e.classList.remove('dulu', 'saya'));
     [...rel].forEach((l, i) => l.className = '');
     $('rel').style.setProperty('--p', 0);
+    $('nilai').hidden = true;
     ubah($('kabar'), kabar);
 }
 
@@ -72,11 +75,11 @@ function lihat(kode) {
         return true;
     }
     if (r && r.tgl > iso(new Date())) {
-        belum(`Anda terdaftar untuk ${panjang(new Date(r.tgl + 'T12:00'))}. Nomor antrean diberikan pada hari itu.`);
+        belum(`Anda terdaftar untuk ${panjang(new Date(r.tgl + 'T12:00'))}. Nomor antrean diberikan pada hari itu.`, r.unit);
         return true;
     }
     if (r || a?.online.includes(kode)) {
-        belum('Pendaftaran sudah masuk. Nomor antrean muncul setelah loket mengonfirmasi.');
+        belum('Pendaftaran sudah masuk. Nomor antrean muncul setelah loket mengonfirmasi.', r?.unit);
         return true;
     }
     if (kode === 'KD-4821') {
@@ -133,6 +136,9 @@ function segarkan() {
         if (h >= 0)
             $('hari' + h).checked = true;
         pilihHari();
+        if (UNIT[r.unit])
+            $('kl-' + r.unit).checked = true;
+        pilihKlinik();
         catat(r.nama, r.kode);
         segarkan();
     }

@@ -325,6 +325,7 @@ h2 {
   position: relative;
   width: min(100%,900px);
   margin-top: clamp(82px,11vh,108px);
+  scroll-margin-top: 64px;
   display: grid;
   color: var(--tinta);
 }
@@ -499,6 +500,30 @@ fieldset {
   cursor: pointer;
 }
 
+.hari.empat {
+  grid-template-columns: repeat(4,minmax(0,1fr));
+}
+
+.dokter {
+  margin-top: 7px;
+  font-size: 15.5px;
+  line-height: 1.4;
+  color: var(--redup);
+}
+
+.dokter.ada {
+  color: var(--tinta);
+  font-weight: 600;
+}
+
+.nilai {
+  justify-self: start;
+  padding: 10px 0;
+  font-weight: 600;
+  color: var(--biru);
+  text-underline-offset: 3px;
+}
+
 .hari label:has(:checked) {
   background: var(--biru);
   border-color: var(--biru);
@@ -582,23 +607,23 @@ fieldset {
   overflow: clip;
 }
 
-.tiket::before,
-.tiket::after {
+.tiket dl::before,
+.tiket dl::after {
   content: "";
   position: absolute;
   width: 24px;
   height: 24px;
   border-radius: 50%;
   background: #fff;
-  bottom: 112px;
+  top: -13px;
 }
 
-.tiket::before {
-  left: -12px;
+.tiket dl::before {
+  left: -36px;
 }
 
-.tiket::after {
-  right: -12px;
+.tiket dl::after {
+  right: -36px;
 }
 
 .tiket header {
@@ -663,6 +688,7 @@ fieldset {
 }
 
 .tiket dl {
+  position: relative;
   border-top: 2px dashed rgba(255,255,255,.38);
   padding-top: 15px;
   display: grid;
@@ -1413,6 +1439,27 @@ fieldset {
   font-size: 18px;
   max-width: 27em;
   color: #e3ecff;
+}
+
+.uraian a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 46px;
+  margin-top: 16px;
+  padding: 0 20px;
+  border-radius: 13px;
+  background: #fff;
+  color: var(--biru);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.uraian a:hover {
+  background: #e6eeff;
+}
+
+[hidden] {
+  display: none!important;
 }
 
 .cincin {

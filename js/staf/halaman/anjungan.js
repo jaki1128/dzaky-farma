@@ -45,7 +45,7 @@ A.tuts = v => {
                 return;
             }
             S.online.splice(i, 1);
-            kiosJadi(daftarkan(baru(o.nama, o.wa), { asal: 'Anjungan', kel: o.kel, kode: o.kode, unit: o.unit }));
+            kiosJadi(daftarkan(pasienOnline(o), { asal: 'Anjungan', kel: o.kel, kode: o.kode, unit: o.unit }));
         }
         else {
             const p = S.pasien.find(x => x.rm === s.k);
@@ -68,8 +68,8 @@ A.kiosU = u => {
     const s = S.kios;
     if (s.kode) {
         const o = S.online.splice(S.online.findIndex(o => o.kode === s.kode), 1)[0];
-        kiosJadi(daftarkan(baru(o.nama, o.wa), { asal: 'Anjungan', kel: o.kel, kode: o.kode, unit: u }));
+        kiosJadi(daftarkan(pasienOnline(o), { asal: 'Anjungan', kel: o.kel, kode: o.kode, unit: u }));
     }
     else
-        kiosJadi(daftarkan(Pz(s.p), { asal: 'Anjungan', kel: 'Belum diisi', unit: u }));
+        kiosJadi(daftarkan(Pz(s.p), { asal: 'Anjungan', unit: u }));
 };

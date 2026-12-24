@@ -1,11 +1,8 @@
 /* Mulai: muat data lalu gambar halaman pertama */
 
-const mulai = d => {
-    if (d && d.noU && d.shift)
-        S = d;
-    else
-        muatBrowser();
-    ambilDaftar();
+const mulai = () => {
+    muatBrowser();
+    ambilSemua();
     const h = location.hash.slice(1);
     if (NM[h])
         S.hal = h;
@@ -14,4 +11,4 @@ const mulai = d => {
     simpanBrowser();
 };
 
-hot?.ready ? hot.ready(mulai) : mulai();
+mulai();

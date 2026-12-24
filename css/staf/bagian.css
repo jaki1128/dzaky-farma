@@ -1331,3 +1331,183 @@ dialog[open]::backdrop {
     scroll-margin-top: 16px;
   }
 }
+
+/* poster kode QR pendaftaran */
+.qrL {
+  display: grid;
+  grid-template-columns: minmax(0,400px) minmax(0,1fr);
+  gap: 56px;
+  align-items: center;
+  max-width: 1040px;
+}
+
+.poster {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  text-align: center;
+  width: 100%;
+  padding: 28px 28px 26px;
+  border: 1px solid var(--garis2);
+  border-radius: 24px;
+  background: #fff;
+}
+
+.pm {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.pm svg {
+  width: 28px;
+  height: 31px;
+}
+
+.pm b {
+  font-weight: 600;
+}
+
+.pj {
+  font: 600 27px/1.1 var(--serif);
+  letter-spacing: -.03em;
+}
+
+.pk {
+  line-height: 1.4;
+}
+
+.pk b {
+  font-weight: 600;
+  color: var(--biru);
+}
+
+.poster .qr {
+  width: min(100%,236px);
+  height: auto;
+}
+
+.pc {
+  color: var(--redup);
+  max-width: 34ch;
+  text-wrap: balance;
+}
+
+.tautan {
+  padding: 13px 16px;
+  border-radius: 12px;
+  background: var(--latar);
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+/* nama pasien selalu terlihat di samping tombol kirim */
+.utk {
+  display: grid;
+  min-width: 0;
+  margin-right: auto;
+}
+
+.utk b {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* resep dokter: nama, jumlah, dan aturan pakai tiap obat */
+.resepL li {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto 44px;
+  gap: 10px 12px;
+  align-items: center;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--garis);
+}
+
+.resepL li:first-child {
+  padding-top: 0;
+}
+
+.resepL .jml {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.resepL .jml input {
+  width: 76px;
+  text-align: right;
+}
+
+.resepL .jml span {
+  min-width: 48px;
+}
+
+.resepL .atrn {
+  grid-column: 1/-1;
+}
+
+/* pilihan cepat dokter */
+.cepat {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.cepat span {
+  margin-right: 4px;
+}
+
+.cepat button {
+  min-height: 42px;
+  padding: 0 14px;
+  border: 1px solid var(--garis2);
+  border-radius: 10px;
+  background: #fff;
+  cursor: pointer;
+}
+
+.cepat button:hover:not(:disabled) {
+  border-color: var(--biru);
+  color: var(--biru);
+}
+
+.cepat button:disabled {
+  color: var(--redup);
+  text-decoration: line-through;
+  cursor: not-allowed;
+}
+
+.naik {
+  color: var(--biru);
+}
+
+@media (max-width:860px) {
+  .qrL {
+    grid-template-columns: minmax(0,1fr);
+    gap: 28px;
+    justify-items: center;
+  }
+
+  .qrL>section {
+    width: 100%;
+  }
+
+  .poster {
+    max-width: 400px;
+  }
+}
+
+@media (max-width:720px) {
+  .utk {
+    flex: 1 0 100%;
+    grid-template-columns: minmax(0,1fr) auto;
+    gap: 14px;
+  }
+
+  .utk span {
+    font-size: 15px;
+  }
+}

@@ -2080,31 +2080,6 @@ dialog::backdrop {
   }
 }
 
-@media print {
-  body {
-    overflow: visible;
-    background: #fff;
-  }
-
-  #app,
-  #masuk,
-  #kabar,
-  dialog .takcetak {
-    display: none!important;
-  }
-
-  dialog {
-    position: static;
-    box-shadow: none;
-    width: 100%;
-    max-height: none;
-    padding: 0;
-  }
-
-  dialog::backdrop {
-    display: none;
-  }
-}
 
 /* halaman pasien */
 .lajur.ps {

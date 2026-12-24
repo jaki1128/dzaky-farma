@@ -1,36 +1,63 @@
 /* Pendaftaran */
 
+/* link formulir pasien; dari laptop tanpa hosting, QR tetap memakai alamat web yang sudah online */
+const halamanDaftar = u => `index.html${u ? '?klinik=' + u : ''}#daftar`;
+const linkDaftar = u => new URL(halamanDaftar(u), location.protocol === 'file:' ? ALAMAT_WEB : location.href).href.replace('/index.html', '/');
+const unitQr = () => unitKu() || D('qrU');
+
+const poster = u => `<div class="poster">
+      <div class="pm"><svg aria-hidden="true"><use href="#lambang"/></svg><b>Dzaky Farma</b></div>
+      <p class="pj">Daftar berobat dari HP</p>
+      <p class="pk">${u ? `<b>${Un(u).n}</b><br>${Un(u).dok}` : '<b>Empat klinik</b><br>Umum, Anak, THT, dan Gigi'}</p>
+      ${svgQr(linkDaftar(u), 'Kode QR pendaftaran ' + (u ? Un(u).n : 'semua klinik'))}
+      <p class="pc">Arahkan kamera HP ke kode ini, isi nama dan nomor WhatsApp, lalu datang saat giliran sudah dekat.</p>
+    </div>`;
+
+const halamanQr = () => {
+    const u = unitQr();
+    return `<div class="qrL">${poster(u)}
+          <section class="tumpuk">
+            <h2>Tempel di loket, atau bagikan linknya</h2>${unitKu()
+        ? `<p class="redup">Pasien yang memindai kode ini langsung mendaftar ke ${Un(u).n}.</p>`
+        : `${saring('qrU', [['', 'Semua klinik'], ...U4.map(x => [x, UNIT[x].s])], '')}<p class="redup">${u ? `Pasien yang memindai kode ini langsung mendaftar ke ${Un(u).n}.` : 'Pasien memilih sendiri klinik dan dokternya setelah memindai kode ini.'}</p>`}
+            <p class="tautan">${E(linkDaftar(u))}</p>
+            <div class="baris">${btn('Cetak', 'cetakQr')}${btn('Salin link', 'salinLink', '', 'b2')}${btn('Unduh gambar', 'unduhQr', '', 'b2')}</div>
+          </section>
+        </div>`;
+};
+
 HAL.daftar = {
-    alat: t => t === 'online' ? '<a class="btn b2" href="index.html#daftar">Buka halaman depan</a>' : '',
+    alat: t => t === 'online' ? `<a class="btn b2" href="${halamanDaftar(unitKu())}">Buka formulir pasien</a>` : '',
     sub: () => unitKu() ? Un(unitKu()).n : 'Empat klinik',
     tab: () => [
         ['loket', 'Daftar di loket'],
         ['online', `Online (${S.online.filter(onU).length})`],
-        ['antre', `Antrean hari ini (${kU().filter(k => k.st !== 'selesai').length})`]
+        ['antre', `Antrean hari ini (${kU().filter(k => k.st !== 'selesai').length})`],
+        ['qr', 'Kode QR']
     ],
     isi(t) {
+        const satu = !!unitKu();
+        if (t === 'qr')
+            return halamanQr();
         if (t === 'online')
-            return tbl(['Nama', 'Kode booking', 'Klinik', 'Keluhan', 'Kunjungan', ''], S.online.filter(onU).map(o => [
+            return tbl(['Nama', 'Kode booking', ...(satu ? [] : ['Klinik']), 'Kunjungan', ''], S.online.filter(onU).map(o => [
                 nm(o.nama, E(o.wa)),
                 o.kode,
-                o.unit
-                    ? Un(o.unit).s
-                    : unitKu()
-                        ? 'Belum dipilih'
-                        : fld('', 'ou' + o.kode, {
+                ...(satu ? [] : [o.unit
+                    ? `${Un(o.unit).s}<br><span class="redup kecil">${Un(o.unit).dok}</span>`
+                    : fld('', 'ou' + o.kode, {
                             pil: U4.map(u => [u, UNIT[u].s]),
                             x: `aria-label="Klinik untuk ${E(o.nama)}" style="width:128px"`
-                        }),
-                E(o.kel),
+                        })]),
                 o.kapan,
                 o.kapan === 'Hari ini'
                     ? btn('Konfirmasi', 'konfirmasi', o.kode, 'pas')
                     : '<span class="redup">Dikonfirmasi pada harinya</span>'
-            ]), 'Semua pendaftaran online sudah dikonfirmasi.');
+            ]), 'Belum ada pendaftaran online. Yang baru muncul di sini begitu pasien mengirim formulirnya.');
         if (t === 'antre')
-            return tbl(['Pasien', 'Klinik', 'Datang', 'Perjalanan', 'Sekarang', '>Menunggu'], [...kU()].sort((a, b) => (a.st === 'selesai') - (b.st === 'selesai') || a.t - b.t).map(k => R([
+            return tbl(['Pasien', ...(satu ? [] : ['Klinik']), 'Datang', 'Perjalanan', 'Sekarang', '>Menunggu'], [...kU()].sort((a, b) => (a.st === 'selesai') - (b.st === 'selesai') || a.t - b.t).map(k => R([
                 nm(Pz(k.p).nama, k.no),
-                Un(k.unit).s,
+                ...(satu ? [] : [Un(k.unit).s]),
                 `${pukul(k.t)}, ${k.asal.toLowerCase()}`,
                 jalur(k),
                 ST[k.st],
@@ -81,7 +108,7 @@ A.pilihDaftar = v => {
 A.konfirmasi = v => {
     const i = S.online.findIndex(o => o.kode === v);
     const o = S.online.splice(i, 1)[0];
-    const k = daftarkan(baru(o.nama, o.wa), { asal: 'Online', kel: o.kel, kode: o.kode, unit: o.unit || unitKu() || D('ou' + o.kode, 'umum') });
+    const k = daftarkan(pasienOnline(o), { asal: 'Online', kel: o.kel, kode: o.kode, unit: o.unit || unitKu() || D('ou' + o.kode, 'umum') });
     kabar(`${o.nama} dikonfirmasi di ${Un(k.unit).n}, nomor antrean ${k.no}.`);
 };
 
@@ -116,9 +143,51 @@ A.daftarkan = () => {
     const jn = jw === 'BPJS' && !Un(un).bpjs ? 'Umum' : jw;
     if (Un(un).bpjs)
         p.jamin = jn;
-    const k = daftarkan(p, { unit: un, jamin: jn, kel: D('k.kel').trim() || 'Belum diisi' });
+    const k = daftarkan(p, { unit: un, jamin: jn, kel: D('k.kel').trim() });
     S.d = {};
     S.pil.daftar = null;
     S.tab.daftar = 'antre';
     kabar(`${p.nama} terdaftar di ${Un(un).n} dengan nomor ${k.no}.`);
+};
+
+A.cetakQr = () => {
+    dialog(poster(unitQr()), 1);
+    requestAnimationFrame(() => A.cetak());
+    return false;
+};
+
+A.salinLink = () => {
+    const t = linkDaftar(unitQr());
+    (navigator.clipboard?.writeText(t) || Promise.reject()).then(
+        () => kabar('Link tersalin. Tempel di WhatsApp atau Instagram.'),
+        () => kabar('Browser ini menolak menyalin. Tekan lama pada linknya untuk menyalin sendiri.')
+    );
+    return false;
+};
+
+A.unduhQr = () => {
+    const u = unitQr();
+    const m = kisiQr(linkDaftar(u));
+    const c = document.createElement('canvas');
+    const g = c.getContext('2d');
+    const kotak = Math.floor(760 / m.length);
+    const tepi = Math.round((1080 - kotak * m.length) / 2);
+    const tulis = (t, y, f, w) => {
+        g.font = `600 ${f}px "Funnel Display", "Segoe UI", sans-serif`;
+        g.fillStyle = w;
+        g.fillText(t, 540, y);
+    };
+    c.width = 1080;
+    c.height = 1350;
+    g.fillStyle = '#fff';
+    g.fillRect(0, 0, 1080, 1350);
+    g.textAlign = 'center';
+    tulis('Dzaky Farma', 110, 44, '#2727dd');
+    tulis('Daftar berobat dari HP', 200, 72, '#16173a');
+    tulis(u ? `${Un(u).n}, ${Un(u).dok}` : 'Klinik Umum, Anak, THT, dan Gigi', 270, 38, '#565a86');
+    g.fillStyle = '#000';
+    m.forEach((b, y) => b.forEach((h, x) => h && g.fillRect(tepi + x * kotak, 350 + y * kotak, kotak, kotak)));
+    tulis('Arahkan kamera HP ke kode ini', 1230, 38, '#565a86');
+    c.toBlob(b => unduh(b, `QR ${u ? Un(u).n : 'semua klinik'} Dzaky Farma.png`));
+    return false;
 };

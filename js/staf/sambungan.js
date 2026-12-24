@@ -1,29 +1,9 @@
-/* Sambungan dengan halaman depan lewat penyimpanan browser.
-   dzaky.daftar : pendaftaran yang diisi pasien di halaman depan */
+/* Sambungan halaman staf dengan halaman pasien lewat penyimpanan browser.
+   Dari pasien : daftar (pendaftaran), pesanan (beli obat), tanya (tanya apoteker), nilai (penilaian)
+   Dari staf   : antre (nomor antrean), apotek (barang yang dijual, tahap pesanan, balasan apoteker) */
 
-const gudang = {
-    baca(k) {
-        try {
-            return JSON.parse(localStorage.getItem('dzaky.' + k));
-        }
-        catch {
-            return null;
-        }
-    },
-    tulis(k, v) {
-        try {
-            localStorage.setItem('dzaky.' + k, JSON.stringify(v));
-        }
-        catch {
-        }
-    }
-};
-
-const isoTgl = (o = 0) => {
-    const d = new Date();
-    d.setDate(d.getDate() + o);
-    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-};
+/* naikkan bila susunan data contoh berubah, supaya simpanan lama tidak dipakai */
+const VERSI = 2;
 
 const SENDIRI = ['pakai', 'hal', 'tab', 'panel', 'd', 'pil', 'lipat', 'kios'];
 
@@ -47,7 +27,7 @@ function simpanBrowser() {
     if (j === terakhir)
         return;
     terakhir = j;
-    gudang.tulis('staf', { t: Date.now(), b: JSON.parse(j) });
+    gudang.tulis('staf', { v: VERSI, t: Date.now(), b: JSON.parse(j) });
     const u = [...S.kunj].sort((a, b) => a.no < b.no ? -1 : 1);
     const layani = {};
     for (const x of U4) {
@@ -60,28 +40,37 @@ function simpanBrowser() {
         kunj: u.map(k => ({ no: k.no, st: k.st, kode: k.kode || '' })),
         online: S.online.map(o => o.kode)
     });
+    gudang.tulis('apotek', {
+        barang: S.obat.filter(o => o.toko && bebasJual(o) && o.stok > 0).map(({ id, n, kat, g, s, h, stok }) => ({ id, n, kat, g, s, h, stok })),
+        pesan: Object.fromEntries(S.pesan.map(p => [p.id, p.st])),
+        obrol: Object.fromEntries(S.obrol.filter(o => !o.p).map(o => [o.id, o.isi]))
+    });
 }
 
+/* ambil kiriman pasien yang belum pernah masuk; tiap kiriman punya id sendiri */
+const kiriman = (kunci, sah) => gudang.daftar(kunci).filter(r => {
+    if (!r || S.terima.includes(r.id || r.kode) || !sah(r))
+        return false;
+    S.terima.push(r.id || r.kode);
+    return true;
+});
+
+const teks = (t, n) => String(t ?? '').trim().slice(0, n);
+
 function ambilDaftar() {
-    const l = gudang.baca('daftar');
-    S.terima = S.terima || [];
-    let baruMasuk = null;
-    if (Array.isArray(l))
-        for (const r of l) {
-            if (!r || !/^KD-\d{4}$/.test(r.kode) || !r.nama || r.tgl < isoTgl() || S.terima.includes(r.kode))
-                continue;
-            S.terima.push(r.kode);
-            S.online.unshift({
-                kode: r.kode,
-                nama: String(r.nama).slice(0, 60),
-                wa: String(r.wa).slice(0, 20),
-                kel: 'Belum diisi',
-                tgl: r.tgl,
-                t: +r.t || Date.now(),
-                kapan: ''
-            });
-            baruMasuk = r;
-        }
+    S.terima ||= [];
+    const l = kiriman('daftar', r => /^KD-\d{4}$/.test(r.kode) && r.nama && r.tgl >= isoTgl());
+    for (const r of l)
+        S.online.unshift({
+            kode: r.kode,
+            unit: UNIT[r.unit] ? r.unit : '',
+            nama: teks(r.nama, 60),
+            wa: teks(r.wa, 20),
+            kel: '',
+            tgl: r.tgl,
+            t: +r.t || Date.now(),
+            kapan: ''
+        });
     for (const o of S.online)
         if (o.tgl)
             o.kapan = o.tgl <= isoTgl()
@@ -89,12 +78,64 @@ function ambilDaftar() {
                 : o.tgl === isoTgl(1)
                     ? 'Besok'
                     : new Date(o.tgl + 'T12:00').toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'short' });
-    return baruMasuk;
+    return l.map(r => ({ unit: r.unit, kabar: `Pendaftaran baru: ${r.nama}${UNIT[r.unit] ? ', ' + UNIT[r.unit].n : ''}` }));
 }
+
+function ambilPesanan() {
+    S.terima ||= [];
+    const boleh = i => {
+        const o = Array.isArray(i) && Ob(i[0]);
+        return o && o.toko && bebasJual(o) && Number.isInteger(i[1]) && i[1] > 0 && i[1] <= 500;
+    };
+    const l = kiriman('pesanan', r => /^ON-\d{4}$/.test(r.id) && r.nama && Array.isArray(r.isi) && r.isi.length && r.isi.every(boleh));
+    for (const r of l)
+        S.pesan.unshift({
+            id: r.id,
+            nama: teks(r.nama, 60),
+            wa: teks(r.wa, 20),
+            alamat: teks(r.alamat, 200),
+            isi: r.isi.map(([o, q]) => [o, q]),
+            st: 0,
+            kirim: r.antar ? 'Diantar' : 'Ambil di apotek',
+            t: +r.t || Date.now()
+        });
+    return l.map(r => ({ kabar: `Pesanan baru: ${r.nama}` }));
+}
+
+function ambilTanya() {
+    S.terima ||= [];
+    const l = kiriman('tanya', r => /^TA-\d{4}$/.test(r.obrol) && r.id && r.nama && teks(r.teks, 1));
+    for (const r of l) {
+        let o = S.obrol.find(x => x.id === r.obrol);
+        if (!o)
+            S.obrol.unshift(o = { id: r.obrol, nama: teks(r.nama, 60), wa: teks(r.wa, 20), isi: [] });
+        o.isi.push([0, teks(r.teks, 600)]);
+        o.t = +r.t || Date.now();
+    }
+    return l.map(r => ({ kabar: `Pertanyaan baru: ${r.nama}` }));
+}
+
+function ambilNilai() {
+    S.terima ||= [];
+    const l = kiriman('nilai', r => r.id && Array.isArray(r.nilai) && r.nilai.length === 3 && r.nilai.every(x => Number.isInteger(x) && x >= 1 && x <= 5));
+    for (const r of l)
+        S.survei.unshift([...r.nilai, teks(r.saran, 400)]);
+    return l.map(() => ({ kabar: 'Ada penilaian baru dari pasien.' }));
+}
+
+/* kunci penyimpanan, menu yang diberi tahu, cara mengambil */
+const MASUK = {
+    'dzaky.daftar': ['daftar', ambilDaftar],
+    'dzaky.pesanan': ['online', ambilPesanan],
+    'dzaky.tanya': ['konsul', ambilTanya],
+    'dzaky.nilai': ['survey', ambilNilai]
+};
+
+const ambilSemua = () => Object.values(MASUK).forEach(x => x[1]());
 
 function muatBrowser() {
     const s = gudang.baca('staf');
-    if (s?.b?.noU && s.b.shift && Date.now() - s.t < 108e5)
+    if (s?.v === VERSI && s.b?.noU && s.b.shift && Date.now() - s.t < 108e5)
         Object.assign(S, s.b);
     try {
         const l = JSON.parse(sessionStorage.getItem('dzaky.layar'));
@@ -108,16 +149,18 @@ function muatBrowser() {
 addEventListener('storage', e => {
     if (!siap)
         return;
-    if (e.key === 'dzaky.daftar') {
-        const r = ambilDaftar();
-        if (r) {
+    const m = MASUK[e.key];
+    if (m) {
+        const l = m[1]();
+        if (l.length) {
             gambar();
-            aku() && boleh('daftar') && kabar(`Pendaftaran online baru: ${r.nama}`);
+            const r = aku() && boleh(m[0]) && l.find(onU);
+            r && kabar(r.kabar);
         }
     }
     else if (e.key === 'dzaky.staf') {
         const s = gudang.baca('staf');
-        if (s?.b?.noU) {
+        if (s?.v === VERSI && s.b?.noU) {
             Object.assign(S, s.b);
             dariTab = true;
             terakhir = JSON.stringify(bersama());
@@ -131,7 +174,7 @@ addEventListener('pagehide', () => siap && simpanBrowser());
 addEventListener('pageshow', e => {
     if (e.persisted) {
         muatBrowser();
-        ambilDaftar();
+        ambilSemua();
         gambar();
     }
 });
@@ -139,6 +182,6 @@ addEventListener('pageshow', e => {
 const ulangAwal = A.ulang;
 
 A.ulang = v => {
-    gudang.tulis('daftar', []);
+    ['daftar', 'pesanan', 'tanya', 'nilai'].forEach(k => gudang.tulis(k, []));
     ulangAwal(v);
 };

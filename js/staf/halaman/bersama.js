@@ -30,7 +30,7 @@ PANEL.kunj = v => {
         `<div class="nm">${av(p.nama)}<span>${k.no}, ${p.jk === 'P' ? 'perempuan' : 'laki-laki'}, ${umur(p)} tahun<br><span class="redup kecil">RM ${p.rm}, ${jm(k)}</span></span></div>${p.alergi.length ? `<div>${alergi(p)}</div>` : ''}${tahap(k)}${dafis([
             ['Klinik', Un(k.unit).n],
             ['Dokter', E(k.dok)],
-            ['Keluhan', E(k.kel)],
+            ['Keluhan', E(k.kel) || 'Belum dicatat'],
             ['Datang', `${pukul(k.t)} lewat ${k.asal.toLowerCase()}`],
             k.dx && ['Diagnosis', dx(k.dx)],
             k.resep.length && ['Resep', k.resep.map(r => Ob(r[0]).n).join(', ')],

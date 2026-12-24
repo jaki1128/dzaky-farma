@@ -4,6 +4,9 @@ const peran0 = a => a.g.map(g => g === 'dokter' && a.unit ? Un(a.unit).n : namaG
 let kunciLama = '';
 let panelLama = '';
 
+/* pasien yang sedang terpilih di daftar antrean */
+const terpilih = K => K.querySelector('.antre [aria-pressed=true]');
+
 function gambar() {
     const luar = !aku();
     $('masuk').hidden = !luar;
@@ -30,6 +33,7 @@ function gambar() {
     const kini = [S.pakai, S.hal, T(), S.hal === 'erm' ? S.pil.erm : ''].join();
     const sama = kini === kunciLama;
     const geser = sama ? [K, ...K.querySelectorAll('.lajur>*,.gulir')].map(e => [e.scrollTop, e.scrollLeft]) : [];
+    const orang = terpilih(K)?.dataset.v;
     const kj = KERJA();
     const n = {};
     const m0 = $('samping').querySelector('nav')?.scrollTop || 0;
@@ -72,9 +76,14 @@ function gambar() {
     const isi = H.isi(T());
     K.innerHTML = isi;
     K.classList.toggle('penuh', /^<(div|section) class="(lajur|kios)/.test(isi));
+    const pl = terpilih(K);
+    /* pasiennya berganti: mulai lagi dari atas, supaya namanya terbaca dan tidak salah orang */
+    const lain = pl && orang && pl.dataset.v !== orang;
+    if (lain)
+        K.scrollTop = 0;
     if (sama)
         [K, ...K.querySelectorAll('.lajur>*,.gulir')].forEach((e, i) => {
-            if (geser[i])
+            if (geser[i] && (!lain || e !== K && e.querySelector('.antre')))
                 [e.scrollTop, e.scrollLeft] = geser[i];
         });
     else {
@@ -83,6 +92,11 @@ function gambar() {
         const t = b?.querySelector('th.kini');
         if (t)
             b.parentNode.scrollLeft = Math.max(0, t.offsetLeft - b.querySelector('th').offsetWidth - t.offsetWidth);
+    }
+    /* di HP antreannya mendatar: yang terpilih digeser supaya utuh */
+    if (pl) {
+        const w = pl.closest('.antre');
+        w.scrollLeft = pl.offsetLeft - w.offsetLeft - 14;
     }
     kunciLama = kini;
     const P = $('panel');

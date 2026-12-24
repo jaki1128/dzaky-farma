@@ -21,6 +21,23 @@ const tulis = (id, v, kosong) => {
     e.classList.toggle('kosong', !v);
 };
 
+$('klinik').innerHTML = U4.map(u => `<label for="kl-${u}"><input type="radio" name="klinik" id="kl-${u}" value="${u}">${UNIT[u].s}</label>`).join('');
+
+const klinikKini = () => document.querySelector('[name=klinik]:checked')?.value || '';
+
+function pilihKlinik() {
+    const u = UNIT[klinikKini()];
+    ubah($('dokter'), u ? u.dok : 'Pilih klinik untuk melihat dokternya.');
+    $('dokter').classList.toggle('ada', !!u);
+    tulis('t-klinik', u?.n, 'Belum dipilih');
+    tulis('t-dokter', u?.dok, 'Mengikuti klinik');
+    if (!$('tiket').classList.contains('jadi'))
+        $('huruf').textContent = (u?.h || 'A') + '-';
+    pesan('salah-klinik');
+}
+
+$('klinik').onchange = pilihKlinik;
+
 const pilihHari = () => ubah($('t-hari'), panjang(tgl[document.querySelector('[name=hari]:checked').value]));
 pilihHari();
 $('hari').onchange = pilihHari;
@@ -32,33 +49,7 @@ $('nama').oninput = e => {
 
 $('wa').oninput = () => pesan('salah-wa');
 
-/* tersambung dengan halaman staf lewat penyimpanan browser; nanti diganti basis data */
-const gudang = {
-    baca(k) {
-        try {
-            return JSON.parse(localStorage.getItem('dzaky.' + k));
-        }
-        catch {
-            return null;
-        }
-    },
-    tulis(k, v) {
-        try {
-            localStorage.setItem('dzaky.' + k, JSON.stringify(v));
-            return true;
-        }
-        catch {
-            return false;
-        }
-    }
-};
-
-const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-
-const daftarSaya = () => {
-    const l = gudang.baca('daftar');
-    return Array.isArray(l) ? l : [];
-};
+const daftarSaya = () => gudang.daftar('daftar');
 
 const antrean = () => {
     const a = gudang.baca('antre');
@@ -76,12 +67,16 @@ $('form-daftar').onsubmit = e => {
         lihat($('kode').value);
         return;
     }
+    const u = klinikKini();
     const n = $('nama').value.trim();
     const w = $('wa').value.replace(/\D/g, '');
     const okN = n.length > 2;
-    const okW = /^(08|628)\d{7,11}$/.test(w);
-    pesan('salah-nama', okN ? '' : 'Isi nama lengkap Anda.');
+    const okW = waSah(w);
+    pesan('salah-klinik', u ? '' : 'Pilih klinik yang ingin Anda datangi.');
+    pesan('salah-nama', okN ? '' : 'Isi nama lengkap pasien.');
     pesan('salah-wa', okW ? '' : 'Isi nomor yang diawali 08, misalnya 0812 3456 7890.');
+    if (!u)
+        return $('kl-' + U4[0]).focus();
     if (!okN)
         return $('nama').focus();
     if (!okW)
@@ -89,12 +84,10 @@ $('form-daftar').onsubmit = e => {
     const l = daftarSaya();
     const a = antrean();
     const ada = k => k === 'KD-4821' || l.some(x => x.kode === k) || a && (a.online.includes(k) || a.kunj.some(x => x.kode === k));
-    let kode;
-    do
-        kode = 'KD-' + (1000 + Math.floor(Math.random() * 9000));
-    while (ada(kode));
+    const kode = kodeAcak('KD-', ada);
     milik = {
         kode,
+        unit: u,
         nama: n,
         wa: w,
         tgl: iso(tgl[document.querySelector('[name=hari]:checked').value]),
@@ -108,7 +101,7 @@ $('form-daftar').onsubmit = e => {
         segarkan();
     else {
         ubah($('status'), 'Menunggu konfirmasi loket');
-        setTimeout(nomor, tenang ? 0 : 700);
+        setTimeout(() => nomor(UNIT[u].h + '-07'), tenang ? 0 : 700);
     }
 };
 
@@ -121,7 +114,7 @@ function catat(n, kode) {
     ubah($('kirim').firstElementChild, 'Cek antrean saya');
     $('lagi').hidden = false;
     $('ket-daftar').hidden = true;
-    for (const e of document.querySelectorAll('#nama,#wa,[name=hari]'))
+    for (const e of document.querySelectorAll('#nama,#wa,[name=hari],[name=klinik]'))
         e.disabled = true;
 }
 
@@ -137,27 +130,38 @@ function nomor(no = 'A-07') {
 
 $('lagi').onclick = () => {
     kosongkan();
-    $('nama').focus();
+    $('kl-' + U4[0]).focus();
 };
 
 function kosongkan() {
     gudang.tulis('saya', '');
     milik = null;
     terdaftar = false;
-    for (const e of document.querySelectorAll('#nama,#wa,[name=hari]'))
+    for (const e of document.querySelectorAll('#nama,#wa,[name=hari],[name=klinik]'))
         e.disabled = false;
     $('nama').value = $('wa').value = $('kode').value = '';
     $('hari0').checked = true;
     pilihHari();
+    for (const e of document.querySelectorAll('[name=klinik]'))
+        e.checked = false;
     tulis('t-nama', '', 'Nama Anda');
     tulis('t-kode', '', 'Muncul di sini');
     $('tiket').classList.remove('jadi');
     $('bacakan').textContent = '';
-    $('huruf').textContent = 'A-';
+    pilihKlinik();
     for (const d of ['d1', 'd2'])
         $(d).style.setProperty('--n', 0);
     ubah($('status'), 'Nomor antrean');
     ubah($('kirim').firstElementChild, 'Daftar berobat');
     $('lagi').hidden = true;
     $('ket-daftar').hidden = false;
+}
+
+/* link dan kode QR tiap klinik: ?klinik=anak langsung memilih Klinik Anak */
+{
+    const u = new URLSearchParams(location.search).get('klinik');
+    if (UNIT[u]) {
+        $('kl-' + u).checked = true;
+        pilihKlinik();
+    }
 }

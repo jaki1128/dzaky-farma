@@ -1,0 +1,67 @@
+/* Saat dicetak: hanya isi dialog (nota, surat, atau kode QR) yang keluar, di kertas putih */
+
+@media print {
+  @page {
+    margin: 16mm;
+  }
+
+  html,
+  body {
+    height: auto!important;
+    overflow: visible!important;
+    background: #fff!important;
+  }
+
+  #latar,
+  #app,
+  #masuk,
+  #kabar,
+  #pencari,
+  dialog .takcetak {
+    display: none!important;
+  }
+
+  dialog,
+  dialog[open] {
+    position: static;
+    width: 100%;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+    background: none;
+    box-shadow: none;
+    animation: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  dialog::backdrop {
+    display: none;
+  }
+
+  .nota {
+    box-shadow: none;
+    -webkit-mask: none;
+    mask: none;
+  }
+
+  .poster {
+    max-width: none;
+    border: 0;
+    padding: 0;
+    font-size: 21px;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .poster .pj {
+    font-size: 46px;
+  }
+
+  .poster .qr {
+    width: 118mm;
+    height: 118mm;
+  }
+}

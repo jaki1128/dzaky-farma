@@ -6,8 +6,8 @@ const lay = [
         'dokter',
         'Dokter mencatat keluhan, tanda vital, diagnosis, dan tindakan di rekam medis Anda.'
     ],
-    ['Tebus resep', 'obat', 'Resep dari dokter langsung masuk ke apotek dan disiapkan apoteker.'],
-    ['Obat bebas', 'tas', 'Obat bebas bisa dibeli langsung di apotek tanpa mendaftar berobat.'],
+    ['Tebus resep', 'obat', 'Resep dari dokter langsung masuk ke apotek dan disiapkan apoteker.', 'Tanya apoteker', 'layanan-apotek.html#tanya'],
+    ['Obat bebas', 'tas', 'Obat bebas bisa dipesan dari HP, lalu diambil di apotek atau diantar.', 'Beli obat bebas', 'layanan-apotek.html'],
     ['Surat rujukan', 'rujuk', 'Dibuat dokter bila Anda perlu dilanjutkan ke rumah sakit atau dokter spesialis.'],
     ['Surat sehat', 'sehat', 'Untuk keperluan kerja atau sekolah, dibuat setelah pemeriksaan.'],
     ['Surat sakit', 'sakit', 'Bernomor resmi dan siap cetak setelah pemeriksaan dokter.']
@@ -41,6 +41,12 @@ function buka(k) {
     tmb.forEach((b, j) => b.setAttribute('aria-pressed', j === k));
     ubah($('u-judul'), lay[k][0]);
     ubah($('u-isi'), lay[k][2]);
+    const ke = $('u-ke');
+    ke.hidden = !lay[k][3];
+    if (lay[k][3]) {
+        ke.textContent = lay[k][3];
+        ke.href = lay[k][4];
+    }
 }
 
 tmb.forEach((b, k) => b.onclick = () => buka(k));

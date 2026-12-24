@@ -26,6 +26,7 @@ const lama = t => {
 
 const Pz = i => S.pasien.find(p => p.id === +i);
 const Ob = i => S.obat.find(o => o.id === +i);
+const namaO = o => o.p ? Pz(o.p).nama : o.nama;
 const Kj = i => S.kunj.find(k => k.id === +i);
 const icd = k => ICD.find(x => x[0] === k);
 const namaG = g => S.grupList.find(x => x[0] === g)?.[1] || g;
@@ -108,11 +109,9 @@ const kabar = t => {
     kt = setTimeout(() => k.classList.remove('ada'), 3200);
 };
 
-const cetak = location.protocol === 'file:';
-
 const dialog = (h, c) => {
     const d = $('dialog');
-    d.innerHTML = h + `<div class="baris takcetak" style="margin-top:22px;justify-content:flex-end">${btn('Tutup', 'tutup', '', 'b2')}${c && cetak ? btn('Cetak', 'cetak') : ''}</div>`;
+    d.innerHTML = h + `<div class="baris takcetak" style="margin-top:22px;justify-content:flex-end">${btn('Tutup', 'tutup', '', 'b2')}${c ? btn('Cetak', 'cetak') : ''}</div>`;
     d.open || d.showModal();
 };
 
@@ -128,7 +127,7 @@ const catat = (ket, m, k, cara, j = 'klinik') => {
 
 const stok = (o, q, ket) => {
     o.stok += q;
-    S.mutasi.unshift([jam(), o.id, q, ket, o.stok]);
+    S.mutasi.unshift([Date.now(), o.id, q, ket, o.stok]);
 };
 
 const terjual = (o, q, ket) => {

@@ -2,14 +2,32 @@
 
 const KKAT = () => [...new Set(U4.flatMap(u => Object.keys(S.stokK[u])))].map(Number).sort((a, b) => a - b);
 
+const saatR = t => `${new Date(t).toLocaleDateString('id-ID', { day: 'numeric', month: 'short' })}, ${pukul(t)}`;
+const tandaR = n => `<b class="tebal${n > 0 ? ' naik' : ''}">${n > 0 ? '+' : '−'}${N(Math.abs(n))}</b>`;
+
 HAL.stok = {
     tab: () => [
         ['stok', 'Stok apotek'],
         ['klinik', `Stok klinik (${S.minta.filter(m => !m.st).length})`],
         ['opname', 'Stok opname'],
+        ['riwayat', 'Riwayat'],
         ['pareto', 'Analisis Pareto']
     ],
+    alat: t => t === 'stok' ? btn('Unduh Excel', 'excelStok', '', 'b2') : '',
     isi(t) {
+        if (t === 'riwayat') {
+            const q = D('stokq').toLowerCase();
+            const n = +D('rwh', '7');
+            const l = S.mutasi.filter(x => isoTgl(-n) <= iso(new Date(x[0])) && (Ob(x[1]).n + x[3]).toLowerCase().includes(q));
+            return `<div class="baris ujung">
+                  <div style="width:min(320px,100%)">${fld('', 'stokq', { live: 1, ph: 'Cari obat atau keterangan', x: 'aria-label="Cari riwayat"' })}</div>${saring('rwh', [['0', 'Hari ini'], ['2', '3 hari'], ['7', '7 hari']], '7')}</div>${tbl(['Obat', 'Waktu', 'Keterangan', '>Jumlah', '>Sisa'], l.slice(0, 80).map(x => [
+                `<b class="tebal">${E(Ob(x[1]).n)}</b>`,
+                saatR(x[0]),
+                E(x[3]),
+                tandaR(x[2]),
+                N(x[4])
+            ]), 'Tidak ada perubahan stok di rentang ini.')}`;
+        }
         if (t === 'klinik') {
             const b = S.minta.filter(m => !m.st);
             return `<section class="tumpuk">
@@ -89,7 +107,7 @@ HAL.stok = {
 
 PANEL.obat = v => {
     const o = Ob(v);
-    const m = S.mutasi.filter(x => x[1] === o.id);
+    const m = S.mutasi.filter(x => x[1] === o.id).slice(0, 6);
     const k = U4.filter(u => S.stokK[u][o.id]);
     return [
         E(o.n),
@@ -103,14 +121,15 @@ PANEL.obat = v => {
             ...k.map(u => ['Di ' + UNIT[u].n, N(S.stokK[u][o.id][0])]),
             ['Batch', E(o.batch)],
             ['Kedaluwarsa', blnThn(o.exp)]
-        ])}<section>
+        ])}<div>${btn('Ubah harga dan data', 'panel', 'obatUbah/' + o.id, 'b2')}</div>
+            <section>
               <h3>Stok masuk</h3>
               <div class="medan" style="grid-template-columns:1fr 1fr">${fld('Jumlah', 'm.q', { tipe: 'number', x: 'min="1"' })}${fld('Nomor batch', 'm.bt')}${fld('Kedaluwarsa', 'm.ex', { tipe: 'month', kls: 'penuh' })}</div>
               <div>${btn('Catat stok masuk', 'stokMasuk', o.id, 'b2')}</div>
             </section>
             <section>
-              <h3>Riwayat stok hari ini</h3>${m.length
-            ? tbl(['Jam dan keterangan', '>Jumlah'], m.map(x => [`${x[0]}, ${E(x[3])}`, `${x[2] > 0 ? '+' : '−'}${N(Math.abs(x[2]))}, sisa ${N(x[4])}`]))
+              <h3>Riwayat stok</h3>${m.length
+            ? tbl(['Keterangan', '>Jumlah'], m.map(x => [`${E(x[3])}<br><span class="redup kecil">${saatR(x[0])}</span>`, `${tandaR(x[2])}<br><span class="redup kecil">sisa ${N(x[4])}</span>`]))
             : '<p class="redup">Belum ada perubahan stok.</p>'}</section>`
     ];
 };
@@ -156,4 +175,12 @@ A.kirimMinta = v => {
     m.st = 1;
     m.jam = jam();
     kabar(`Terkirim, stok ${Un(m.unit).n} bertambah.`);
+};
+
+A.excelStok = () => {
+    unduhExcel(`Stok apotek ${isoTgl()}`, [['Kode', 9], ['Obat', 30], ['Kategori', 24], ['Golongan', 16], ['Satuan', 10], ['Harga beli', 12], ['Harga jual', 12], ['Stok', 10], ['Stok minimum', 14], ['Nilai stok', 15], ['Batch', 14], ['Kedaluwarsa', 14]], [
+        ...S.obat.map(o => [o.kode, o.n, o.kat, GOL[o.g], o.s, o.b, o.h, o.stok, o.min, o.stok * o.b, o.batch, new Date(o.exp + '-01T00:00')]),
+        ['Total', '', '', '', '', '', '', '', '', jum(S.obat, o => o.stok * o.b)]
+    ]);
+    return false;
 };
