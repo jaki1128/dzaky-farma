@@ -4,7 +4,7 @@ const nota = k => {
     const p = Pz(k.p);
     return `<div class="nota">
           <div class="atas"><svg aria-hidden="true"><use href="#lambang"/></svg><p class="tebal">Dzaky Farma</p>
-            <p class="redup kecil">Jl. Contoh No. 1, Kota Kendari</p>
+            <p class="redup kecil">Jl. Sao Sao No. 238, Kota Kendari</p>
           </div>
           <ul>
             <li class="redup"><span>${k.no}, ${E(p.nama)}<br>${Un(k.unit).n}</span><span>${hr(0, { day: 'numeric', month: 'short', year: 'numeric' })}</span></li>${biaya(k).map(b => `<li><span>${E(b[0])}</span><span>${rp(b[1])}</span></li>`).join('')}<li class="tot"><span>Total</span><span>${rp(total(k))}</span></li>${k.bayar ? `<li class="redup"><span>Dibayar dengan</span><span>${k.bayar}</span></li>` : ''}</ul>

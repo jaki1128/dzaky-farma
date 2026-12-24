@@ -1543,6 +1543,13 @@ fieldset {
 
 .lokasi dd {
   font-weight: 600;
+  text-wrap: balance;
+}
+
+.lokasi dd a {
+  color: inherit;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
 }
 
 .kaki {
