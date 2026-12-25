@@ -15,7 +15,7 @@ const IKAT = {
     },
     pasien: (v, i, f) => {
         const p = Pz(i);
-        p[f] = f === 'alergi' ? (v ? [v] : []) : f === 'lahir' ? +v || p.lahir : v;
+        p[f] = f === 'alergi' ? (v ? [v] : []) : v;
     }
 };
 

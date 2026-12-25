@@ -47,7 +47,22 @@ $('nama').oninput = e => {
     pesan('salah-nama');
 };
 
-$('wa').oninput = () => pesan('salah-wa');
+$('lahir-bln').innerHTML = '<option value="">Bulan</option>' + BULAN.map((b, i) => `<option value="${i + 1}">${b}</option>`).join('');
+
+const lahirKini = () => ['tgl', 'bln', 'thn'].map(x => $('lahir-' + x).value.trim());
+const warnaBulan = () => $('lahir-bln').classList.toggle('kosong', !$('lahir-bln').value);
+warnaBulan();
+
+for (const x of ['tgl', 'bln', 'thn'])
+    $('lahir-' + x).oninput = () => {
+        warnaBulan();
+        pesan('salah-lahir');
+    };
+
+for (const x of ['alamat', 'wa', 'nik'])
+    $(x).oninput = () => pesan('salah-' + x);
+
+const isianDaftar = () => document.querySelectorAll('#form-daftar input,#form-daftar select');
 
 const daftarSaya = () => gudang.daftar('daftar');
 
@@ -65,22 +80,33 @@ $('form-daftar').onsubmit = e => {
     if (terdaftar) {
         pilih(1);
         lihat($('kode').value);
+        /* tombolnya ada di bawah formulir, sedangkan antreannya di atas */
+        if (map.getBoundingClientRect().top < 0)
+            map.scrollIntoView({ behavior: tenang ? 'auto' : 'smooth' });
         return;
     }
     const u = klinikKini();
     const n = $('nama').value.trim();
     const w = $('wa').value.replace(/\D/g, '');
-    const okN = n.length > 2;
-    const okW = waSah(w);
-    pesan('salah-klinik', u ? '' : 'Pilih klinik yang ingin Anda datangi.');
-    pesan('salah-nama', okN ? '' : 'Isi nama lengkap pasien.');
-    pesan('salah-wa', okW ? '' : 'Isi nomor yang diawali 08, misalnya 0812 3456 7890.');
-    if (!u)
-        return $('kl-' + U4[0]).focus();
-    if (!okN)
-        return $('nama').focus();
-    if (!okW)
-        return $('wa').focus();
+    const lh = lahirKini();
+    const kurang = lh.findIndex(x => !x);
+    const lahir = isoLahir(...lh);
+    const al = $('alamat').value.trim();
+    const nik = $('nik').value.replace(/\D/g, '');
+    /* [pesan, benar, isi pesan, kotak yang dituju] sesuai urutan di formulir */
+    const cek = [
+        ['klinik', u, 'Pilih klinik yang ingin Anda datangi.', 'kl-' + U4[0]],
+        ['nama', n.length > 2, 'Isi nama lengkap pasien.', 'nama'],
+        ['wa', waSah(w), 'Isi nomor yang diawali 08.', 'wa'],
+        ['lahir', lahir, kurang < 0 ? 'Periksa lagi tanggalnya, misalnya 17 Agustus 1990.' : 'Lengkapi tanggal, bulan, dan tahun lahir.', 'lahir-' + ['tgl', 'bln', 'thn'][Math.max(0, kurang)]],
+        ['alamat', al.length > 4, 'Isi alamat pasien.', 'alamat'],
+        ['nik', !$('nik').value.trim() || nikSah(nik), 'NIK harus 16 angka, atau kosongkan.', 'nik']
+    ];
+    for (const [id, ok, isi] of cek)
+        pesan('salah-' + id, ok ? '' : isi);
+    const salah = cek.find(x => !x[1]);
+    if (salah)
+        return $(salah[3]).focus();
     const l = daftarSaya();
     const a = antrean();
     const ada = k => k === 'KD-4821' || l.some(x => x.kode === k) || a && (a.online.includes(k) || a.kunj.some(x => x.kode === k));
@@ -89,7 +115,10 @@ $('form-daftar').onsubmit = e => {
         kode,
         unit: u,
         nama: n,
+        lahir,
+        alamat: al,
         wa: w,
+        nik,
         tgl: iso(tgl[document.querySelector('[name=hari]:checked').value]),
         t: Date.now()
     };
@@ -114,7 +143,7 @@ function catat(n, kode) {
     ubah($('kirim').firstElementChild, 'Cek antrean saya');
     $('lagi').hidden = false;
     $('ket-daftar').hidden = true;
-    for (const e of document.querySelectorAll('#nama,#wa,[name=hari],[name=klinik]'))
+    for (const e of isianDaftar())
         e.disabled = true;
 }
 
@@ -137,9 +166,13 @@ function kosongkan() {
     gudang.tulis('saya', '');
     milik = null;
     terdaftar = false;
-    for (const e of document.querySelectorAll('#nama,#wa,[name=hari],[name=klinik]'))
+    for (const e of isianDaftar()) {
         e.disabled = false;
-    $('nama').value = $('wa').value = $('kode').value = '';
+        if (e.type !== 'radio')
+            e.value = '';
+    }
+    $('kode').value = '';
+    warnaBulan();
     $('hari0').checked = true;
     pilihHari();
     for (const e of document.querySelectorAll('[name=klinik]'))

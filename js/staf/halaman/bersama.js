@@ -27,10 +27,12 @@ PANEL.kunj = v => {
     }[k.st];
     return [
         E(p.nama),
-        `<div class="nm">${av(p.nama)}<span>${k.no}, ${p.jk === 'P' ? 'perempuan' : 'laki-laki'}, ${umur(p)} tahun<br><span class="redup kecil">RM ${p.rm}, ${jm(k)}</span></span></div>${p.alergi.length ? `<div>${alergi(p)}</div>` : ''}${tahap(k)}<div class="baris">${A1 && boleh(A1[0]) && (!punya('dokter') || milikku(k)) ? btn(A1[1], A1[2], A1[3] || k.id) : ''}${boleh('erm') ? btn('Buka rekam medis', 'keErm', p.id, 'b2') : ''}</div>${boleh('daftar') ? kotakWa('kunj', k.id) : ''}${dafis([
+        `<div class="nm">${av(p.nama)}<span>${k.no}, ${p.jk === 'P' ? 'perempuan' : 'laki-laki'}, ${usia(p)}<br><span class="redup kecil">RM ${p.rm}, ${jm(k)}</span></span></div>${p.alergi.length ? `<div>${alergi(p)}</div>` : ''}${tahap(k)}<div class="baris">${A1 && boleh(A1[0]) && (!punya('dokter') || milikku(k)) ? btn(A1[1], A1[2], A1[3] || k.id) : ''}${boleh('erm') ? btn('Buka rekam medis', 'keErm', p.id, 'b2') : ''}</div>${boleh('daftar') ? kotakWa('kunj', k.id) : ''}${dafis([
             ['Klinik', Un(k.unit).n],
             ['Dokter', E(k.dok)],
             ['Keluhan', E(k.kel) || 'Belum dicatat'],
+            ['Lahir', lahirP(p)],
+            ['Alamat', E(p.alamat) || 'Belum diisi'],
             ['Datang', `${pukul(k.t)} lewat ${k.asal.toLowerCase()}`],
             k.dx && ['Diagnosis', dx(k.dx)],
             k.resep.length && ['Resep', k.resep.map(r => Ob(r[0]).n).join(', ')],

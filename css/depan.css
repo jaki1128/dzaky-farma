@@ -337,7 +337,7 @@ h2 {
   background: #fff;
   padding: 24px;
   display: grid;
-  grid-template-columns: 1.12fr 1fr;
+  grid-template-columns: 1.3fr 1fr;
   gap: 28px;
   z-index: 1;
   transform: translateY(-11px);
@@ -426,6 +426,7 @@ h2 {
 }
 
 .isi {
+  container-type: inline-size;
   display: grid;
   gap: 13px;
   align-content: start;
@@ -441,7 +442,8 @@ h2 {
 }
 
 .isi input[type=text],
-.isi input[type=tel] {
+.isi input[type=tel],
+.isi select {
   width: 100%;
   height: 50px;
   border: 1.5px solid var(--garis);
@@ -456,11 +458,53 @@ h2 {
   color: #656b9f;
 }
 
-.isi input:focus {
+.isi input:focus,
+.isi select:focus {
   outline: 0;
   border-color: var(--biru);
   background: #fff;
   box-shadow: 0 0 0 3px #d5e2ff;
+}
+
+.isi select {
+  appearance: none;
+  padding-right: 34px;
+  color: var(--tinta);
+  text-overflow: ellipsis;
+  cursor: pointer;
+  background: #f7faff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%2310115c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m1 1.5 5 5 5-5'/%3E%3C/svg%3E") no-repeat right 14px center;
+}
+
+.isi select.kosong {
+  color: #656b9f;
+}
+
+.isi select:focus {
+  background-color: #fff;
+}
+
+.lahir {
+  display: grid;
+  grid-template-columns: 1fr 1.35fr 1fr;
+  gap: 8px;
+}
+
+.duaI {
+  display: grid;
+  gap: 13px 12px;
+  align-items: start;
+}
+
+/* 178px = lebar 16 angka NIK */
+@container (min-width:395px) {
+  .duaI {
+    grid-template-columns: minmax(0,1.25fr) minmax(178px,1fr);
+  }
+}
+
+.ops {
+  font-weight: 400;
+  color: var(--redup);
 }
 
 fieldset {
@@ -1935,8 +1979,22 @@ fieldset {
     align-content: start;
   }
 
-  .b-cek {
-    grid-template-rows: auto 1fr;
+  /* di HP tinggi map mengikuti kartu yang di depan saja */
+  .berkas:not(.depan),
+  .berkas.susut {
+    contain: size;
+  }
+
+  .berkas.susut {
+    clip-path: inset(-70px -60px 0);
+  }
+
+  .b-cek.depan {
+    align-self: start;
+  }
+
+  .papan {
+    gap: 26px;
   }
 
   .panel {

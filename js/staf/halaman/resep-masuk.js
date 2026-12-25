@@ -31,7 +31,7 @@ HAL.resep = {
                 <div class="kepalaP">
                   <div>
                     <p class="nama">${E(p.nama)}</p>
-                    <p class="redup">${k.no}, ${umur(p)} tahun, ${jm(k)}</p>
+                    <p class="redup">${k.no}, ${usia(p)}, ${jm(k)}</p>
                   </div>${alergi(p)}</div>
                 <p class="asal">${E(k.dok)}, ${Un(k.unit).n}<span class="redup">, dikirim ${pukul(k.sejak)}</span></p>
                 <ul class="obatL">${k.resep.map(([i, q, r]) => {

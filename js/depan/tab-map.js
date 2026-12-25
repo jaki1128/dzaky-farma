@@ -17,13 +17,14 @@ function pilih(i, fokus) {
         });
         for (const e of [...isi, ...tab])
             e.getAnimations().forEach(a => a instanceof CSSTransition || a.cancel());
-        baru.classList.remove('depan', 'naik');
+        map.getAnimations().forEach(a => a.cancel());
+        baru.classList.remove('depan', 'naik', 'susut');
         lama.classList.add('depan');
-        lama.classList.remove('naik');
+        lama.classList.remove('naik', 'susut');
         const beres = () => {
             baru.classList.add('depan');
             baru.classList.remove('naik');
-            lama.classList.remove('depan');
+            lama.classList.remove('depan', 'susut');
         };
         const turun = { duration: 520, easing: 'cubic-bezier(.3,.7,.15,1)' };
         const naik = { duration: 210, easing: 'cubic-bezier(.3,0,.6,1)' };
@@ -35,7 +36,11 @@ function pilih(i, fokus) {
             baru.animate({ transform: ['translateY(-11px)', 'translateY(-74px) rotate(-.7deg)'] }, naik).onfinish = () => {
                 if (g !== giliran)
                     return;
+                const tinggi = map.offsetHeight;
                 baru.classList.add('depan', 'naik');
+                lama.classList.add('susut');
+                if (map.offsetHeight !== tinggi)
+                    map.animate({ height: [tinggi + 'px', map.offsetHeight + 'px'] }, turun);
                 label(-74, 0, turun);
                 baru.animate({
                     transform: ['translateY(-74px) rotate(-.7deg)', 'none'],

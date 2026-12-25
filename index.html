@@ -255,16 +255,43 @@
                 <p class="salah" id="salah-klinik" role="alert"></p>
               </div>
             </fieldset>
-            <div>
-              <label for="nama">Nama pasien</label><input type="text" id="nama" autocomplete="name" placeholder="Sesuai KTP atau KIA" aria-describedby="salah-nama">
-              <div class="pesan">
-                <p class="salah" id="salah-nama" role="alert"></p>
+            <div class="duaI">
+              <div>
+                <label for="nama">Nama pasien</label><input type="text" id="nama" maxlength="60" autocomplete="name" placeholder="Sesuai KTP atau KIA" aria-describedby="salah-nama">
+                <div class="pesan">
+                  <p class="salah" id="salah-nama" role="alert"></p>
+                </div>
+              </div>
+              <div>
+                <label for="wa">Nomor WhatsApp</label><input type="tel" id="wa" inputmode="numeric" autocomplete="tel" placeholder="08xx xxxx xxxx" aria-describedby="salah-wa">
+                <div class="pesan">
+                  <p class="salah" id="salah-wa" role="alert"></p>
+                </div>
               </div>
             </div>
-            <div>
-              <label for="wa">Nomor WhatsApp</label><input type="tel" id="wa" inputmode="numeric" autocomplete="tel" placeholder="08xx xxxx xxxx" aria-describedby="salah-wa">
+            <fieldset aria-describedby="salah-lahir">
+              <legend>Tanggal lahir</legend>
+              <div class="lahir">
+                <input type="text" id="lahir-tgl" inputmode="numeric" maxlength="2" autocomplete="bday-day" placeholder="Tanggal" aria-label="Tanggal lahir">
+                <select id="lahir-bln" autocomplete="bday-month" aria-label="Bulan lahir"></select>
+                <input type="text" id="lahir-thn" inputmode="numeric" maxlength="4" autocomplete="bday-year" placeholder="Tahun" aria-label="Tahun lahir">
+              </div>
               <div class="pesan">
-                <p class="salah" id="salah-wa" role="alert"></p>
+                <p class="salah" id="salah-lahir" role="alert"></p>
+              </div>
+            </fieldset>
+            <div class="duaI">
+              <div>
+                <label for="alamat">Alamat</label><input type="text" id="alamat" maxlength="200" autocomplete="street-address" placeholder="Jalan dan nomor rumah" aria-describedby="salah-alamat">
+                <div class="pesan">
+                  <p class="salah" id="salah-alamat" role="alert"></p>
+                </div>
+              </div>
+              <div>
+                <label for="nik">NIK <span class="ops">(opsional)</span></label><input type="text" id="nik" inputmode="numeric" maxlength="16" autocomplete="off" placeholder="Boleh dikosongkan" aria-describedby="salah-nik">
+                <div class="pesan">
+                  <p class="salah" id="salah-nik" role="alert"></p>
+                </div>
               </div>
             </div>
             <fieldset>
@@ -275,7 +302,7 @@
               <span>Daftar berobat</span>
             </button>
             <p class="kecil">
-              <span id="ket-daftar">Contoh: data hanya tersimpan di browser ini. Data lain dilengkapi di loket.</span>
+              <span id="ket-daftar">Contoh: data hanya tersimpan di browser ini, jadi jangan isi NIK asli.</span>
               <button type="button" id="lagi" hidden>Daftarkan orang lain</button>
             </p>
           </form>
@@ -541,6 +568,7 @@
 
   <script src="js/bersama/klinik.js"></script>
   <script src="js/bersama/penyimpanan.js"></script>
+  <script src="js/bersama/tanggal-lahir.js"></script>
   <script src="js/depan/dasar.js"></script>
   <script src="js/depan/garis.js"></script>
   <script src="js/depan/pembuka.js"></script>

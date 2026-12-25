@@ -103,7 +103,9 @@ const baru = (nama, wa, x = {}) => {
         nama,
         wa,
         jk: 'L',
-        lahir: 1990,
+        lahir: 0,
+        tl: '',
+        alamat: '',
         nik: '',
         alergi: [],
         jamin: 'Umum',
@@ -119,7 +121,20 @@ const baru = (nama, wa, x = {}) => {
 /* pasien yang mendaftar online: pakai rekam medis lama bila nama dan nomornya sama */
 const pasienOnline = o => {
     const rata = t => String(t).toLowerCase().replace(/[^a-z0-9]/g, '');
-    return S.pasien.find(p => rata(p.nama) === rata(o.nama) && rata(p.wa).replace(/^62/, '0') === rata(o.wa).replace(/^62/, '0')) || baru(o.nama, o.wa);
+    const wa = t => rata(t).replace(/^62/, '0');
+    const isi = { tl: o.lahir || '', lahir: +(o.lahir || '').slice(0, 4), alamat: o.alamat || '', nik: o.nik || '' };
+    /* pasien lama bila namanya sama, dan NIK atau nomor WhatsApp-nya sama. Tanggal lahir beda berarti orang lain */
+    const p = S.pasien.find(p => rata(p.nama) === rata(o.nama)
+        && (o.nik && p.nik === o.nik || wa(p.wa) === wa(o.wa) && (!p.tl || !o.lahir || p.tl === o.lahir)));
+    if (S.pasien.some(x => x !== p && x.nik && x.nik === isi.nik))
+        isi.nik = '';
+    if (!p)
+        return baru(o.nama, o.wa, isi);
+    if (!p.tl && isi.tl)
+        Object.assign(p, { tl: isi.tl, lahir: isi.lahir });
+    p.alamat ||= isi.alamat;
+    p.nik ||= isi.nik;
+    return p;
 };
 
 const dx = k => !k ? '' : boleh('dx') ? `${k} ${icd(k)?.[1] || ''}` : 'Hanya untuk akun klinik';

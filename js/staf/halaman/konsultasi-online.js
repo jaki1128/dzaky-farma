@@ -19,7 +19,7 @@ HAL.konsul = { isi() {
               </section>
               <aside class="tumpuk" style="gap:20px">
                 ${p
-            ? `<div class="nm">${av(p.nama)}<span><b class="tebal">${E(p.nama)}</b><br><span class="redup kecil">${umur(p)} tahun</span></span></div>${p.alergi.length ? `<div>${alergi(p)}</div>` : '<p class="redup">Tidak ada alergi tercatat.</p>'}<section>
+            ? `<div class="nm">${av(p.nama)}<span><b class="tebal">${E(p.nama)}</b><br><span class="redup kecil">${usia(p)}</span></span></div>${p.alergi.length ? `<div>${alergi(p)}</div>` : '<p class="redup">Tidak ada alergi tercatat.</p>'}<section>
                   <h2>Obat yang pernah diterima</h2>
                   <p class="redup">${[...k, ...l].join(', ') || 'Belum ada'}</p>
                 </section>`

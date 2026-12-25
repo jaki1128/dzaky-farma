@@ -24,7 +24,7 @@ HAL.lab = { isi() {
               <section class="tumpuk" style="gap:26px">
                 <div class="kepalaP" style="padding:0">${av(p.nama, 'g')}<div>
                     <p class="besar">${E(p.nama)}</p>
-                    <p class="redup">${p.jk === 'P' ? 'Perempuan' : 'Laki-laki'}, ${umur(p)} tahun, diminta ${E(k.dok)}, ${Un(k.unit).n}</p>
+                    <p class="redup">${p.jk === 'P' ? 'Perempuan' : 'Laki-laki'}, ${usia(p)}, diminta ${E(k.dok)}, ${Un(k.unit).n}</p>
                   </div>
                 </div>${tbl(['Pemeriksaan', 'Hasil', 'Satuan', 'Rujukan', 'Keterangan'], u.map(x => {
             const f = 'h' + k.id + x;

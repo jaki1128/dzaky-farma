@@ -156,6 +156,8 @@ const awal = () => {
         nama,
         jk,
         lahir,
+        tl: `${lahir}-${String(id % 11 + 1).padStart(2, '0')}-${String(id * 7 % 27 + 1).padStart(2, '0')}`,
+        alamat: `Kec. ${['Kadia', 'Baruga', 'Poasia', 'Mandonga', 'Kambu'][id % 5]}, Kota Kendari`,
         wa: '0812-xxxx-' + akhir,
         nik: '99000155' + String(lahir).slice(2) + '0' + String(100000 + id).slice(1),
         alergi,
@@ -298,6 +300,8 @@ const awal = () => {
                 unit: 'anak',
                 nama: 'Hendra Wijaya',
                 wa: '0812-xxxx-0830',
+                lahir: '2021-04-09',
+                alamat: 'Kec. Kadia, Kota Kendari',
                 kel: 'Anak batuk berdahak',
                 kapan: 'Hari ini',
                 t: lampau(26)
@@ -307,6 +311,8 @@ const awal = () => {
                 unit: 'gigi',
                 nama: 'Fitri Handayani',
                 wa: '0812-xxxx-0833',
+                lahir: '1994-07-21',
+                alamat: 'Kec. Poasia, Kota Kendari',
                 kel: 'Bersihkan karang gigi',
                 kapan: 'Besok',
                 t: lampau(75)

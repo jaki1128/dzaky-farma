@@ -1553,3 +1553,10 @@ dialog[open]::backdrop {
   color: var(--tinta);
   font-weight: 600;
 }
+
+/* tiga kotak tanggal lahir */
+.lahir {
+  display: grid;
+  grid-template-columns: 1fr 1.35fr 1fr;
+  gap: 8px;
+}

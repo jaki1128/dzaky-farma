@@ -38,7 +38,7 @@ HAL.rj = {
                 <div class="kepalaP">
                   <div>
                     <p class="nama">${E(p.nama)}</p>
-                    <p class="redup">${k.no}, ${p.jk === 'P' ? 'perempuan' : 'laki-laki'}, ${umur(p)} tahun, ${jm(k)}</p>
+                    <p class="redup">${k.no}, ${p.jk === 'P' ? 'perempuan' : 'laki-laki'}, ${usia(p)}, ${jm(k)}</p>
                   </div>${alergi(p)}${boleh('erm') ? btn('Buka rekam medis', 'keErm', p.id, 'b2') : ''}</div>
                 <div class="lintas">${tahap(k)}</div>${l.length
             ? `<p class="lalu"><span class="redup">Kunjungan sebelumnya, ${hr(l[0][1], { day: 'numeric', month: 'long', year: 'numeric' })}</span><br>${l[0][3]}, ${dx(l[0][2])}${unitKu() && l[0][5] === unitKu() ? '' : `, ${Un(l[0][5]).n}`}</p>`

@@ -16,7 +16,18 @@ const hr = (o = 0, p = { day: 'numeric', month: 'long', year: 'numeric' }) => {
     return d.toLocaleDateString('id-ID', p);
 };
 
-const umur = p => new Date().getFullYear() - p.lahir;
+
+/* umur dari tanggal lahir lengkap; data lama yang hanya punya tahun dihitung dari tahunnya */
+const usia = p => {
+    const [d, b, t] = uraiLahir(p.tl).map(Number);
+    const h = new Date();
+    if (!d)
+        return p.lahir ? `${h.getFullYear() - p.lahir} tahun` : 'umur belum diisi';
+    const bl = (h.getFullYear() - t) * 12 + h.getMonth() + 1 - b - (h.getDate() < d ? 1 : 0);
+    return bl >= 24 ? `${Math.floor(bl / 12)} tahun` : bl ? `${bl} bulan` : 'kurang dari 1 bulan';
+};
+const lahirP = p => bacaLahir(p.tl) || p.lahir || 'Belum diisi';
+
 const mnt = t => Math.max(0, Math.round((Date.now() - t) / 6e4));
 
 const lama = t => {
@@ -67,6 +78,12 @@ const fld = (l, k, o = {}) => {
         : o.luas
             ? `<textarea ${a} placeholder="${E(o.ph || '')}">${v}</textarea>`
             : `<input ${a} type="${o.tipe || 'text'}" value="${v}" placeholder="${E(o.ph || '')}" autocomplete="off">`}</div>`;
+};
+
+/* tiga kotak tanggal lahir; p = pasien yang diubah, kosong untuk pasien baru */
+const fldLahir = (k, p) => {
+    const [d, b, t] = p?.tl ? uraiLahir(p.tl) : ['', '', p?.lahir || ''];
+    return `<fieldset class="penuh"><legend class="lab">Tanggal lahir</legend><div class="lahir">${fld('', k + '.tgl', { isi: d, ph: 'Tanggal', x: 'inputmode="numeric" maxlength="2" aria-label="Tanggal lahir"' })}${fld('', k + '.bln', { isi: b, pil: [['', 'Bulan'], ...BULAN.map((n, i) => [i + 1, n])], x: 'aria-label="Bulan lahir"' })}${fld('', k + '.thn', { isi: t, ph: 'Tahun', x: 'inputmode="numeric" maxlength="4" aria-label="Tahun lahir"' })}</div></fieldset>`;
 };
 
 const R = (sel, a, v, kini) => Object.assign(sel, { a, v, kini });
