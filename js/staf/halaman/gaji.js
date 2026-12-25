@@ -45,7 +45,7 @@ PANEL.slip = v => {
     const r = rekapA(+v);
     return [
         'Slip gaji',
-        `<div class="nm">${av(p.n)}<span><b class="tebal">${E(p.n)}</b><br><span class="redup kecil">${p.j}</span></span></div>${isiSlip(p)}
+        `<div class="nm">${av(p.n)}<span><b class="tebal">${E(p.n)}</b><br><span class="redup kecil">${E(p.j)}</span></span></div>${isiSlip(p)}
         ${dafis([['Hadir', `${r.hadir} dari ${r.kerja} hari`], ['Terlambat', `${r.telat} kali`], ['Izin dan sakit', `${r.izin + r.sakit} hari`]])}
         <div class="baris">${sudahG(p) ? lenc('Sudah dibayar', 'b') : btn('Tandai sudah dibayar', 'gaji', v)}${btn('Cetak slip', 'cetakSlip', v, 'b2')}</div>`
     ];
@@ -54,7 +54,7 @@ PANEL.slip = v => {
 A.cetakSlip = v => {
     const p = S.peg[v];
     dialog(`${kop()}<p class="besar" style="text-align:center">Slip gaji</p><p class="redup" style="text-align:center;margin-bottom:20px">${hr(0, { month: 'long', year: 'numeric' })}</p>
-        <div class="tumpuk">${dafis([['Nama', E(p.n)], ['Jabatan', p.j]])}${isiSlip(p)}</div><div class="ttd2"><p>Diterima oleh<br><br><br>${E(p.n)}</p><p>Kendari, ${hr()}<br><br><br>Dzaky Farma</p></div>`, 1);
+        <div class="tumpuk">${dafis([['Nama', E(p.n)], ['Jabatan', E(p.j)]])}${isiSlip(p)}</div><div class="ttd2"><p>Diterima oleh<br><br><br>${E(p.n)}</p><p>Kendari, ${hr()}<br><br><br>Dzaky Farma</p></div>`, 1);
     return false;
 };
 

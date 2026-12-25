@@ -36,8 +36,8 @@ const tiangK = p => `<div class="tiangK">${[...p.riw, kpiN(p)].map((v, i, l) => 
 const daftarK = (p, i, ubah) => `<ul class="kpiL">${p.kpi.map((k, n) => {
     const x = isiK(k);
     const c = capai(k);
-    return `<li><p><b class="tebal">${E(k.t)}</b><small>Target ${k.kurang ? 'paling banyak ' : ''}${jajar(x.target, k.sat)}, bobot ${k.b}%${k.auto ? ', dihitung otomatis' : ''}</small></p>
-          <span class="ukur"><i style="width:${c}%"${c < 90 ? ' class="k"' : ''}></i></span><b class="angka">${jajar(x.hasil, k.sat)}</b>
+    return `<li><p><b class="tebal">${E(k.t)}</b><small>Target ${k.kurang ? 'paling banyak ' : ''}${E(jajar(x.target, k.sat))}, bobot ${k.b}%${k.auto ? ', dihitung otomatis' : ''}</small></p>
+          <span class="ukur"><i style="width:${c}%"${c < 90 ? ' class="k"' : ''}></i></span><b class="angka">${E(jajar(x.hasil, k.sat))}</b>
           ${k.st ? '' : `<p class="tunggu">${lenc('Menunggu diperiksa', 'n')}${ubah === 'periksa' ? `<span class="baris">${btn('Terima', 'cekKpi', `${i}/${n}/1`, 'pas')}${btn('Kembalikan', 'cekKpi', `${i}/${n}/0`, 'b2 pas')}</span>` : ''}</p>`}
           ${ubah === 'isi' && !k.auto ? `<div class="isiK">${fld('Hasil bulan ini', `kp.${n}`, { ph: jajar(k.hasil, k.sat), x: 'inputmode="decimal" maxlength="12"' })}${btn('Kirim', 'isiKpi', String(n), 'b2')}</div>` : ''}</li>`;
 }).join('')}</ul>`;
@@ -125,7 +125,7 @@ PANEL.kpi = v => {
     const u = D('kp.u');
     return [
         E(p.n),
-        `<p class="redup">${p.j}, nilai KPI <b class="tebal" style="color:var(--tinta)">${kpiN(p)}</b></p>${daftarK(p, v, 'periksa')}
+        `<p class="redup">${E(p.j)}, nilai KPI <b class="tebal" style="color:var(--tinta)">${kpiN(p)}</b></p>${daftarK(p, v, 'periksa')}
         ${b === 100 ? '' : `<p class="merah tebal">Jumlah bobotnya ${b}%, seharusnya 100%.</p>`}
         <section><h3>Enam bulan terakhir</h3>${tiangK(p)}</section>
         ${u === ''

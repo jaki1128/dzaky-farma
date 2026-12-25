@@ -9,7 +9,7 @@ HAL.resep = {
             return tbl(['Pasien', 'Klinik', 'Obat', '>Diserahkan'], S.kunj.filter(k => k.serah).map(k => R([
                 nm(Pz(k.p).nama, k.no),
                 `${Un(k.unit).s}<br><span class="redup kecil">${E(k.dok)}</span>`,
-                k.resep.map(r => `${Ob(r[0]).n} × ${r[1]}`).join('<br>'),
+                k.resep.map(r => `${E(Ob(r[0]).n)} × ${r[1]}`).join('<br>'),
                 k.serah
             ], 'panel', 'kunj/' + k.id, S.panel?.v == k.id)), 'Belum ada resep yang diserahkan hari ini.');
         const f = D('ru', 'semua');
@@ -37,15 +37,15 @@ HAL.resep = {
                 <ul class="obatL">${k.resep.map(([i, q, r]) => {
             const o = Ob(i);
             return `<li>
-                  <div><b>${o.n}</b><p>${E(r)}</p>
+                  <div><b>${E(o.n)}</b><p>${E(r)}</p>
                   </div>
                   <div class="g">${gol(o.g)}</div>
-                  <div class="q"><b>${q} ${o.s}</b><p>${o.stok < q ? `<span class="merah tebal">Stok tinggal ${o.stok}</span>` : `Stok ${N(o.stok)}`}, rak ${E(o.rak || 'belum diisi')}, kedaluwarsa ${blnThn(o.exp)}</p>
+                  <div class="q"><b>${q} ${E(o.s)}</b><p>${o.stok < q ? `<span class="merah tebal">Stok tinggal ${o.stok}</span>` : `Stok ${N(o.stok)}`}, rak ${E(o.rak || 'belum diisi')}, kedaluwarsa ${blnThn(o.exp)}</p>
                   </div>
                 </li>`;
         })
             .join('')}</ul>${al.length
-            ? `<p class="merah tebal" role="alert">Resep ini memuat ${al.map(r => Ob(r[0]).n).join(', ')}, pemicu alergi pasien. Hubungi dokter.</p>`
+            ? `<p class="merah tebal" role="alert">Resep ini memuat ${al.map(r => E(Ob(r[0]).n)).join(', ')}, pemicu alergi pasien. Hubungi dokter.</p>`
             : p.alergi.length ? '<p class="redup">Tidak ada obat pemicu alergi di resep ini.</p>' : ''}<div class="aksibawah"><label class="cek"><input type="checkbox" id="f-jelas" data-d="jelas${k.id}"${D('jelas' + k.id) ? ' checked' : ''}>Aturan pakai sudah dijelaskan kepada pasien</label>${btn('Serahkan obat', 'serah', k.id, '', kurang.length || al.length || !D('jelas' + k.id) ? 'disabled' : '')}</div>
               </section></div>`;
     }

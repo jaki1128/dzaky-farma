@@ -41,7 +41,7 @@ HAL.daftar = {
             return halamanQr();
         if (t === 'online')
             return tbl(['Nama', 'Kode booking', ...(satu ? [] : ['Klinik']), 'Kunjungan', ''], S.online.filter(onU).map(o => [
-                nm(o.nama, E(o.wa)),
+                nm(o.nama, o.wa),
                 o.kode,
                 ...(satu ? [] : [o.unit
                     ? `${Un(o.unit).s}<br><span class="redup kecil">${Un(o.unit).dok}</span>`
@@ -77,7 +77,7 @@ HAL.daftar = {
             ? p
                 ? `<div class="kepalaP" style="padding:0">${av(p.nama, 'g')}<div>
                         <p class="besar">${E(p.nama)}</p>
-                        <p class="redup">RM ${p.rm}, ${usia(p)}</p>
+                        <p class="redup">RM ${E(p.rm)}, ${usia(p)}</p>
                       </div>${btn('Ganti pasien', 'pilihDaftar', '', 'b2 pas')}</div>${p.alergi.length ? `<div>${alergi(p)}</div>` : ''}<div style="max-width:460px">${dafis([
                     ['NIK', p.nik ? '•••• ' + p.nik.slice(-4) : 'Belum ada'],
                     ['Nomor BPJS', E(p.bpjs) || 'Belum ada'],
@@ -87,7 +87,7 @@ HAL.daftar = {
                 ])}</div>
                     <div>${btn('Ubah data pasien', 'panel', 'pasien/' + p.id, 'b2')}</div>`
                 : `${fld('Cari pasien', 'cari', { live: 1, ph: 'Nama, nomor rekam medis, NIK, atau nomor BPJS' })}${c.length
-                    ? `<div class="usul">${c.map(x => `<button type="button" data-a="pilihDaftar" data-v="${x.id}">${av(x.nama)}<span><b class="tebal">${E(x.nama)}</b><br><span class="redup kecil">RM ${x.rm}, ${usia(x)}</span></span><span class="redup kecil">${x.jamin}</span></button>`)
+                    ? `<div class="usul">${c.map(x => `<button type="button" data-a="pilihDaftar" data-v="${x.id}">${av(x.nama)}<span><b class="tebal">${E(x.nama)}</b><br><span class="redup kecil">RM ${E(x.rm)}, ${usia(x)}</span></span><span class="redup kecil">${x.jamin}</span></button>`)
                         .join('')}</div>`
                     : `<p class="redup">${q.length > 1
                         ? 'Tidak ketemu. Pilih "Pasien baru" untuk mendaftarkan.'

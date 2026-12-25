@@ -68,7 +68,7 @@ HAL.dasbor = {
               <section class="tumpuk">
                 <h2>Obat yang perlu diperhatikan</h2>${tbl(['Obat', '>Stok', '>Minimum', 'Kedaluwarsa'], w.map(o => {
             const r = [
-                o.n,
+                E(o.n),
                 tipis(o) ? `<b class="merah tebal">${N(o.stok)}</b>` : N(o.stok),
                 N(o.min),
                 dekatExp(o) ? `<b class="merah tebal">${blnThn(o.exp)}</b>` : blnThn(o.exp)
@@ -77,7 +77,7 @@ HAL.dasbor = {
         }))}</section>
               <section class="tumpuk">
                 <h2>Obat terlaris 30 hari</h2>
-                <ul class="batang" style="--l:172px">${l.map((o, i) => `<li class="${i ? '' : 'u'}"><span>${o.n}</span><span class="r"><i style="width:${o.jual / l[0].jual * 100}%"></i></span><em>${N(o.jual)}</em></li>`)
+                <ul class="batang" style="--l:172px">${l.map((o, i) => `<li class="${i ? '' : 'u'}"><span>${E(o.n)}</span><span class="r"><i style="width:${o.jual / l[0].jual * 100}%"></i></span><em>${N(o.jual)}</em></li>`)
             .join('')}</ul>
               </section></div>`;
     }

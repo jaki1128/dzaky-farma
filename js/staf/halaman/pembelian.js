@@ -24,7 +24,7 @@ const layarPerlu = () => {
     const n = new Set(l.map(o => o.pem)).size;
     return `<div class="baris ujung"><p class="redup" style="max-width:62ch">Usulan jumlahnya sampai tiga kali stok minimum, boleh diubah. Tiap pemasok mendapat satu pesanan.</p>${btn(n > 1 ? `Buat ${n} pesanan` : 'Buat pesanan', 'pesanPerlu')}</div>
         ${tbl(['Obat', 'Pemasok', '>Stok', '>Cukup untuk', '>Dipesan', '>Perkiraan harga'], l.map(o => [
-        `<b class="tebal">${E(o.n)}</b><br><span class="redup kecil">minimum ${N(o.min)} ${o.s}</span>`,
+        `<b class="tebal">${E(o.n)}</b><br><span class="redup kecil">minimum ${N(o.min)} ${E(o.s)}</span>`,
         E(S.pemasok[o.pem]?.n || 'Belum dipilih'),
         `<b class="merah tebal">${N(o.stok)}</b>`,
         cukupHari(o) === null ? '' : `${cukupHari(o)} hari`,
@@ -68,7 +68,7 @@ PANEL.poBaru = () => {
         'Pesanan baru',
         `${fld('Dipesan ke', 'po.p', { pil: pilPemasok() })}
         <section>${fld('Tambah barang', 'po.q', { live: 1, ph: 'Ketik nama obat' })}${c.length ? `<div class="usul">${c.map(o => `<button type="button" data-a="tambahPo" data-v="${o.id}"><span>${E(o.n)}</span><span class="redup kecil">stok ${N(o.stok)}</span></button>`).join('')}</div>` : ''}</section>
-        ${l.length ? `<ul class="isiPo">${l.map(([o, q], i) => `<li><span><b class="tebal">${E(Ob(o).n)}</b><br><span class="redup kecil">${namaKem(Ob(o), q)}</span></span>${fld('', 'poj' + i, { b: `po:${i}`, isi: q, live: 1, x: `inputmode="numeric" maxlength="6" aria-label="Jumlah ${E(Ob(o).n)}"` })}<button type="button" class="x" data-a="hapusPo" data-v="${i}" aria-label="Hapus ${E(Ob(o).n)}">${ik('silang')}</button></li>`).join('')}</ul>
+        ${l.length ? `<ul class="isiPo">${l.map(([o, q], i) => `<li><span><b class="tebal">${E(Ob(o).n)}</b><br><span class="redup kecil">${E(namaKem(Ob(o), q))}</span></span>${fld('', 'poj' + i, { b: `po:${i}`, isi: q, live: 1, x: `inputmode="numeric" maxlength="6" aria-label="Jumlah ${E(Ob(o).n)}"` })}<button type="button" class="x" data-a="hapusPo" data-v="${i}" aria-label="Hapus ${E(Ob(o).n)}">${ik('silang')}</button></li>`).join('')}</ul>
         ${dafis([['Perkiraan harga', `<b class="tebal">${rp(jum(l, ([o, q]) => Ob(o).ba * q))}</b>`]])}` : '<p class="redup">Belum ada barang dipilih.</p>'}
         <div>${btn('Buat pesanan', 'buatPo', '', '', l.length ? '' : 'disabled')}</div>`
     ];
@@ -126,7 +126,7 @@ PANEL.po = v => {
         `<div>${x.st ? lenc('Sudah datang', 'b') : lenc('Menunggu barang', 'n')}</div>${dafis([
             ['Pemasok', E(s.n)],
             ['Dipesan', tglId(x.tgl)],
-            ...x.isi.map(([o, q, h]) => [`${E(Ob(o).n)}<br><span class="kecil">${namaKem(Ob(o), q)}</span>`, rp(q * h)]),
+            ...x.isi.map(([o, q, h]) => [`${E(Ob(o).n)}<br><span class="kecil">${E(namaKem(Ob(o), q))}</span>`, rp(q * h)]),
             ['<b class="tebal" style="color:var(--tinta)">Perkiraan harga</b>', `<b class="tebal">${rp(totPo(x))}</b>`]
         ])}${x.st
             ? `<div>${btn('Lihat fakturnya', 'bukaFaktur', x.faktur, 'b2')}</div>`
@@ -161,7 +161,7 @@ A.suratPo = v => {
     dialog(`${kop()}<p class="besar" style="text-align:center">Surat pesanan</p>
         <p class="redup" style="text-align:center;margin-bottom:20px">Nomor ${x.no}</p>
         ${dafis([['Kepada', E(s.n)], ['Alamat', `${E(s.alamat)}, ${E(s.kota)}`], ['Tanggal', tglId(x.tgl)]], 'kiriin')}
-        <table class="suratT"><thead><tr><th>No.</th><th>Nama obat</th><th class="kn">Jumlah</th></tr></thead><tbody>${x.isi.map(([o, q], i) => `<tr><td>${i + 1}</td><td>${E(Ob(o).n)}</td><td class="kn">${namaKem(Ob(o), q)}</td></tr>`).join('')}</tbody></table>
+        <table class="suratT"><thead><tr><th>No.</th><th>Nama obat</th><th class="kn">Jumlah</th></tr></thead><tbody>${x.isi.map(([o, q], i) => `<tr><td>${i + 1}</td><td>${E(Ob(o).n)}</td><td class="kn">${E(namaKem(Ob(o), q))}</td></tr>`).join('')}</tbody></table>
         <div class="ttd2"><span></span><p>Kendari, ${tglId(x.tgl)}<br>Apoteker penanggung jawab<br><br><br>${E(apoteker()?.n || '')}<br><span class="redup kecil">SIPA ${E(apoteker()?.sip || 'belum diisi')}</span></p></div>`, 1);
     return false;
 };

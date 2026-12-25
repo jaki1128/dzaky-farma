@@ -51,7 +51,7 @@ const layarObatB = () => {
           <section class="tumpuk"><h2>Paling menguntungkan, 30 hari</h2>
             <ul class="batang" style="--l:200px">${top.map((o, i) => `<li class="${i ? '' : 'u'}"><span>${E(o.n)}</span><span class="r"><i style="width:${untung30(o) / untung30(top[0]) * 100}%"></i></span><em>${juta(untung30(o))}</em></li>`).join('')}</ul></section>
           <section class="tumpuk"><h2>Paling lama habisnya</h2>
-            ${tbl(['Obat', '>Cukup untuk', '>Nilai stok'], diam.map(o => [`<b class="tebal">${E(o.n)}</b><br><span class="redup kecil">${N(o.stok)} ${o.s}</span>`, lamaH(o) > 60 ? `<b class="merah tebal">${o.jual ? `${N(lamaH(o))} hari` : 'Tidak terjual'}</b>` : `${N(lamaH(o))} hari`, rp(o.stok * o.b)]))}
+            ${tbl(['Obat', '>Cukup untuk', '>Nilai stok'], diam.map(o => [`<b class="tebal">${E(o.n)}</b><br><span class="redup kecil">${N(o.stok)} ${E(o.s)}</span>`, lamaH(o) > 60 ? `<b class="merah tebal">${o.jual ? `${N(lamaH(o))} hari` : 'Tidak terjual'}</b>` : `${N(lamaH(o))} hari`, rp(o.stok * o.b)]))}
             <p class="redup">${tahan ? `${tahan} obat cukup untuk lebih dari 60 hari. Tahan dulu pembeliannya, uangnya tertahan di rak.` : 'Semua stok habis dalam 60 hari, tidak ada uang yang tertahan di rak.'}</p></section>
         </div>
         ${tipisU.length ? `<section class="tumpuk"><h2>Untungnya tipis</h2>${tbl(['Obat', '>Harga beli', '>Harga jual', '>Untung'], tipisU.map(o => [`<b class="tebal">${E(o.n)}</b>`, rp(o.ba), rp(o.h), `<b class="merah tebal">${untungO(o)}%</b>`]))}</section>` : ''}`;

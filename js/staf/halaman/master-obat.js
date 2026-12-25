@@ -93,7 +93,7 @@ PANEL.obatUbah = v => {
     const o = Ob(v);
     return [
         E(o.n),
-        `${isianObat('ob' + v, o)}<p class="redup kecil">Kode ${o.kode}. Harga baru dipakai untuk nota berikutnya, nota yang sudah dibayar tidak berubah.</p>
+        `${isianObat('ob' + v, o)}<p class="redup kecil">Kode ${E(o.kode)}. Harga baru dipakai untuk nota berikutnya, nota yang sudah dibayar tidak berubah.</p>
         <div class="baris">${btn('Simpan', 'obatUbah', v)}${btn('Batal', 'batalUbah', v, 'b2')}</div>`
     ];
 };

@@ -76,7 +76,7 @@ const av = (n, b = '') => `<span class="av ${b}" aria-hidden="true"><svg><use hr
 
 const gol = g => `<span class="gol g-${g}">${/alkes|lain/.test(g) ? '' : `<i aria-hidden="true">${/keras|khusus/.test(g) ? 'K' : ''}</i>`}${GOL[g]}</span>`;
 const bebasJual = o => /bebas|terbatas|lain/.test(o.g);
-const nm = (n, k) => `<span class="nm">${av(n)}<span><b class="tebal">${E(n)}</b>${k ? `<br><span class="redup kecil">${k}</span>` : ''}</span></span>`;
+const nm = (n, k) => `<span class="nm">${av(n)}<span><b class="tebal">${E(n)}</b>${k ? `<br><span class="redup kecil">${E(k)}</span>` : ''}</span></span>`;
 const btn = (t, a, v = '', k = '', x = '') => `<button type="button" class="btn ${k}" data-a="${a}" data-v="${E(v)}" ${x}>${t}</button>`;
 
 const saring = (k, l, d) => `<div class="saring" role="group">${l.map(([v, t]) => `<button type="button" data-a="set" data-v="${k}=${v}" aria-pressed="${D(k, d) === v}">${t}</button>`)
@@ -132,7 +132,7 @@ const kosong = (j, t) => `<div class="tumpuk" style="padding:8vh 0;text-align:ce
 
 const dafis = (l, k = '') => `<dl class="dafis ${k}">${l.filter(Boolean).map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>`;
 const lenc = (t, k = '') => `<span class="lencana ${k}">${t}</span>`;
-const alergi = p => p.alergi.map(a => lenc('Alergi ' + a)).join(' ');
+const alergi = p => p.alergi.map(a => lenc('Alergi ' + E(a))).join(' ');
 let kt;
 
 const alamat = (u, b) => {

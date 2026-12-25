@@ -48,9 +48,9 @@ const untungF = r => {
     const t = hitungFb();
     const beli = q && t.sub ? nilai / q * (t.total / t.sub) : 0;
     if (!beli)
-        return `<p class="redup kecil">Harga jual ${rp(o.h)} per ${o.s}</p>`;
+        return `<p class="redup kecil">Harga jual ${rp(o.h)} per ${E(o.s)}</p>`;
     const u = Math.round((o.h - beli) / o.h * 100);
-    return `<p class="kecil ${u < 5 ? 'merah tebal' : 'redup'}">Jadi ${rp(beli)} per ${o.s}, dijual ${rp(o.h)}, ${u < 0 ? `rugi ${-u}%` : `untung ${u}%`}</p>`;
+    return `<p class="kecil ${u < 5 ? 'merah tebal' : 'redup'}">Jadi ${rp(beli)} per ${E(o.s)}, dijual ${rp(o.h)}, ${u < 0 ? `rugi ${-u}%` : `untung ${u}%`}</p>`;
 };
 
 const formFaktur = () => {
@@ -65,7 +65,7 @@ const formFaktur = () => {
             <div class="medan">${fld('Dari pemasok', 'fb.pem', { pil: pilPemasok() })}${fld('Nomor faktur', 'fb.faktur', { ph: 'Tertulis di faktur', live: 1 })}${fld('Tanggal faktur', 'fb.tgl', { tipe: 'date', isi: isoTgl(), x: `max="${isoTgl()}"` })}</div>
             <p class="redup kecil">${E([s.jenis, s.alamat, s.kota].filter(Boolean).join(', '))}.${f.po ? ` Untuk pesanan ${f.po}.` : ''} <button type="button" class="taut" data-a="panel" data-v="pemasok/baru">Pemasok baru</button></p>
             <div class="cariJ">${ik('cari')}${fld('', 'fbq', { live: 1, ph: 'Tambah barang: nama atau barcode', x: 'aria-label="Tambah barang ke faktur"' })}</div>
-            ${c.length ? `<div class="usul temuJ">${c.map(o => `<button type="button" data-a="tambahF" data-v="${o.id}"><span><b class="tebal">${E(o.n)}</b><small>Stok ${N(o.stok)} ${o.s}</small></span><span class="redup kecil">beli terakhir ${rp(o.ba)}</span></button>`).join('')}</div>` : D('fbq').trim().length > 1 ? `<p class="redup">Belum ada di data obat. <button type="button" class="taut" data-a="buka" data-v="master/obat">Tambahkan di Master data</button></p>` : ''}
+            ${c.length ? `<div class="usul temuJ">${c.map(o => `<button type="button" data-a="tambahF" data-v="${o.id}"><span><b class="tebal">${E(o.n)}</b><small>Stok ${N(o.stok)} ${E(o.s)}</small></span><span class="redup kecil">beli terakhir ${rp(o.ba)}</span></button>`).join('')}</div>` : D('fbq').trim().length > 1 ? `<p class="redup">Belum ada di data obat. <button type="button" class="taut" data-a="buka" data-v="master/obat">Tambahkan di Master data</button></p>` : ''}
             ${f.isi.length
         ? `<ul class="brgF">${f.isi.map((r, i) => {
             const { o, q, nilai } = barisF(r);
@@ -74,8 +74,8 @@ const formFaktur = () => {
               <div class="nk"><b>${E(o.n)}</b>${untungF(r)}</div>
               <b class="hg angka">${rp(nilai)}</b>
               <button type="button" class="x" data-a="hapusF" data-v="${i}" aria-label="Hapus ${E(o.n)}">${ik('silang')}</button>
-              <div class="medan">${b('Jumlah', 'n', { live: 1, x: 'inputmode="numeric" maxlength="6"' })}${o.kem ? b('Satuan', 'kem', { pil: [[1, `${o.kem[0]} isi ${o.kem[1]}`], [0, o.s]] }) : `<div><span class="lab">Satuan</span><p class="diam">${o.s}</p></div>`}${b(`Harga per ${r.kem ? o.kem[0] : o.s}`, 'h', { isi: N(r.h || 0), rp: 1, live: 1 })}${b('Potongan (Rp)', 'd', { isi: r.d ? N(r.d) : '', ph: '0', rp: 1, live: 1 })}${b('Nomor batch', 'b', { live: 1 })}${b('Kedaluwarsa', 'e', { tipe: 'month', live: 1 })}</div>
-              ${r.kem ? `<p class="redup kecil">Masuk stok ${N(q)} ${o.s}</p>` : ''}
+              <div class="medan">${b('Jumlah', 'n', { live: 1, x: 'inputmode="numeric" maxlength="6"' })}${o.kem ? b('Satuan', 'kem', { pil: [[1, `${o.kem[0]} isi ${o.kem[1]}`], [0, o.s]] }) : `<div><span class="lab">Satuan</span><p class="diam">${E(o.s)}</p></div>`}${b(`Harga per ${E(r.kem ? o.kem[0] : o.s)}`, 'h', { isi: N(r.h || 0), rp: 1, live: 1 })}${b('Potongan (Rp)', 'd', { isi: r.d ? N(r.d) : '', ph: '0', rp: 1, live: 1 })}${b('Nomor batch', 'b', { live: 1 })}${b('Kedaluwarsa', 'e', { tipe: 'month', live: 1 })}</div>
+              ${r.kem ? `<p class="redup kecil">Masuk stok ${N(q)} ${E(o.s)}</p>` : ''}
             </li>`;
         }).join('')}</ul>`
         : '<p class="redup">Cari barangnya, lalu isi jumlah, harga, batch, dan kedaluwarsa sesuai faktur.</p>'}
@@ -88,7 +88,7 @@ const formFaktur = () => {
             <div class="bayar tiga" role="group" aria-label="Cara bayar">${['Hutang', 'Transfer', 'Tunai'].map(x => `<button type="button" data-a="set" data-v="fb.cara=${x}" aria-pressed="${x === cara}">${x}</button>`).join('')}</div>
             ${cara === 'Hutang' ? fld('Jatuh tempo', 'fb.jt', { tipe: 'date', isi: jtBawaan() }) : `<p class="redup kecil">${cara === 'Tunai' ? 'Uangnya diambil dari laci shift yang sedang dibuka.' : 'Dibayar dari rekening apotek hari ini.'}</p>`}
             <label class="cek"><input type="checkbox" id="f-fb-cocok" data-d="fb.cocok"${D('fb.cocok') ? ' checked' : ''}>Barang sudah dihitung dan cocok</label>
-            <div class="aksibawah">${k ? `<p class="redup kecil">${k}</p>` : ''}${btn('Simpan faktur', 'simpanFaktur', '', 'penuhB', k ? 'disabled' : '')}</div>
+            <div class="aksibawah">${k ? `<p class="redup kecil">${E(k)}</p>` : ''}${btn('Simpan faktur', 'simpanFaktur', '', 'penuhB', k ? 'disabled' : '')}</div>
           </aside>
         </div>`;
 };
@@ -124,7 +124,7 @@ const kurangF = () => {
     if (!no)
         return 'Isi nomor fakturnya.';
     if (S.beli.some(f => f.pem === +D('fb.pem', 0) && f.faktur.toLowerCase() === no.toLowerCase()))
-        return `Faktur ${E(no)} dari pemasok ini sudah pernah dicatat.`;
+        return `Faktur ${no} dari pemasok ini sudah pernah dicatat.`;
     if (!l.length)
         return 'Tambahkan barangnya.';
     const a = cari(r => !barisF(r).nilai);
@@ -239,7 +239,7 @@ PANEL.faktur = v => {
             ['Dicatat', `${f.no}, ${E(f.oleh)}`],
             f.po && ['Pesanan', f.po]
         ])}
-        <section><h3>Barang</h3>${dafis(f.isi.map(r => [`${E(Ob(r.o).n)}<br><span class="kecil">${namaKem(Ob(r.o), r.q)}, batch ${E(r.b)}, kedaluwarsa ${blnThn(r.e)}</span>`, rp(r.q * r.h - r.d)]))}
+        <section><h3>Barang</h3>${dafis(f.isi.map(r => [`${E(Ob(r.o).n)}<br><span class="kecil">${E(namaKem(Ob(r.o), r.q))}, batch ${E(r.b)}, kedaluwarsa ${blnThn(r.e)}</span>`, rp(r.q * r.h - r.d)]))}
         ${dafis([
             f.disk && ['Potongan', rp(-f.disk)],
             f.ppn && ['PPN', rp(f.ppn)],

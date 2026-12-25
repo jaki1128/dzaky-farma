@@ -9,7 +9,7 @@ HAL.master = {
             tarif: () => tbl(['Tindakan', 'Klinik', 'Bahan yang dipotong', '>Tarif'], S.tarif.map((x, i) => R([
                 `<b class="tebal">${E(x[0])}</b>`,
                 x[2] ? x[2].map(u => UNIT[u].s).join(', ') : 'Semua',
-                (x[3] || []).map(([o, q]) => `${Ob(o).n} ${q}`).join(', ') || '<span class="redup">Tidak ada</span>',
+                (x[3] || []).map(([o, q]) => `${E(Ob(o).n)} ${q}`).join(', ') || '<span class="redup">Tidak ada</span>',
                 rp(x[1])
             ], 'panel', 'tarifUbah/' + i, S.panel?.v == i))),
             kamar: () => tbl(['Kamar', 'Keadaan', '>Tarif per hari'], S.kamar.map(k => [k.n, k.p ? 'Terisi' : 'Kosong', rp(S.tarifKamar)])),

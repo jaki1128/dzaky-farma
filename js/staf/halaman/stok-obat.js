@@ -33,7 +33,7 @@ HAL.stok = {
             return `<section class="tumpuk">
                   <h2>Permintaan dari klinik</h2>${b.length
                 ? `<ul class="minta">${b.map(m => `<li>
-                      <p><b class="tebal">${Un(m.unit).n}</b><small>${m.isi.map(([o, q]) => `${Ob(o).n} × ${q}`).join(', ')}</small></p><span class="redup kecil">${lama(m.t)}</span>${btn('Kirim ke klinik', 'kirimMinta', m.id, 'pas')}</li>`)
+                      <p><b class="tebal">${Un(m.unit).n}</b><small>${m.isi.map(([o, q]) => `${E(Ob(o).n)} × ${q}`).join(', ')}</small></p><span class="redup kecil">${lama(m.t)}</span>${btn('Kirim ke klinik', 'kirimMinta', m.id, 'pas')}</li>`)
                     .join('')}</ul>`
                 : '<p class="redup">Tidak ada permintaan.</p>'}</section>
                 <section class="tumpuk">
@@ -116,7 +116,7 @@ PANEL.obat = v => {
     return [
         E(o.n),
         `<div class="baris">${gol(o.g)}${tipis(o) ? lenc('Stok menipis') : ''}${dekatExp(o) ? lenc('Hampir kedaluwarsa') : ''}</div>${dafis([
-            ['Stok', `${N(o.stok)} ${o.s}, minimum ${N(o.min)}`],
+            ['Stok', `${N(o.stok)} ${E(o.s)}, minimum ${N(o.min)}`],
             c !== null && o.stok > 0 && ['Cukup untuk', `${N(c)} hari`],
             ['Letak', o.rak ? 'Rak ' + E(o.rak) : 'Belum diisi'],
             ['Harga jual', rp(o.h) + (o.h2 ? `, anggota ${rp(o.h2)}` : '')],
@@ -124,7 +124,7 @@ PANEL.obat = v => {
             o.kand && ['Kandungan', E(o.kand)],
             o.guna && ['Kegunaan', E(o.guna)],
             ['Dibeli dari', E(o.titip ? o.titip.pem : S.pemasok[o.pem]?.n || 'Belum diisi')],
-            ...k.map(u => ['Di ' + UNIT[u].n, `${N(S.stokK[u][o.id][0])} ${o.s}`])
+            ...k.map(u => ['Di ' + UNIT[u].n, `${N(S.stokK[u][o.id][0])} ${E(o.s)}`])
         ])}<div>${btn('Ubah data obat', 'panel', 'obatUbah/' + o.id, 'b2')}</div>
             <section>
               <h3>Batch di rak</h3>${o.bts.length

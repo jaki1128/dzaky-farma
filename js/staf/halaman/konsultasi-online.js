@@ -21,7 +21,7 @@ HAL.konsul = { isi() {
                 ${p
             ? `<div class="nm">${av(p.nama)}<span><b class="tebal">${E(p.nama)}</b><br><span class="redup kecil">${usia(p)}</span></span></div>${p.alergi.length ? `<div>${alergi(p)}</div>` : '<p class="redup">Tidak ada alergi tercatat.</p>'}<section>
                   <h2>Obat yang pernah diterima</h2>
-                  <p class="redup">${[...k, ...l].join(', ') || 'Belum ada'}</p>
+                  <p class="redup">${E([...k, ...l].join(', ')) || 'Belum ada'}</p>
                 </section>`
             : `<div class="nm">${av(o.nama)}<span><b class="tebal">${E(o.nama)}</b><br><span class="redup kecil">${E(o.wa)}</span></span></div>
                 <p class="redup">Belum ada rekam medisnya. Tanyakan alergi dan obat yang sedang diminum sebelum menyarankan obat.</p>`}</aside>
@@ -60,7 +60,7 @@ HAL.online = {
             ]))}`
             : tbl(['Pembeli', 'Isi', 'Pengiriman', '>Total', 'Tahap'], S.pesan.map(p => R([
                 nm(p.nama, p.id),
-                p.isi.map(([o, q]) => `${Ob(o).n} × ${q}`).join('<br>'),
+                p.isi.map(([o, q]) => `${E(Ob(o).n)} × ${q}`).join('<br>'),
                 E(p.kirim),
                 rp(totP(p)),
                 lenc(p.st === 2 && p.kirim !== 'Diantar' ? 'Siap diambil' : TAHAP[p.st], p.st ? 'n' : 'b')
@@ -75,7 +75,7 @@ PANEL.pesan = v => {
         `<div class="nm">${av(p.nama)}<span><b class="tebal">${E(p.nama)}</b><br><span class="redup kecil">${E(p.kirim)}, masuk ${lama(p.t)}${mnt(p.t) < 1 ? '' : ' lalu'}</span></span></div>${p.wa ? dafis([['WhatsApp', E(p.wa)], p.alamat && ['Alamat', E(p.alamat)]]) : ''}
             <ul class="tahap">${TAHAP.map((n, i) => `<li class="${i < p.st || p.st === 3 ? 'l' : i === p.st ? 'k' : ''}"><svg aria-hidden="true"><use href="#hex"/></svg><span>${n === 'Dikirim' && p.kirim !== 'Diantar' ? 'Siap diambil' : n}</span></li>`)
             .join('')}</ul>${dafis([
-            ...p.isi.map(([o, q]) => [`${Ob(o).n} × ${q}`, rp(hargaP(p, o) * q)]),
+            ...p.isi.map(([o, q]) => [`${E(Ob(o).n)} × ${q}`, rp(hargaP(p, o) * q)]),
             ['<b class="tebal" style="color:var(--tinta)">Total</b>', `<b class="tebal">${rp(totP(p))}</b>`]
         ])}<div class="baris">${aksiP(p, v)}${p.st ? btn('Kirim atau cetak nota', 'nota', v, 'b2') : ''}</div>${kotakWa('pesan', v)}`
     ];

@@ -28,7 +28,7 @@ HAL.erm = {
               <section>
                 <div class="kepalaP">${av(p.nama, 'g')}<div>
                     <p class="besar">${E(p.nama)}</p>
-                    <p class="redup">RM ${p.rm}, ${p.jk === 'P' ? 'perempuan' : 'laki-laki'}, ${usia(p)}</p>
+                    <p class="redup">RM ${E(p.rm)}, ${p.jk === 'P' ? 'perempuan' : 'laki-laki'}, ${usia(p)}</p>
                   </div>${alergi(p)}</div>
 ${t === 'riwayat'
             ? `<ul class="riwayat">${kj.map(k => `<li>
@@ -36,7 +36,7 @@ ${t === 'riwayat'
                   <p class="tebal">${E(k.kel) || 'Keluhan belum dicatat'}</p>
                   <p class="redup">Diagnosis: ${dx(k.dx) || 'belum diisi'}</p>${k.v.td
                 ? `<p class="redup">Tekanan darah ${E(k.v.td)}, suhu ${E(k.v.suhu || '')} °C, nadi ${E(k.v.nadi || '')}, berat ${E(k.v.bb || '')} kg</p>`
-                : ''}${k.resep.length ? `<p class="redup">Obat: ${k.resep.map(r => `${Ob(r[0]).n} (${E(r[2])})`).join(', ')}</p>${k.st === 'periksa' ? '' : `<p><button type="button" class="taut" data-a="lihatResep" data-v="${k.id}">Lihat resep elektronik</button></p>`}` : ''}</li>`)
+                : ''}${k.resep.length ? `<p class="redup">Obat: ${k.resep.map(r => `${E(Ob(r[0]).n)} (${E(r[2])})`).join(', ')}</p>${k.st === 'periksa' ? '' : `<p><button type="button" class="taut" data-a="lihatResep" data-v="${k.id}">Lihat resep elektronik</button></p>`}` : ''}</li>`)
                 .join('')}${l.map(x => `<li>
                       <p class="t">${hr(x[1])}, ${Un(x[5]).n}, ${Un(x[5]).dok}</p>
                       <p class="tebal">${x[3]}</p>

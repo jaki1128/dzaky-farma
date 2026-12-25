@@ -17,6 +17,6 @@ let pilihC = 0;
 const gambarCari = () => {
     const l = temu($('kata').value);
     pilihC = Math.max(0, Math.min(pilihC, l.length - 1));
-    $('temuan').innerHTML = l.map((x, i) => `<li><button type="button" tabindex="-1" class="${i === pilihC ? 'kini' : ''}" data-a="${x[3]}" data-v="${x[4]}">${ik(x[0])}${E(x[1])}<small>${x[2]}</small></button></li>`)
+    $('temuan').innerHTML = l.map((x, i) => `<li><button type="button" tabindex="-1" class="${i === pilihC ? 'kini' : ''}" data-a="${x[3]}" data-v="${x[4]}">${ik(x[0])}${E(x[1])}<small>${E(x[2])}</small></button></li>`)
         .join('') || '<li class="redup" style="padding:14px">Tidak ada yang cocok.</li>';
 };

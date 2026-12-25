@@ -10,16 +10,16 @@ HAL.obatk = {
         const u = unitKu() || D('ok', 'umum');
         const m = S.minta.filter(x => x.unit === u);
         const p = S.pemakaian.filter(x => x[1] === u);
-        return `${unitKu() ? '' : `<div>${saring('ok', U4.map(x => [x, UNIT[x].n]), 'umum')}</div>`}${m.filter(x => !x.st).map(x => `<p class="kabarB">Permintaan ${x.isi.map(([o, q]) => `${Ob(o).n} × ${q}`).join(', ')} menunggu dikirim apotek.</p>`)
+        return `${unitKu() ? '' : `<div>${saring('ok', U4.map(x => [x, UNIT[x].n]), 'umum')}</div>`}${m.filter(x => !x.st).map(x => `<p class="kabarB">Permintaan ${x.isi.map(([o, q]) => `${E(Ob(o).n)} × ${q}`).join(', ')} menunggu dikirim apotek.</p>`)
             .join('')}<div class="dua">${`<section class="tumpuk">
                   <h2>Yang ada di klinik</h2>${tbl(['Barang', '>Sisa', '>Minimum', '>Di apotek'], Object.entries(S.stokK[u]).map(([o, x]) => [
             `<b class="tebal">${E(Ob(o).n)}</b>`,
-            `${x[0] < x[1] ? `<b class="merah tebal">${x[0]}</b>` : x[0]} ${Ob(o).s}`,
+            `${x[0] < x[1] ? `<b class="merah tebal">${x[0]}</b>` : x[0]} ${E(Ob(o).s)}`,
             x[1],
             N(Ob(o).stok)
         ]))}</section>`}<section class="tumpuk">
                 <h2>Dipakai hari ini</h2>${p.length
-            ? `<ul class="riwayat">${p.map(x => `<li><p class="t">${x[0]}, ${E(x[4])}</p><p>${Ob(x[2]).n}, ${x[3]} ${Ob(x[2]).s}</p></li>`).join('')}</ul>`
+            ? `<ul class="riwayat">${p.map(x => `<li><p class="t">${x[0]}, ${E(x[4])}</p><p>${E(Ob(x[2]).n)}, ${x[3]} ${E(Ob(x[2]).s)}</p></li>`).join('')}</ul>`
             : '<p class="redup">Belum ada pemakaian.</p>'}</section></div>`;
     }
 };
@@ -35,7 +35,7 @@ A.keMinta = u => {
 PANEL.minta = u => [
     'Minta ke apotek',
     `<p class="redup">Isi jumlah yang dibutuhkan ${Un(u).n}. Yang menipis sudah terisi.</p>${dafis(Object.entries(S.stokK[u]).map(([o, x]) => [
-        `${Ob(o).n}<br><span class="kecil">sisa ${x[0]}</span>`,
+        `${E(Ob(o).n)}<br><span class="kecil">sisa ${x[0]}</span>`,
         fld('', 'mi' + o, {
             tipe: 'number',
             isi: x[0] < x[1] ? x[1] * 3 - x[0] : '',
@@ -86,7 +86,7 @@ PANEL.klinik = u => {
             ['Resep dikirim', a.filter(k => k.resep.length).length],
             ['SATUSEHAT', lenc('Simulasi', 'n')],
             ['BPJS Kesehatan', x.bpjs ? lenc('Simulasi', 'n') : 'Tidak dipakai'],
-            ['Obat klinik', l.length ? `<span class="merah tebal">${l.map(o => Ob(o).n).join(', ')} menipis</span>` : 'Cukup']
+            ['Obat klinik', l.length ? `<span class="merah tebal">${l.map(o => E(Ob(o).n)).join(', ')} menipis</span>` : 'Cukup']
         ])}<section>
               <h3>Pasien</h3>
               <ul class="antre">${a.map(k => `<li><button type="button" data-a="panel" data-v="kunj/${k.id}"><span class="no">${k.no}</span><b>${E(Pz(k.p).nama)}</b><small>${ST[k.st]}</small></button></li>`)

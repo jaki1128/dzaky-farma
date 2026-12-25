@@ -66,7 +66,7 @@ let pilihJ = 0;
 const usulJ = l => `<div class="usul temuJ" role="listbox" aria-label="Barang yang cocok">${l.map((o, i) => {
     const b = bolehJ(o);
     return `<button type="button" role="option" id="uj-${i}" aria-selected="${i === pilihJ}" class="${i === pilihJ ? 'kini' : ''}" data-a="tambahJ" data-v="${o.id}"${b ? '' : ' disabled'}>
-                <span><b class="tebal">${E(o.n)}</b><small>${o.stok ? `Stok ${N(o.stok)} ${o.s}, rak ${E(o.rak || 'belum diisi')}` : 'Stok habis'}</small></span>
+                <span><b class="tebal">${E(o.n)}</b><small>${o.stok ? `Stok ${N(o.stok)} ${E(o.s)}, rak ${E(o.rak || 'belum diisi')}` : 'Stok habis'}</small></span>
                 ${b || !o.stok ? '' : lenc('Perlu resep')}<span class="angka">${rp(hargaJ(o))}</span></button>`;
 }).join('')}</div>`;
 
@@ -76,13 +76,13 @@ const barisKer = (r, i) => {
     const luar = resepL();
     const kurang = b.q > o.stok;
     return `<li>
-          <div class="nk"><b>${E(o.n)}</b><p class="kecil ${kurang ? 'merah tebal' : 'redup'}">${kurang ? `Stok tinggal ${N(o.stok)} ${o.s}` : `${rp(b.h)} per ${o.s}${b.h < o.h ? ', harga anggota' : ''}`}</p></div>
+          <div class="nk"><b>${E(o.n)}</b><p class="kecil ${kurang ? 'merah tebal' : 'redup'}">${kurang ? `Stok tinggal ${N(o.stok)} ${E(o.s)}` : `${rp(b.h)} per ${E(o.s)}${b.h < o.h ? ', harga anggota' : ''}`}</p></div>
           <div class="ubahQ">
             <button type="button" data-a="qtyJ" data-v="${i}/-1" aria-label="Kurangi ${E(o.n)}"${+r.n > 1 ? '' : ' disabled'}>−</button>
             <input id="f-jn${i}" data-b="jual:${i}:n" data-live="1" value="${r.n}" inputmode="numeric" maxlength="5" autocomplete="off" aria-label="Jumlah ${E(o.n)}">
             <button type="button" data-a="qtyJ" data-v="${i}/1" aria-label="Tambah ${E(o.n)}">+</button>
           </div>
-          <div class="st">${o.kem ? `<select id="f-jk${i}" data-b="jual:${i}:kem" aria-label="Satuan ${E(o.n)}"><option value="">${o.s}</option><option value="1"${r.kem ? ' selected' : ''}>${o.kem[0]} isi ${o.kem[1]}</option></select>` : `<span class="redup">${o.s}</span>`}</div>
+          <div class="st">${o.kem ? `<select id="f-jk${i}" data-b="jual:${i}:kem" aria-label="Satuan ${E(o.n)}"><option value="">${E(o.s)}</option><option value="1"${r.kem ? ' selected' : ''}>${E(o.kem[0])} isi ${o.kem[1]}</option></select>` : `<span class="redup">${E(o.s)}</span>`}</div>
           <b class="hg angka">${rp(nilaiB(b))}</b>
           <button type="button" class="x" data-a="hapusJ" data-v="${i}" aria-label="Hapus ${E(o.n)}">${ik('silang')}</button>
           ${luar || r.buka ? `<div class="rin">${luar ? fld('Aturan pakai', 'ja' + i, { b: `jual:${i}:a`, isi: r.a || '', ph: '3 x 1 sesudah makan', x: 'list="aturan" data-live="1"' }) : ''}${r.buka ? fld('Potongan (Rp)', 'jd' + i, { b: `jual:${i}:d`, isi: r.d ? N(r.d) : '', ph: '0', rp: 1, live: 1 }) : ''}</div>` : ''}
@@ -93,7 +93,7 @@ const barisKer = (r, i) => {
 const pembeliJ = () => {
     const p = Pz(kerJ().p);
     if (p)
-        return `<div class="baris ujung"><span class="nm">${av(p.nama)}<span><b class="tebal">${E(p.nama)}</b><br><span class="redup kecil">${p.poin ? `Anggota, ${N(p.poin)} poin` : 'RM ' + p.rm}</span></span></span>${btn('Ganti', 'pembeliJ', '0', 'b2 pas')}</div>`;
+        return `<div class="baris ujung"><span class="nm">${av(p.nama)}<span><b class="tebal">${E(p.nama)}</b><br><span class="redup kecil">${p.poin ? `Anggota, ${N(p.poin)} poin` : 'RM ' + E(p.rm)}</span></span></span>${btn('Ganti', 'pembeliJ', '0', 'b2 pas')}</div>`;
     const q = D('jl.plg').toLowerCase().trim();
     const l = q.length > 1 ? S.pasien.filter(x => x.nama.toLowerCase().includes(q)).slice(0, 3) : [];
     return `<div>${fld('Pembeli (opsional)', 'jl.plg', { live: 1, ph: 'Nama, untuk nota dan poin' })}${l.length
@@ -135,7 +135,7 @@ const layarKasir = () => {
             <p class="baris ujung"><span class="redup">Kembali</span><b class="besar angka" id="kembaliJ">${u > h.total ? rp(u - h.total) : 'Rp0'}</b></p>`
             : cara === 'QRIS' ? qrisContoh(h.total) : `<p class="redup">${cara === 'Debit' ? 'Gesek kartu di mesin EDC, lalu tekan tombol di bawah.' : 'Tunggu uangnya masuk ke rekening apotek, lalu tekan tombol di bawah.'}</p>`}
             <div class="aksibawah" id="bayarJ">${S.shift.t
-            ? `${k ? `<p class="redup kecil">${k}</p>` : ''}${btn('Terima pembayaran<kbd>F9</kbd>', 'bayarJ', '', 'penuhB', k ? 'disabled' : '')}`
+            ? `${k ? `<p class="redup kecil">${E(k)}</p>` : ''}${btn('Terima pembayaran<kbd>F9</kbd>', 'bayarJ', '', 'penuhB', k ? 'disabled' : '')}`
             : `<p class="redup kecil">Shift belum dibuka, jadi uangnya belum bisa dicatat.</p>${btn('Buka shift', 'tab', 'shift', 'penuhB')}`}</div>`
         : `<p class="redup">Barang yang dipilih dan cara bayarnya muncul di sini.</p>${S.shift.t ? '' : `<div>${btn('Buka shift', 'tab', 'shift')}</div>`}${akhir ? `<div class="akhirJ"><p><span class="redup kecil">Nota terakhir, ${pukul(akhir.t)}</span><br><b class="tebal angka">${rp(akhir.total)}</b></p>${btn('Lihat', 'nota', akhir.no, 'b2 pas')}</div>` : ''}`}
           </aside>
@@ -233,7 +233,7 @@ A.tahanJ = () => {
 PANEL.tahan = () => [
     'Belanjaan tertahan',
     S.tahan.length
-        ? `<ul class="tahanL">${S.tahan.map(x => `<li><p><b class="tebal">${E(x.nama) || 'Tanpa nama'}</b><small>${x.isi.map(r => Ob(r.o).n).join(', ')}</small><small class="angka">${rp(x.total)}, ditahan ${lama(x.t)}${mnt(x.t) < 1 ? '' : ' lalu'}</small></p><span class="baris">${btn('Lanjutkan', 'lanjutJ', x.id, 'pas')}${btn('Hapus', 'buangJ', x.id, 'bh pas')}</span></li>`).join('')}</ul>`
+        ? `<ul class="tahanL">${S.tahan.map(x => `<li><p><b class="tebal">${E(x.nama) || 'Tanpa nama'}</b><small>${x.isi.map(r => E(Ob(r.o).n)).join(', ')}</small><small class="angka">${rp(x.total)}, ditahan ${lama(x.t)}${mnt(x.t) < 1 ? '' : ' lalu'}</small></p><span class="baris">${btn('Lanjutkan', 'lanjutJ', x.id, 'pas')}${btn('Hapus', 'buangJ', x.id, 'bh pas')}</span></li>`).join('')}</ul>`
         : '<p class="redup">Tidak ada belanjaan yang ditahan.</p>'
 ];
 
@@ -305,12 +305,12 @@ PANEL.nota = v => {
             ['Pembeli', E(n.plg) || 'Tanpa nama'],
             n.resep && ['Resep', `${E(n.resep.no)}, ${E(n.resep.dok)}`],
             n.resep && ['Pasien', `${E(n.resep.pasien)}, ${E(n.resep.umur)}`],
-            ...y.baris.map(b => [`${E(b[0])}<br><span class="kecil">${b[1]}</span>`, rp(b[2])]),
+            ...y.baris.map(b => [`${E(b[0])}<br><span class="kecil">${E(b[1])}</span>`, rp(b[2])]),
             ...y.kurang.map(b => [E(b[0]), rp(b[1])]),
             [`<b class="tebal" style="color:var(--tinta)">Total, ${n.cara}</b>`, `<b class="tebal">${rp(y.total)}</b>`]
         ])}<div class="baris">${btn('Kirim atau cetak', 'nota', n.no)}${n.isi.some(r => r.a) ? btn('Cetak etiket', 'etiket', n.no, 'b2') : ''}</div>
         ${l.length ? `<section>
-              <h3>Barang dikembalikan pembeli</h3>${l.map(([r, i]) => fld(`${E(r.n)}, paling banyak ${N(sisaR(n, r))} ${r.s}`, `rj${n.no}.${i}`, { ph: '0', x: 'inputmode="numeric" maxlength="5"' })).join('')}
+              <h3>Barang dikembalikan pembeli</h3>${l.map(([r, i]) => fld(`${E(r.n)}, paling banyak ${N(sisaR(n, r))} ${E(r.s)}`, `rj${n.no}.${i}`, { ph: '0', x: 'inputmode="numeric" maxlength="5"' })).join('')}
               <label class="cek"><input type="checkbox" id="f-rj-utuh" data-d="rj.rusak"${D('rj.rusak') ? ' checked' : ''}>Barangnya rusak, jangan masuk stok lagi</label>
               <div>${btn('Kembalikan uang tunai', 'returJ', n.no, 'b2')}</div>
             </section>` : ''}`

@@ -1,6 +1,6 @@
 /* Klinik rawat jalan */
 
-const cepat = (l, a) => l.length ? `<div class="cepat"><span class="redup kecil">Sering dipakai</span>${l.map(([v, t, x = '']) => `<button type="button" data-a="${a}" data-v="${v}" ${x}>${t}</button>`).join('')}</div>` : '';
+const cepat = (l, a) => l.length ? `<div class="cepat"><span class="redup kecil">Sering dipakai</span>${l.map(([v, t, x = '']) => `<button type="button" data-a="${a}" data-v="${v}" ${x}>${E(t)}</button>`).join('')}</div>` : '';
 
 /* pencarian diagnosis, dipakai halaman periksa dan Resep online */
 const isianDx = k => {
@@ -24,7 +24,7 @@ const isianResep = (k, p) => {
         ? `<ul class="resepL">${k.resep.map((r, n) => {
             const o = Ob(r[0]);
             return `<li><p><b class="tebal">${E(o.n)}</b><br><span class="redup kecil">${GOL[o.g]}</span></p>
-                  <div class="jml">${fld('', `rs${n}q`, { b: `resep:${i}:${n}:1`, isi: r[1], tipe: 'number', x: `min="1" aria-label="Jumlah ${E(o.n)}"` })}<span>${o.s}</span></div>
+                  <div class="jml">${fld('', `rs${n}q`, { b: `resep:${i}:${n}:1`, isi: r[1], tipe: 'number', x: `min="1" aria-label="Jumlah ${E(o.n)}"` })}<span>${E(o.s)}</span></div>
                   <button type="button" class="x" data-a="hapusResep" data-v="${i}/${n}" aria-label="Hapus ${E(o.n)}">${ik('silang')}</button>
                   ${fld('', `rs${n}a`, { b: `resep:${i}:${n}:2`, isi: r[2], ph: 'Aturan pakai', kls: 'atrn', x: `list="aturan" aria-label="Aturan pakai ${E(o.n)}"` })}</li>`;
         }).join('')}</ul>`
@@ -99,7 +99,7 @@ ${b('Tindakan', `<div class="baris" style="gap:0 20px">${S.tarif.map((t, n) => t
                 ? ''
                 : `<label class="cek"><input type="checkbox" id="t${n}" data-a="tind" data-v="${i}/${n}"${k.tind.includes(n) ? ' checked' : ''}>${E(t[0])}</label>`)
                 .join('')}</div>${bh.length
-                ? `<p class="redup bahan">Dipotong dari stok ${Un(k.unit).n}: ${bh.map(([o, q]) => stK(k.unit, o) < q ? `<b class="merah">${Ob(o).n} ${q}, sisa ${stK(k.unit, o)}</b>` : `${Ob(o).n} ${q}`)
+                ? `<p class="redup bahan">Dipotong dari stok ${Un(k.unit).n}: ${bh.map(([o, q]) => stK(k.unit, o) < q ? `<b class="merah">${E(Ob(o).n)} ${q}, sisa ${stK(k.unit, o)}</b>` : `${E(Ob(o).n)} ${q}`)
                     .join(', ')}.</p>`
                 : ''}`)}
 ${b('Minta lab', `<div class="baris" style="gap:0 20px">${Object.entries(UJI).map(([u, x]) => `<label class="cek"><input type="checkbox" id="u${u}" data-a="mintaLab" data-v="${i}/${u}"${k.uji.includes(u) ? ' checked' : ''}${k.hasil[u] ? ' disabled' : ''}>${x[0]}</label>`)

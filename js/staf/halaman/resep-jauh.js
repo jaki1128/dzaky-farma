@@ -33,7 +33,7 @@ const pasienTulis = () => {
     const q = D('er.q').toLowerCase().trim();
     const l = q.length > 1 ? pasienU().filter(x => (x.nama + x.rm).toLowerCase().includes(q)).slice(0, 5) : [];
     return `${fld('', 'er.q', { live: 1, ph: 'Nama atau nomor rekam medis', x: 'aria-label="Cari pasien"' })}${l.length
-        ? `<div class="usul">${l.map(x => `<button type="button" data-a="pasienR" data-v="${x.id}"><span><b class="tebal">${E(x.nama)}</b></span>${alergi(x)}<span class="redup kecil">RM ${x.rm}, ${usia(x)}</span></button>`).join('')}</div>`
+        ? `<div class="usul">${l.map(x => `<button type="button" data-a="pasienR" data-v="${x.id}"><span><b class="tebal">${E(x.nama)}</b></span>${alergi(x)}<span class="redup kecil">RM ${E(x.rm)}, ${usia(x)}</span></button>`).join('')}</div>`
         : q.length > 1 ? '<p class="redup">Belum ada pasien dengan nama itu.</p>' : ''}
         <div><button type="button" class="taut" data-a="set" data-v="er.baru=1">Pasien baru</button></div>`;
 };
@@ -79,7 +79,7 @@ const layarTulis = () => {
           ${bagianR('Diagnosis (opsional)', isianDx(k))}
           ${bagianR('Obat', isianResep(k, p || { alergi: [] }))}
           ${bagianR('Untuk apotek', `<div class="medan">${fld('Obatnya', 'er.ambil', { pil: ['Diambil di apotek', 'Diantar ke rumah'] })}${fld('Biaya konsultasi (opsional)', 'er.jasa', { rp: 1, ph: '0', live: 1 })}${fld('Catatan (opsional)', 'er.cat', { b: `kunj:${k.id}:cat`, isi: k.cat, ph: 'Misalnya: boleh diganti obat yang setara', kls: 'penuh' })}</div>`)}
-          <div class="aksibawah"><p class="utk"><b>${p ? E(p.nama) : 'Pasien belum dipilih'}</b><span class="redup">${kr || `${k.resep.length} obat, ${rp(jum(k.resep, r => Ob(r[0]).h * r[1]) + angkaD('er.jasa'))}`}</span></p>${btn('Kirim ke apotek', 'kirimResep', '', '', kr ? 'disabled' : '')}</div>
+          <div class="aksibawah"><p class="utk"><b>${p ? E(p.nama) : 'Pasien belum dipilih'}</b><span class="redup">${E(kr) || `${k.resep.length} obat, ${rp(jum(k.resep, r => Ob(r[0]).h * r[1]) + angkaD('er.jasa'))}`}</span></p>${btn('Kirim ke apotek', 'kirimResep', '', '', kr ? 'disabled' : '')}</div>
         </div>`;
 };
 
