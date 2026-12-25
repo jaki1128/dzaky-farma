@@ -16,7 +16,7 @@ PANEL.kunj = v => {
     }[k.st];
     return [
         E(p.nama),
-        `<div class="nm">${av(p.nama)}<span>${k.no}, ${p.jk === 'P' ? 'perempuan' : 'laki-laki'}, ${usia(p)}<br><span class="redup kecil">RM ${E(p.rm)}, ${jm(k)}</span></span></div>${p.alergi.length ? `<div>${alergi(p)}</div>` : ''}${tahap(k)}<div class="baris">${A1 && boleh(A1[0]) && (!punya('dokter') || milikku(k)) ? btn(A1[1], A1[2], A1[3] || k.id) : ''}${boleh('erm') ? btn('Buka rekam medis', 'keErm', p.id, 'b2') : ''}${k.resep.length && k.st !== 'periksa' && (boleh('resep') || boleh('dx')) ? btn('Lihat resep', 'lihatResep', k.id, 'b2') : ''}</div>${boleh('daftar') ? kotakWa('kunj', k.id) : ''}${dafis([
+        `<div class="nm">${av(p.nama)}<span>${k.no}, ${p.jk === 'P' ? 'perempuan' : 'laki-laki'}, ${usia(p)}<br><span class="redup kecil">RM ${E(p.rm)}, ${E(jm(k))}</span></span></div>${p.alergi.length ? `<div>${alergi(p)}</div>` : ''}${tahap(k)}<div class="baris">${A1 && boleh(A1[0]) && (!punya('dokter') || milikku(k)) ? btn(A1[1], A1[2], A1[3] || k.id) : ''}${boleh('erm') ? btn('Buka rekam medis', 'keErm', p.id, 'b2') : ''}${k.resep.length && k.st !== 'periksa' && (boleh('resep') || boleh('dx')) ? btn('Lihat resep', 'lihatResep', k.id, 'b2') : ''}</div>${boleh('daftar') ? kotakWa('kunj', k.id) : ''}${dafis([
             ['Klinik', Un(k.unit).n],
             ['Dokter', E(k.dok)],
             ['Keluhan', E(k.kel) || 'Belum dicatat'],

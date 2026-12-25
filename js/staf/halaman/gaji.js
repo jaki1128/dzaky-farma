@@ -1,4 +1,4 @@
-/* Penggajian: gaji pokok ditambah tunjangan kinerja. Bagian jasa dokter dibayar terpisah di Keuangan */
+/* Penggajian: gaji pokok ditambah tunjangan kinerja. Dokter praktik mandiri tidak digaji di sini */
 
 const bulanG = () => isoTgl().slice(0, 7);
 const sudahG = p => S.gajiBulan === bulanG() || p.dibayar === bulanG();
@@ -21,22 +21,21 @@ HAL.gaji = {
         const b = f => jum(S.peg, p => f(p) ? slip(p).bersih : 0);
         return `<dl class="ringkas"><div><dt>${l.length ? 'Belum dibayar' : 'Sudah dibayar semua'}</dt><dd>${rp(jum(l.length ? l : S.peg, p => slip(p).bersih))}<small>${l.length || S.peg.length} pegawai</small></dd></div>
               <div><dt>Ditanggung klinik</dt><dd>${rp(b(p => p.bag === 'klinik') + b(p => p.bag === 'dua') / 2)}</dd></div>
+              <div><dt>Ditanggung praktik dokter</dt><dd>${rp(b(p => p.bag === 'praktik'))}</dd></div>
               <div><dt>Ditanggung apotek</dt><dd>${rp(b(p => p.bag === 'apotek') + b(p => p.bag === 'dua') / 2)}</dd></div></dl>
             ${tbl(['Pegawai', '>Gaji pokok', '>Tunjangan kinerja', '>Diterima', 'Keadaan'], S.peg.map((p, i) => {
             const s = slip(p);
             return R([nm(p.n, p.j), rp(p.pokok), `${rp(s.v)}<br><span class="redup kecil">nilai ${kom(s.n)}</span>`, `<b class="tebal">${rp(s.bersih)}</b>`, sudahG(p) ? lenc('Dibayar', 'b') : lenc('Belum', 'n')], 'panel', 'slip/' + i, S.panel?.v == i);
-        }))}<p class="redup">Pajak dan iuran BPJS belum dihitung. Bagian jasa dokter dibayar terpisah, di Keuangan bagian Praktik dokter.</p>`;
+        }))}<p class="redup">Pajak dan iuran BPJS belum dihitung. Dokter praktik mandiri tidak digaji di sini, hasil praktiknya ada di Keuangan.</p>`;
     }
 };
 
 const isiSlip = p => {
     const s = slip(p);
-    const u = U4.find(u => UNIT[u].dok === p.n);
     return dafis([
         ['Gaji pokok', rp(p.pokok)],
         [`Tunjangan kinerja<br><span class="kecil">KPI ${s.k}, absensi ${s.h}</span>`, rp(s.v)],
-        ['<b class="tebal" style="color:var(--tinta)">Diterima</b>', `<b class="tebal">${rp(s.bersih)}</b>`],
-        u && ['Jasa praktik, dibayar terpisah', rp(Math.max(0, -saldo('dokter', u)))]
+        ['<b class="tebal" style="color:var(--tinta)">Diterima</b>', `<b class="tebal">${rp(s.bersih)}</b>`]
     ]);
 };
 
@@ -79,7 +78,7 @@ A.gajiSemua = () => {
 A.excelGaji = () => {
     unduhExcel(`Gaji ${bulanG()}`, [['Pegawai', 30], ['Jabatan', 24], ['Ditanggung', 16], ['Gaji pokok', 14], ['Nilai KPI', 10], ['Nilai absensi', 13], ['Tunjangan kinerja', 18], ['Diterima', 14], ['Keadaan', 12]], S.peg.map(p => {
         const s = slip(p);
-        return [p.n, p.j, { klinik: 'Klinik', apotek: 'Apotek', dua: 'Dibagi dua' }[p.bag], p.pokok, s.k, s.h, s.v, s.bersih, sudahG(p) ? 'Dibayar' : 'Belum'];
+        return [p.n, p.j, { klinik: 'Klinik', praktik: 'Praktik dokter', apotek: 'Apotek', dua: 'Dibagi dua' }[p.bag], p.pokok, s.k, s.h, s.v, s.bersih, sudahG(p) ? 'Dibayar' : 'Belum'];
     }));
     return false;
 };

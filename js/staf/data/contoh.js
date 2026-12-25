@@ -36,6 +36,7 @@ const MENU = [
         [
             ['bisnis', 'Lap. analisa bisnis', 'grafik'],
             ['akreditasi', 'Akreditasi filing', 'map'],
+            ['jadwal', 'Shift dan jadwal', 'kalender'],
             ['master', 'Master data', 'data'],
             ['impor', 'Import data', 'masuk', 'anak'],
             ['sistem', 'Master / sistem', 'gir']
@@ -52,9 +53,9 @@ const USUL = {
     kasir: ['home', 'daftar', 'jual', 'kasir', 'qris', 'absensi'],
     admin: SEMUA.map(m => m[0]),
     analis: ['home', 'lab', 'absensi'],
-    pemilik: ['home', 'dasbor', 'keuangan', 'bisnis', 'akreditasi', 'kpi', 'gaji', 'absensi', 'survey', 'wa'],
+    pemilik: ['home', 'dasbor', 'keuangan', 'bisnis', 'akreditasi', 'kpi', 'gaji', 'absensi', 'jadwal', 'survey', 'wa'],
     perawat: ['home', 'daftar', 'rj', 'ri', 'obatk', 'absensi'],
-    dokter: ['home', 'daftar', 'erm', 'rj', 'eresep', 'ri', 'obatk', 'absensi', 'dx']
+    dokter: ['home', 'daftar', 'erm', 'rj', 'eresep', 'ri', 'obatk', 'dx']
 };
 
 const ICD = [
@@ -142,6 +143,19 @@ const JENIS_S = {
 const ROMAWI = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
 const nomorSurat = (n, j) => `${String(n).padStart(3, '0')}/${JENIS_S[j]}/${ROMAWI[new Date().getMonth()]}/${new Date().getFullYear()}`;
 
+/* kunjungan dan pembelian beberapa hari lalu, untuk pesan H+1 dan H+3 */
+const contohTemu = () => [[1, 5, 'obat', 1], [2, 10, 'berobat', 1], [3, 8, 'obat', 3], [4, 2, 'berobat', 3], [5, 12, 'obat', 1]].map(([id, p, j, h]) => ({ id, p, j, tgl: isoTgl(-h), kirim: {} }));
+const contohOto = () => ({
+    h1: true,
+    h3: true,
+    t: {
+        '1obat': 'Halo {nama}, terima kasih sudah membeli obat di Dzaky Farma. Ada yang ingin ditanyakan soal cara minumnya? Balas pesan ini, apoteker kami siap membantu.',
+        '1berobat': 'Halo {nama}, terima kasih sudah berobat di Dzaky Farma. Bagaimana kabarnya hari ini? Bila ada keluhan setelah minum obat, balas pesan ini.',
+        '3obat': 'Halo {nama}, sudah tiga hari sejak Anda membeli obat di Dzaky Farma. Bila obatnya hampir habis atau keluhannya belum membaik, balas pesan ini.',
+        '3berobat': 'Halo {nama}, sudah tiga hari sejak kunjungan Anda. Bila belum membaik, sebaiknya periksa kembali ke dokter. Balas pesan ini untuk mendaftar.'
+    }
+});
+
 const lampau = m => Date.now() - m * 6e4;
 const pukul = t => new Date(t).toTimeString().slice(0, 5).replace(':', '.');
 
@@ -197,9 +211,16 @@ const awal = () => {
         rekap: [],
         mutasi: [],
         beli: [],
-        /* persen dari jasa periksa dan tindakan yang menjadi hak dokter */
-        bagi: { umum: 60, anak: 60, tht: 60, gigi: 50 },
         log: [],
+        /* dokter dan jadwal praktiknya, shift, jadwal jaga { tanggal: { nomor pegawai: shift } }, dan nomor yang diblok */
+        dok: DOKTER.map((d, i) => ({ ...d, jad: JSON.parse(JSON.stringify(d.jad)), sip: 'contoh 0' + (i + 1) })),
+        shiftJ: contohShift(),
+        jaga: {},
+        blok: JSON.parse(JSON.stringify(BLOK)),
+        retur: [],
+        noRetur: 0,
+        temu: contohTemu(),
+        oto: contohOto(),
         rmBersama: false,
         noU: { umum: 7, anak: 3, tht: 2, gigi: 2 },
         akses: JSON.parse(JSON.stringify(USUL)),
@@ -220,7 +241,7 @@ const awal = () => {
             { id: 8, n: 'Pemilik', g: ['pemilik'], aktif: true },
             { id: 10, n: 'Sari Wulandari', g: ['perawat'], aktif: true },
             { id: 11, n: 'Yoga Permana', g: ['perawat'], aktif: true },
-            ...[2, 3, 7, 9].map((id, i) => ({ id, n: UNIT[U4[i]].dok, g: ['dokter'], unit: U4[i], aktif: true }))
+            ...[2, 12, 3, 7, 9].map((id, i) => ({ id, n: DOKTER[i].n, g: ['dokter'], unit: DOKTER[i].u, aktif: true }))
         ],
         pasien: [
             P(1, '000121', 'Rina Marlina', 'P', 1991, '0121', ['Amoxicillin'], 'Umum', true, 184),
@@ -283,6 +304,7 @@ const awal = () => {
                 unit: 'anak',
                 nama: 'Hendra Wijaya',
                 wa: '0812-xxxx-0830',
+                nik: '9900015521000830',
                 lahir: '2021-04-09',
                 alamat: 'Kec. Kadia, Kota Kendari',
                 kel: 'Anak batuk berdahak',
@@ -294,6 +316,7 @@ const awal = () => {
                 unit: 'gigi',
                 nama: 'Fitri Handayani',
                 wa: '0812-xxxx-0833',
+                nik: '9900015594000833',
                 lahir: '1994-07-21',
                 alamat: 'Kec. Poasia, Kota Kendari',
                 kel: 'Bersihkan karang gigi',
@@ -355,7 +378,7 @@ const awal = () => {
                 ],
                 cat: [
                     [1500, 'Sari Wulandari', 'Infus terpasang, tekanan darah 110/70, minum 6 gelas.'],
-                    [190, 'dr. Nadia Putri', 'Diare berkurang, lanjut cairan, evaluasi sore.']
+                    [190, UNIT.umum.dok, 'Diare berkurang, lanjut cairan, evaluasi sore.']
                 ]
             },
             {
@@ -371,7 +394,7 @@ const awal = () => {
                     ['vital', 'Cek gula darah', 3, 0]
                 ],
                 cat: [
-                    [2900, 'dr. Nadia Putri', 'Gula darah sewaktu 312, mulai pemantauan tiap 5 jam.'],
+                    [2900, UNIT.umum.dok, 'Gula darah sewaktu 312, mulai pemantauan tiap 5 jam.'],
                     [260, 'Yoga Permana', 'Gula darah 186, makan habis setengah porsi.']
                 ]
             },
@@ -429,13 +452,13 @@ const awal = () => {
         akre: contohAkre(),
         ramai: [14, 22, 19, 11, 8, 16, 20, 9],
         waRiwayat: [['Pengingat kontrol tekanan darah', '3 hari lalu', 41, 38], ['Jadwal libur klinik', '12 hari lalu', 212, 197]],
-        jaminan: ['Umum', 'BPJS'],
+        jaminan: ['Umum', 'BPJS', 'Mandiri Inhealth', 'Prudential', 'Allianz'],
         kios: { l: 'awal', k: '' }
     };
     /* satu surat sudah jadi, satu lagi diajukan perawat dan menunggu dokter */
     s.surat = [[43, 4, 3, 2, 21, 'Sari Wulandari', 0], [42, 17, 1, 1, 70, UNIT.umum.dok, 1]].map(([n, p, kunj, h, m, oleh, st]) => ({
         no: nomorSurat(n, 'Keterangan sakit'), j: 'Keterangan sakit', p, kunj, h, u: '', unit: 'umum', dok: UNIT.umum.dok,
-        sip: s.peg.find(x => x.n === UNIT.umum.dok).sip, tgl: isoTgl(), mulai: isoTgl(), jam: pukul(lampau(m)), oleh, st
+        sip: s.dok[0].sip, tgl: isoTgl(), mulai: isoTgl(), jam: pukul(lampau(m)), oleh, st
     }));
     s.nota = contohNota(s);
     s.absen = contohAbsen(s.peg);

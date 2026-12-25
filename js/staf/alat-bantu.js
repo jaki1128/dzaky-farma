@@ -210,8 +210,15 @@ const stokBeli = (o, q, nilai, ket, b) => {
     stok(o, q, ket, b);
 };
 
+/* jumlah terjual tiap bulan, untuk analisis Pareto. q negatif bila barangnya dikembalikan */
+const hitungLaku = (o, q) => {
+    const b = isoTgl().slice(0, 7);
+    (o.bln ||= {})[b] = (o.bln[b] || 0) + q;
+};
+
 const terjual = (o, q, ket) => {
     stok(o, -q, ket);
+    hitungLaku(o, q);
     if (o.titip)
         o.titip.laku += q;
 };

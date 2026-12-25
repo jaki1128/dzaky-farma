@@ -14,7 +14,8 @@ HAL.kasir = {
         const t = total(k);
         const K = 'ks' + k.id;
         const jn = jm(k);
-        const c = D(K + 'c', jn === 'BPJS' ? 'BPJS' : 'Tunai');
+        const c = D(K + 'c', caraJ(jn));
+        const lain = caraJ(jn) === 'Tunai' ? [] : [caraJ(jn)];
         const u = angkaD(K + 'u');
         const cepat = [...new Set([t, Math.ceil(t / 5e4) * 5e4, Math.ceil(t / 1e5) * 1e5])].slice(0, 3);
         return `<div class="lajur">
@@ -25,7 +26,7 @@ HAL.kasir = {
               </div>
               <section>${notaHtml(notaDari(k.id))}</section>
               <aside class="tumpuk" style="gap:18px">
-                <div class="nm">${av(p.nama)}<span><b class="tebal">${E(p.nama)}</b><br><span class="redup kecil">${jn}${p.poin ? `, anggota ${N(p.poin)} poin` : ''}</span></span></div><div class="bayar${jn === 'BPJS' ? '' : ' tiga'}">${['Tunai', 'QRIS', 'Debit', ...(jn === 'BPJS' ? ['BPJS'] : [])].map(x => `<button type="button" data-a="set" data-v="${K}c=${x}" aria-pressed="${x === c}">${x}</button>`)
+                <div class="nm">${av(p.nama)}<span><b class="tebal">${E(p.nama)}</b><br><span class="redup kecil">${E(jn)}${p.poin ? `, anggota ${N(p.poin)} poin` : ''}</span></span></div><div class="bayar${lain.length ? '' : ' tiga'}">${['Tunai', 'QRIS', 'Debit', ...lain].map(x => `<button type="button" data-a="set" data-v="${K}c=${x}" aria-pressed="${x === c}">${x}</button>`)
             .join('')}</div>${c === 'Tunai'
             ? `${fld('Uang diterima', K + 'u', { live: 1, ph: N(t), rp: 1 })}<div class="tunai">${cepat.map((x, i) => btn(i ? N(x) : 'Uang pas', 'set', `${K}u=${N(x)}`, 'b2 pas')).join('')}</div>
                 <div>
@@ -36,10 +37,15 @@ HAL.kasir = {
                 ? qrisContoh(t)
                 : c === 'BPJS'
                     ? '<p class="redup">Ditanggung BPJS, pasien tidak membayar.</p>'
-                    : '<p class="redup">Gesek kartu di mesin EDC, lalu tekan tombol di bawah.</p>'}${btn(c === 'BPJS' ? 'Tutup tagihan' : 'Terima pembayaran', 'bayar', k.id, '', c === 'Tunai' && u < t ? 'disabled' : '')}</aside>
+                    : c === 'Asuransi'
+                    ? `<p class="redup">Ditagihkan ke ${E(jn)}. Bila ada yang tidak ditanggung, pilih cara bayar lain.</p>`
+                    : '<p class="redup">Gesek kartu di mesin EDC, lalu tekan tombol di bawah.</p>'}${btn(/BPJS|Asuransi/.test(c) ? 'Tutup tagihan' : 'Terima pembayaran', 'bayar', k.id, '', c === 'Tunai' && u < t ? 'disabled' : '')}</aside>
             </div>`;
     }
 };
+
+/* cara bayar yang disarankan menurut penjaminnya */
+const caraJ = j => j === 'BPJS' ? 'BPJS' : j === 'Umum' ? 'Tunai' : 'Asuransi';
 
 A.pilihKasir = v => {
     S.pil.kasir = +v;
@@ -49,14 +55,15 @@ A.bayar = v => {
     const k = Kj(v);
     const p = Pz(k.p);
     const t = total(k);
-    const c = D('ks' + v + 'c', jm(k) === 'BPJS' ? 'BPJS' : 'Tunai');
+    const c = D('ks' + v + 'c', caraJ(jm(k)));
     if (c === 'Tunai' && !S.shift.t)
         return kabar('Buka shift dulu di Penjualan dan shift.'), false;
     /* rinciannya dikunci, supaya nota lama tidak berubah saat tarif atau harga diganti */
     Object.assign(k, { tetap: biaya(k), bayar: c, tBayar: Date.now(), terima: c === 'Tunai' ? angkaD('ks' + v + 'u') : t });
-    catat('kunj', `${k.no}, ${Un(k.unit).n}`, isiTagihan(k.tetap, c, S.bagi[k.unit]), { no: k.no, u: k.unit, n: 1 });
-    if (c !== 'BPJS' && p.poin)
+    catat('kunj', `${k.no}, ${Un(k.unit).n}`, isiTagihan(k.tetap, c), { no: k.no, u: k.unit, n: 1 });
+    if (!/BPJS|Asuransi/.test(c) && p.poin)
         p.poin += Math.floor(t / 1000);
+    catatTemu('berobat', p);
     lupa('ks' + v);
     const s = lanjut(k);
     gambar();

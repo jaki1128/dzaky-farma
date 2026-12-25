@@ -165,7 +165,7 @@ const HAL = {};
 const A = {};
 const PANEL = {};
 /* awalan kunci isian yang ada di panel rincian */
-const PANEL_ISI = /^(p\d+\.|ps\.|bf\.|rf\.|kel\.|ml\.|m\.|rj|ob\d+\.|tr\d+\.|tb\.|pg\.|ep\.|dok\.|kp\.|ab\.|iz\.|bg\.|cr\.)/;
+const PANEL_ISI = /^(p\d+\.|ps\.|bf\.|rf\.|kel\.|ml\.|m\.|rj|ob\d+\.|tr\d+\.|tb\.|pg\.|ep\.|dok\.|kp\.|ab\.|iz\.|cr\.|sj\.|dk\.|rt\.|pj\.|kf\.)/;
 
 A.masuk = i => {
     S.pakai = +i;
@@ -240,7 +240,7 @@ A.keRj = v => {
     S.pil.rj = +v;
     const k = Kj(v);
     if (punya('dokter') && k.st === 'tunggu')
-        pindah(k, 'periksa');
+        mulaiPeriksa(k);
     buka('rj');
     return false;
 };

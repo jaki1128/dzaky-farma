@@ -136,6 +136,7 @@ function gambar() {
             }
     }
     panelLama = pk;
+    gambarNotif();
     if (!sama)
         K.querySelector('.garisH')?.scrollTo(9e3, 0);
     resepMasuk();

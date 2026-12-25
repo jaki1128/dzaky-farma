@@ -8,9 +8,9 @@ const unitQr = () => unitKu() || D('qrU');
 const poster = u => `<div class="poster">
       <div class="pm"><svg aria-hidden="true"><use href="#lambang"/></svg><b>Dzaky Farma</b></div>
       <p class="pj">Daftar berobat dari HP</p>
-      <p class="pk">${u ? `<b>${Un(u).n}</b><br>${Un(u).dok}` : '<b>Empat klinik</b><br>Umum, Anak, THT, dan Gigi'}</p>
+      <p class="pk">${u ? `<b>${Un(u).n}</b><br>${namaDok(u)}` : '<b>Empat klinik</b><br>Umum, Anak, THT, dan Gigi'}</p>
       ${svgQr(linkDaftar(u), 'Kode QR pendaftaran ' + (u ? Un(u).n : 'semua klinik'))}
-      <p class="pc">Arahkan kamera HP ke kode ini, isi nama dan nomor WhatsApp, lalu datang saat giliran sudah dekat.</p>
+      <p class="pc">Arahkan kamera HP ke kode ini, isi data pasien, lalu datang saat giliran sudah dekat.${Un(u).bpjs || !u ? ' Pasien BPJS mendaftar lewat Mobile JKN atau langsung di klinik.' : ''}</p>
     </div>`;
 
 const halamanQr = () => {
@@ -44,7 +44,7 @@ HAL.daftar = {
                 nm(o.nama, o.wa),
                 o.kode,
                 ...(satu ? [] : [o.unit
-                    ? `${Un(o.unit).s}<br><span class="redup kecil">${Un(o.unit).dok}</span>`
+                    ? `${Un(o.unit).s}<br><span class="redup kecil">${o.dok ? E(o.dok) : namaDok(o.unit)}</span>`
                     : fld('', 'ou' + o.kode, {
                             pil: U4.map(u => [u, UNIT[u].s]),
                             x: `aria-label="Klinik untuk ${E(o.nama)}" style="width:128px"`
@@ -72,6 +72,9 @@ HAL.daftar = {
         const pj = U.bpjs ? S.jaminan : S.jaminan.filter(x => x !== 'BPJS');
         const jw = D('k.jamin', p?.jamin || 'Umum');
         const jm = pj.includes(jw) ? jw : 'Umum';
+        const ld = dokU(un);
+        const khusus = nomorKhusus(un);
+        const hariD = d => d.jad[new Date().getDay()]?.join(' sampai ') || 'tidak praktik hari ini';
         return `${saring('jenis', [['lama', 'Pasien lama'], ['baru', 'Pasien baru']], 'lama')}<div class="dua">
               <section class="tumpuk">${lm
             ? p
@@ -79,7 +82,7 @@ HAL.daftar = {
                         <p class="besar">${E(p.nama)}</p>
                         <p class="redup">RM ${E(p.rm)}, ${usia(p)}</p>
                       </div>${btn('Ganti pasien', 'pilihDaftar', '', 'b2 pas')}</div>${p.alergi.length ? `<div>${alergi(p)}</div>` : ''}<div style="max-width:460px">${dafis([
-                    ['NIK', p.nik ? '•••• ' + p.nik.slice(-4) : 'Belum ada'],
+                    ['NIK', nikP(p)],
                     ['Nomor BPJS', E(p.bpjs) || 'Belum ada'],
                     ['WhatsApp', E(p.wa)],
                     ['Lahir', lahirP(p)],
@@ -87,16 +90,16 @@ HAL.daftar = {
                 ])}</div>
                     <div>${btn('Ubah data pasien', 'panel', 'pasien/' + p.id, 'b2')}</div>`
                 : `${fld('Cari pasien', 'cari', { live: 1, ph: 'Nama, nomor rekam medis, NIK, atau nomor BPJS' })}${c.length
-                    ? `<div class="usul">${c.map(x => `<button type="button" data-a="pilihDaftar" data-v="${x.id}">${av(x.nama)}<span><b class="tebal">${E(x.nama)}</b><br><span class="redup kecil">RM ${E(x.rm)}, ${usia(x)}</span></span><span class="redup kecil">${x.jamin}</span></button>`)
+                    ? `<div class="usul">${c.map(x => `<button type="button" data-a="pilihDaftar" data-v="${x.id}">${av(x.nama)}<span><b class="tebal">${E(x.nama)}</b><br><span class="redup kecil">RM ${E(x.rm)}, ${usia(x)}</span></span><span class="redup kecil">${E(x.jamin)}</span></button>`)
                         .join('')}</div>`
                     : `<p class="redup">${q.length > 1
                         ? 'Tidak ketemu. Pilih "Pasien baru" untuk mendaftarkan.'
                         : 'Ketik minimal dua huruf, misalnya "Hasan".'}</p>`}`
-            : `<div class="medan">${fld('Nama lengkap', 'b.nama', { ph: 'Sesuai KTP', kls: 'penuh' })}${fldLahir('b.lahir')}${fld('Jenis kelamin', 'b.jk', { pil: [['P', 'Perempuan'], ['L', 'Laki-laki']] })}${fld('Nomor WhatsApp', 'b.wa', { x: 'inputmode="tel"' })}${fld('Alamat', 'b.alamat', { ph: 'Jalan, nomor rumah, kelurahan', kls: 'penuh', x: 'maxlength="200"' })}${fld('NIK (opsional)', 'b.nik', { ph: 'Boleh dikosongkan', x: 'inputmode="numeric" maxlength="16"' })}${fld('Nomor BPJS', 'b.bpjs', { ph: 'Kosongkan bila umum', x: 'inputmode="numeric" maxlength="13"' })}${fld('Alergi obat', 'b.alergi', { pil: [['', 'Tidak ada'], 'Amoxicillin', 'Sulfa'] })}<label class="cek penuh"><input type="checkbox" id="f-b-setuju" data-d="b.setuju"${D('b.setuju') ? ' checked' : ''}>Bersedia menerima pesan promosi lewat WhatsApp</label></div>`}</section>
+            : `<div class="medan"><div class="penuh"><span class="lab">No. e-Rekam Medik</span><p class="besar angka">${rmNanti()}</p></div>${fld('NIK', 'b.nik', { ph: '16 angka sesuai KTP atau KIA', kls: 'penuh', x: 'inputmode="numeric" maxlength="16"' })}<p class="redup kecil penuh" style="margin-top:-6px">Bayi yang belum punya NIK memakai NIK ibunya.</p>${fld('Nama lengkap', 'b.nama', { ph: 'Sesuai KTP', kls: 'penuh' })}${fldLahir('b.lahir')}${fld('Jenis kelamin', 'b.jk', { pil: [['P', 'Perempuan'], ['L', 'Laki-laki']] })}${fld('Nomor WhatsApp', 'b.wa', { x: 'inputmode="tel"' })}${fld('Alamat', 'b.alamat', { ph: 'Jalan, nomor rumah, kelurahan', kls: 'penuh', x: 'maxlength="200"' })}${fld('Nomor BPJS', 'b.bpjs', { ph: 'Kosongkan bila umum', x: 'inputmode="numeric" maxlength="13"' })}${fld('Alergi obat', 'b.alergi', { pil: [['', 'Tidak ada'], 'Amoxicillin', 'Sulfa'] })}<label class="cek penuh"><input type="checkbox" id="f-b-setuju" data-d="b.setuju"${D('b.setuju') ? ' checked' : ''}>Bersedia menerima pesan promosi lewat WhatsApp</label></div>`}</section>
 <section class="tumpuk">
-                <h2>Kunjungan</h2>${unitKu() ? '' : fld('Klinik', 'k.unit', { pil: U4.map(u => [u, UNIT[u].n]) })}${dafis([['Dokter', U.dok]], 'kiriin')}${fld('Penjamin', 'k.jamin', { pil: pj, isi: jm })}${U.bpjs ? '' : `<p class="redup" style="margin-top:-6px">BPJS hanya untuk Klinik Umum dan Klinik Gigi.</p>`}${jm === 'BPJS' && (p || !lm)
+                <h2>Kunjungan</h2>${unitKu() ? '' : fld('Klinik', 'k.unit', { pil: U4.map(u => [u, UNIT[u].n]) })}${ld.length > 1 ? fld('Dokter', 'k.dok.' + un, { isi: dokKini(un), pil: ld.map(d => [d.n, `${d.n}, ${hariD(d)}`]) }) : dafis([['Dokter', E(ld[0].n)], ['Praktik', hariD(ld[0])]], 'kiriin')}${fld('Penjamin', 'k.jamin', { pil: pj, isi: jm })}${U.bpjs ? '' : `<p class="redup" style="margin-top:-6px">BPJS hanya untuk Klinik Umum dan Klinik Gigi.</p>`}${jm === 'BPJS' && (p || !lm)
             ? `<div class="baris ujung"><span class="redup">${D('cekB') === String(p?.id || 'baru') ? 'Simulasi: kartu aktif' : 'Kepesertaan belum dicek'}</span>${btn('Cek kepesertaan', 'set', 'cekB=' + (p?.id || 'baru'), 'b2 pas')}</div>`
-            : ''}${fld('Keluhan', 'k.kel', { luas: 1, ph: 'Tulis singkat sesuai cerita pasien' })}<div>${btn('Daftarkan', 'daftarkan')}</div>
+            : ''}${fld('Nomor antrean', 'k.no.' + un, { pil: [['', `Otomatis, ${nomorA(un, nomorNanti(un))}`], ...khusus.map(n => [String(n), `${nomorA(un, n)}, nomor yang diblok`])] })}${fld('Keluhan', 'k.kel', { luas: 1, ph: 'Tulis singkat sesuai cerita pasien' })}<div>${btn('Daftarkan', 'daftarkan')}</div>
               </section></div>`;
     }
 };
@@ -109,7 +112,7 @@ A.pilihDaftar = v => {
 A.konfirmasi = v => {
     const i = S.online.findIndex(o => o.kode === v);
     const o = S.online.splice(i, 1)[0];
-    const k = daftarkan(pasienOnline(o), { asal: 'Online', kel: o.kel, kode: o.kode, unit: o.unit || unitKu() || D('ou' + o.kode, 'umum') });
+    const k = daftarkan(pasienOnline(o), { asal: 'Online', kel: o.kel, kode: o.kode, unit: o.unit || unitKu() || D('ou' + o.kode, 'umum'), ...(o.dok ? { dok: o.dok } : {}) });
     /* rinciannya langsung terbuka, supaya nomornya bisa dikabarkan ke pasien */
     S.panel = { j: 'kunj', v: String(k.id) };
     kabar(`${o.nama} dikonfirmasi di ${Un(k.unit).n}, nomor antrean ${k.no}.${o.nik && Pz(k.p).nik !== o.nik ? ' NIK-nya tidak cocok dengan data yang ada, periksa KTP.' : ''}`);
@@ -125,14 +128,14 @@ A.daftarkan = () => {
         const tl = tanggalDari(D('b.lahir'));
         const al = D('b.alamat').trim();
         const nik = D('b.nik').trim();
+        if (!nikSah(nik))
+            return $('f-b-nik')?.focus(), no(salahNik(nik, tl));
         if (!tl)
             return no(D('b.lahir') ? 'Periksa tanggal lahir, misalnya 17 Agustus 1990.' : 'Pilih tanggal lahir pasien.');
         if (al.length < 5)
             return no('Isi alamat pasien.');
-        if (nik && !nikSah(nik))
-            return no('NIK harus 16 angka, atau kosongkan.');
-        if (nik && S.pasien.some(x => x.nik === nik))
-            return no('NIK ini sudah terdaftar. Cari di "Pasien lama".');
+        if (salahNik(nik, tl))
+            return no(salahNik(nik, tl));
         if (S.pasien.some(x => x.tl === tl && x.nama.toLowerCase() === n.toLowerCase()))
             return no('Nama dan tanggal lahir ini sudah terdaftar. Cari di "Pasien lama".');
         p = baru(n, D('b.wa') || 'Belum ada', {
@@ -157,7 +160,8 @@ A.daftarkan = () => {
     const jn = jw === 'BPJS' && !Un(un).bpjs ? 'Umum' : jw;
     if (Un(un).bpjs)
         p.jamin = jn;
-    const k = daftarkan(p, { unit: un, jamin: jn, kel: D('k.kel').trim() });
+    const nk = +D('k.no.' + un);
+    const k = daftarkan(p, { unit: un, jamin: jn, kel: D('k.kel').trim(), dok: dokU(un).find(d => d.n === D('k.dok.' + un))?.n || dokKini(un), ...(nomorKhusus(un).includes(nk) ? { no: nomorA(un, nk) } : {}) });
     S.d = {};
     S.pil.daftar = null;
     S.tab.daftar = 'antre';
@@ -189,7 +193,7 @@ A.unduhQr = () => {
     const tulis = (t, y, f, w) => {
         g.font = `600 ${f}px "Funnel Display", "Segoe UI", sans-serif`;
         g.fillStyle = w;
-        g.fillText(t, 540, y);
+        g.fillText(t, 540, y, 980);
     };
     c.width = 1080;
     c.height = 1350;
@@ -198,7 +202,8 @@ A.unduhQr = () => {
     g.textAlign = 'center';
     tulis('Dzaky Farma', 110, 44, '#2727dd');
     tulis('Daftar berobat dari HP', 200, 72, '#16173a');
-    tulis(u ? `${Un(u).n}, ${Un(u).dok}` : 'Klinik Umum, Anak, THT, dan Gigi', 270, 38, '#565a86');
+    tulis(u ? Un(u).n : 'Klinik Umum, Anak, THT, dan Gigi', 262, 38, '#565a86');
+    u && tulis(dokU(u).map(d => d.n).join(', '), 312, 32, '#565a86');
     g.fillStyle = '#000';
     m.forEach((b, y) => b.forEach((h, x) => h && g.fillRect(tepi + x * kotak, 350 + y * kotak, kotak, kotak)));
     tulis('Arahkan kamera HP ke kode ini', 1230, 38, '#565a86');

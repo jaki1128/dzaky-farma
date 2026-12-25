@@ -13,7 +13,7 @@ HAL.stok = {
         ['riwayat', 'Riwayat'],
         ['pareto', 'Analisis Pareto']
     ],
-    alat: t => t === 'stok' ? btn('Unduh Excel', 'excelStok', '', 'b2') : '',
+    alat: t => t === 'stok' ? btn('Unduh Excel', 'excelStok', '', 'b2') : t === 'pareto' ? btn('Unduh Excel', 'excelPareto', '', 'b2') + btn('Cetak', 'cetakPareto', '', 'b2') : '',
     isi(t) {
         if (t === 'riwayat') {
             const q = D('stokq').toLowerCase();
@@ -71,40 +71,24 @@ HAL.stok = {
             const [r, lagi] = sebagian(S.obat.filter(o => [o.n, o.kode, o.bar, o.rak].join(' ').toLowerCase().includes(q)), 'opname');
             return `<div class="baris ujung">
                   <div style="width:min(320px,100%)">${fld('', 'stokq', { live: 1, ph: 'Cari nama, rak, atau barcode', x: 'aria-label="Cari obat"' })}</div>${btn('Simpan penyesuaian', 'opname', '', '', n ? '' : 'disabled')}</div>
-                <p class="redup">Hitung stok di rak, lalu isi angkanya. ${n} dari ${N(S.obat.length)} sudah dihitung.</p>${tbl(['Obat', '>Stok sistem', '>Stok di rak', '>Selisih', '>Nilai selisih'], r.map(o => {
+                <p class="redup">Hitung stok di rak, lalu isi angkanya dalam satuan yang tertulis di kolom Satuan. ${n} dari ${N(S.obat.length)} sudah dihitung.</p>${tbl(['Obat', 'Satuan', '>Stok sistem', '>Stok di rak', '>Selisih', '>Nilai selisih'], r.map(o => {
                 const v = D('op' + o.id);
                 const s = v === '' ? null : angkaD('op' + o.id) - o.stok;
                 return [
                     `<b class="tebal">${E(o.n)}</b>${o.rak ? `<br><span class="redup kecil">Rak ${E(o.rak)}</span>` : ''}`,
-                    N(o.stok),
+                    `<b class="tebal">${E(o.s)}</b>${o.kem ? `<br><span class="redup kecil">1 ${E(o.kem[0])} isi ${N(o.kem[1])} ${E(o.s)}</span>` : ''}`,
+                    `${N(o.stok)}${o.kem && o.stok >= o.kem[1] ? `<br><span class="redup kecil">${N(Math.floor(o.stok / o.kem[1]))} ${E(o.kem[0])}${o.stok % o.kem[1] ? ` + ${N(o.stok % o.kem[1])}` : ''}</span>` : ''}`,
                     fld('', 'op' + o.id, {
                         live: 1,
-                        x: `inputmode="numeric" maxlength="7" aria-label="Stok ${E(o.n)} di rak" style="text-align:right;width:104px;margin-left:auto"`
+                        ph: o.s,
+                        x: `inputmode="numeric" maxlength="7" aria-label="Stok ${E(o.n)} di rak, dalam ${E(o.s)}" style="text-align:right;width:104px;margin-left:auto"`
                     }),
                     s === null ? '' : s ? `<b class="merah tebal">${s > 0 ? '+' : '−'}${N(Math.abs(s))}</b>` : 'Cocok',
                     s ? rp(s * o.b) : ''
                 ];
             }), 'Tidak ada obat yang cocok.')}${lagi}`;
         }
-        const by = D('par', 'nilai');
-        const f = o => by === 'nilai' ? o.jual * o.h : o.jual;
-        const l = S.obat.filter(o => !o.titip && f(o)).sort((a, b) => f(b) - f(a));
-        const tot = jum(l, f);
-        let c = 0;
-        const r = l.map(o => {
-            const s = c / tot;
-            c += f(o);
-            return [o, f(o), c / tot, s < .8 ? 'A' : s < .95 ? 'B' : 'C'];
-        });
-        const A1 = r.filter(x => x[3] === 'A');
-        return `<div class="baris ujung">
-              <p class="besar">${A1.length} dari ${l.length} obat menyumbang ${Math.round(A1.at(-1)[2] * 100)}% penjualan</p>${saring('par', [['nilai', 'Nilai penjualan'], ['jumlah', 'Jumlah terjual']], 'nilai')}</div>${tbl(['Obat', 'Porsi', '>' + (by === 'nilai' ? 'Penjualan' : 'Terjual'), '>Kumulatif', 'Kelas'], r.map(([o, v, k, g]) => [
-            `<b class="tebal">${E(o.n)}</b>`,
-            `<span class="batang"><span class="r" style="display:block;min-width:140px"><i style="width:${v / r[0][1] * 100}%;${g === 'A' ? 'background:var(--biru)' : ''}"></i></span></span>`,
-            by === 'nilai' ? rp(v) : N(v),
-            Math.round(k * 100) + '%',
-            lenc(g, g === 'A' ? 'b' : 'n')
-        ]))}<p class="redup">Kelas A paling sering diperiksa stoknya karena paling besar pengaruhnya. Kelas B menyusul, kelas C cukup sebulan sekali.</p>`;
+        return layarPareto();
     }
 };
 

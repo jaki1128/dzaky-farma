@@ -8,15 +8,17 @@ const bukaPasien = i => {
 HAL.erm = {
     sub: () => unitKu() && !Pz(S.pil.erm) ? `Pasien ${Un(unitKu()).n}` : '',
     tab: () => Pz(S.pil.erm) ? [['riwayat', 'Riwayat'], ['hasil', 'Hasil lab'], ['surat', 'Surat']] : [],
-    alat: () => Pz(S.pil.erm) ? btn('Semua pasien', 'tutupErm', '', 'b2') : '',
+    alat: () => Pz(S.pil.erm) ? btn('Semua pasien', 'tutupErm', '', 'b2') : `<input type="file" class="sembunyi" id="berkasP" accept=".csv,.xlsx,.xls,text/csv">${btn('Unduh contoh Excel', 'contohP', '', 'b2')}<label class="btn" for="berkasP">Upload data pasien</label>`,
     isi(t) {
         const p = Pz(S.pil.erm);
+        if (!p && S.pil.impP)
+            return layarUnggahP();
         if (!p) {
             const q = D('erm').toLowerCase();
             return `<div style="max-width:380px">${fld('', 'erm', { live: 1, ph: 'Cari nama atau nomor rekam medis', x: 'aria-label="Cari pasien"' })}</div>${tbl(['Pasien', 'Umur', 'Penjamin', 'Alergi', 'Kunjungan terakhir'], pasienU().filter(x => (x.nama + x.rm).toLowerCase().includes(q)).map(x => {
                 const k = S.kunj.find(k => k.p === x.id && lihatRm(k.unit));
                 const l = S.lalu.find(l => l[0] === x.id && lihatRm(l[5]));
-                return R([nm(x.nama, 'RM ' + x.rm), usia(x), x.jamin, alergi(x), k ? 'Hari ini' : l ? hr(l[1]) : 'Belum ada'], 'keErm', x.id);
+                return R([nm(x.nama, 'RM ' + x.rm), usia(x), E(x.jamin), alergi(x), k ? 'Hari ini' : l ? hr(l[1]) : 'Belum ada'], 'keErm', x.id);
             }), 'Tidak ada pasien dengan nama itu.')}${unitKu() && !S.rmBersama
                 ? `<p class="redup">Hanya pasien yang pernah ke ${Un(unitKu()).n}. Rekam medis tiap klinik terpisah, tetapi alergi obat terlihat di semua klinik.</p>`
                 : ''}`;
@@ -36,7 +38,7 @@ ${t === 'riwayat'
                   <p class="tebal">${E(k.kel) || 'Keluhan belum dicatat'}</p>
                   <p class="redup">Diagnosis: ${dx(k.dx) || 'belum diisi'}</p>${k.v.td
                 ? `<p class="redup">Tekanan darah ${E(k.v.td)}, suhu ${E(k.v.suhu || '')} °C, nadi ${E(k.v.nadi || '')}, berat ${E(k.v.bb || '')} kg</p>`
-                : ''}${k.resep.length ? `<p class="redup">Obat: ${k.resep.map(r => `${E(Ob(r[0]).n)} (${E(r[2])})`).join(', ')}</p>${k.st === 'periksa' ? '' : `<p><button type="button" class="taut" data-a="lihatResep" data-v="${k.id}">Lihat resep elektronik</button></p>`}` : ''}</li>`)
+                : ''}${k.resep.length ? `<p class="redup">Obat: ${k.resep.map(r => `${E(Ob(r[0]).n)} (${E(r[2])})`).join(', ')}</p>${bedaR(k) ? `<p class="redup">${E(bedaR(k))}</p>` : ''}${k.st === 'periksa' ? '' : `<p><button type="button" class="taut" data-a="lihatResep" data-v="${k.id}">Lihat resep elektronik</button></p>`}` : ''}</li>`)
                 .join('')}${l.map(x => `<li>
                       <p class="t">${hr(x[1])}, ${Un(x[5]).n}, ${Un(x[5]).dok}</p>
                       <p class="tebal">${x[3]}</p>
@@ -53,9 +55,9 @@ ${t === 'riwayat'
                 <section class="tumpuk">
                   <div class="baris ujung">
                     <h2 style="padding:0">Data pasien</h2>${btn('Ubah', 'panel', 'pasien/' + p.id, 'b2 pas')}</div>${dafis([
-            ['Penjamin', p.jamin],
+            ['Penjamin', E(p.jamin)],
             p.bpjs && ['Nomor BPJS', E(p.bpjs)],
-            ['NIK', p.nik ? '•••• ' + p.nik.slice(-4) : 'Belum ada'],
+            ['NIK', nikP(p)],
             ['WhatsApp', E(p.wa)],
             ['Lahir', lahirP(p)],
             ['Alamat', E(p.alamat) || 'Belum diisi'],
@@ -76,7 +78,7 @@ PANEL.pasien = v => {
     const b = (l, f, x = {}) => fld(l, `p${p.id}.${f}`, { isi: f === 'alergi' ? p.alergi[0] || '' : p[f], ...x });
     return [
         'Ubah data pasien',
-        `<div class="medan" style="grid-template-columns:1fr">${b('Nama lengkap', 'nama')}${fldLahir(`p${p.id}.lahirT`, p)}${b('Alamat', 'alamat', { x: 'maxlength="200"' })}${b('NIK (opsional)', 'nikB', { ph: p.nik ? `•••• ${p.nik.slice(-4)}, isi untuk mengganti` : 'Boleh dikosongkan', x: 'inputmode="numeric" maxlength="16"' })}${b('Jenis kelamin', 'jk', { pil: [['P', 'Perempuan'], ['L', 'Laki-laki']] })}${b('Nomor WhatsApp', 'wa')}${b('Alergi obat', 'alergi', { pil: [['', 'Tidak ada'], 'Amoxicillin', 'Sulfa'] })}${b('Penjamin', 'jamin', { pil: S.jaminan })}${b('Nomor BPJS', 'bpjs', { x: 'inputmode="numeric" maxlength="13"' })}</div>
+        `<div class="medan" style="grid-template-columns:1fr">${b('NIK', 'nikB', { ph: p.nik ? `•••• ${p.nik.slice(-4)}, isi untuk mengganti` : '16 angka sesuai KTP atau KIA', x: 'inputmode="numeric" maxlength="16"' })}${b('Nama lengkap', 'nama')}${fldLahir(`p${p.id}.lahirT`, p)}${b('Alamat', 'alamat', { x: 'maxlength="200"' })}${b('Jenis kelamin', 'jk', { pil: [['P', 'Perempuan'], ['L', 'Laki-laki']] })}${b('Nomor WhatsApp', 'wa')}${b('Alergi obat', 'alergi', { pil: [['', 'Tidak ada'], 'Amoxicillin', 'Sulfa'] })}${b('Penjamin', 'jamin', { pil: S.jaminan })}${b('Nomor BPJS', 'bpjs', { x: 'inputmode="numeric" maxlength="13"' })}</div>
             <div>${btn('Simpan', 'simpanPasien', p.id)}</div>`
     ];
 };
@@ -94,10 +96,9 @@ A.simpanPasien = v => {
     /* data lama yang belum punya tanggal lengkap tetap bisa disimpan */
     if (!tl && (lahir || p.tl))
         return kabar('Periksa tanggal lahir, misalnya 17 Agustus 1990.'), false;
-    if (nik && !nikSah(nik))
-        return kabar('NIK harus 16 angka, atau kosongkan.'), false;
-    if (nik && S.pasien.some(x => x !== p && x.nik === nik))
-        return kabar('NIK ini sudah dipakai pasien lain.'), false;
+    const sn = (nik || !p.nik) && salahNik(nik, tl, p);
+    if (sn)
+        return kabar(sn), $(`f-p${v}-nikB`)?.focus(), false;
     if (b && !/^\d{13}$/.test(b))
         return kabar('Nomor BPJS harus 13 angka.'), false;
     if (tl)

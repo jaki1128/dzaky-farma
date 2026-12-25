@@ -5,7 +5,11 @@ const menitJ = j => {
     const [a, b] = String(j).split('.').map(Number);
     return a * 60 + b;
 };
-const telatA = a => a.m && !a.st ? Math.max(0, menitJ(a.m) - menitJ(S.peg[a.i].jad[0])) : 0;
+/* terlambat dihitung dari jam shift hari itu. Yang masuk di hari liburnya tidak terlambat */
+const telatA = a => {
+    const j = a.m && !a.st && jadP(a.i, a.tgl);
+    return j ? Math.max(0, menitJ(a.m) - menitJ(j[0])) : 0;
+};
 const terlambat = a => telatA(a) > S.lokasi.toleransi;
 const absenHari = (i, t = isoTgl()) => S.absen.find(a => a.i === i && a.tgl === t);
 
@@ -18,11 +22,11 @@ const jarakM = (a, b) => {
 const jauhT = m => m >= 1000 ? `${kom(m / 1000)} km` : `${N(m)} m`;
 const petaT = (lat, lng) => `https://www.google.com/maps?q=${lat},${lng}`;
 
-/* hari kerja bulan ini sampai hari ini, Senin sampai Sabtu */
-const hariKerja = () => {
+/* hari kerja bulan ini sampai hari ini menurut jadwal jaganya. Hari ini baru dihitung setelah absen masuk */
+const hariKerja = i => {
     let n = 0;
     for (let t = isoTgl().slice(0, 8) + '01'; t <= isoTgl(); t = tambahHari(t, 1))
-        n += new Date(t + 'T12:00').getDay() ? 1 : 0;
+        n += jadP(i, t) && (t < isoTgl() || absenHari(i)) ? 1 : 0;
     return n;
 };
 
@@ -33,8 +37,7 @@ const rekapA = i => {
     const izin = l.filter(a => a.st === 'izin').length;
     const sakit = l.filter(a => a.st === 'sakit').length;
     const telat = hadir.filter(terlambat).length;
-    /* hari ini baru dihitung setelah absen masuk */
-    const kerja = hariKerja() - (absenHari(i) || !new Date().getDay() ? 0 : 1);
+    const kerja = hariKerja(i);
     const wajib = Math.max(0, kerja - izin - sakit);
     const alpa = Math.max(0, wajib - hadir.length);
     return { hadir: hadir.length, izin, sakit, telat, alpa, kerja, nilai: wajib ? Math.min(100, Math.round((hadir.length - telat / 2) / wajib * 100)) : 100 };
@@ -121,7 +124,7 @@ const layarAbsen = () => {
         : `Anda ${jauhT(gps.jarak)} dari apotek, di luar batas ${N(S.lokasi.radius)} m.`;
     return `<div class="absenL">
           <div class="absenK">
-            <p class="redup">${hr(0, { weekday: 'long', day: 'numeric', month: 'long' })}, jadwal ${p.jad[0]} sampai ${p.jad[1]}</p>
+            <p class="redup">${hr(0, { weekday: 'long', day: 'numeric', month: 'long' })}<br>Shift ${jadTeks(i, isoTgl()).toLowerCase()}, besok ${jadTeks(i, isoTgl(1)).toLowerCase()}</p>
             <button type="button" class="heksB${beres || libur ? ' beres' : ''}${cari ? ' cari2' : ''}" id="tombolAbsen" data-a="absen"${beres || libur || cari ? ' disabled' : ''}>
               <svg aria-hidden="true"><use href="#hex"/></svg>
               <span><b>${libur ? (libur === 'izin' ? 'Izin' : 'Sakit') : beres ? 'Selesai' : cari ? 'Mencari lokasi' : a?.m ? 'Absen pulang' : 'Absen masuk'}</b>${beres || libur ? '' : `<small>${cari ? 'sebentar' : pukul(Date.now())}</small>`}</span>
@@ -157,7 +160,7 @@ A.izinKirim = () => {
         return kabar('Tulis keterangannya.'), $('f-iz-k')?.focus(), false;
     let n = 0;
     for (let t = a; t <= b && n < 31; t = tambahHari(t, 1))
-        if (new Date(t + 'T12:00').getDay() && !absenHari(i, t)) {
+        if (jadP(i, t) && !absenHari(i, t)) {
             S.absen.unshift({ i, tgl: t, m: '', p: '', jm: null, jp: null, st: D('iz.j', 'sakit'), ket: k, cek: 0 });
             n++;
         }
@@ -198,9 +201,9 @@ A.cekAbsen = v => {
 const layarHariA = () => {
     const l = S.peg.map((p, i) => [p, i, absenHari(i) || { i, m: '', p: '', st: '', cek: 1, ket: '' }]);
     const n = f => l.filter(x => f(x[2])).length;
-    return `<dl class="ringkas"><div><dt>Hadir</dt><dd>${n(a => a.m)}<small>dari ${l.length} pegawai</small></dd></div><div><dt>Terlambat</dt><dd>${n(terlambat)}</dd></div><div><dt>Izin dan sakit</dt><dd>${n(a => a.st)}</dd></div><div><dt>Belum absen</dt><dd>${n(a => !a.m && !a.st)}</dd></div></dl>
+    return `<dl class="ringkas"><div><dt>Hadir</dt><dd>${n(a => a.m)}<small>dari ${l.length} pegawai</small></dd></div><div><dt>Terlambat</dt><dd>${n(terlambat)}</dd></div><div><dt>Izin dan sakit</dt><dd>${n(a => a.st)}</dd></div><div><dt>Belum absen</dt><dd>${n(a => !a.m && !a.st && jadP(a.i))}</dd></div></dl>
         ${kartuPeriksa()}
-        ${tbl(['Pegawai', 'Masuk', 'Pulang', '>Jarak', 'Keterangan'], l.map(([p, i, a]) => R([nm(p.n, p.j), a.m || '', a.p || '', jarakA(a), ketA(a)], 'panel', 'absenP/' + i, S.panel?.v == i)))}`;
+        ${tbl(['Pegawai', 'Masuk', 'Pulang', '>Jarak', 'Keterangan'], l.map(([p, i, a]) => R([nm(p.n, `${p.j}, ${shiftK(shiftP(i, isoTgl()))?.n.toLowerCase() || 'libur'}`), a.m || '', a.p || '', jarakA(a), !a.m && !a.st && !jadP(i) ? lenc('Libur', 'n') : ketA(a)], 'panel', 'absenP/' + i, S.panel?.v == i)))}`;
 };
 
 const layarRekapA = () => tbl(['Pegawai', '>Hadir', '>Terlambat', '>Izin', '>Sakit', '>Tanpa kabar', '>Nilai'], S.peg.map((p, i) => {
@@ -227,7 +230,7 @@ const layarLokasi = () => {
             ${fld('Jarak paling jauh dari apotek', 'lo.r', { isi: String(l.radius), pil: [50, 100, 150, 200, 300].map(x => [String(x), x + ' meter']) })}
             ${fld('Dianggap terlambat setelah', 'lo.l', { isi: String(l.toleransi), pil: [0, 5, 10, 15, 30].map(x => [String(x), x ? `${x} menit dari jadwal` : 'Lewat jadwal']) })}
             <div>${btn('Simpan aturan', 'aturLokasi')}</div>
-            <p class="redup">Absen di luar area tidak ditolak, tetapi harus diberi alasan dan diperiksa. Jam kerja tiap pegawai diatur di Master data.</p>
+            <p class="redup">Absen di luar area tidak ditolak, tetapi harus diberi alasan dan diperiksa. Jam kerja tiap pegawai mengikuti menu Shift dan jadwal.</p>
           </section></div>`;
 };
 
@@ -271,7 +274,7 @@ PANEL.absenP = v => {
     const g = a && (a.lm || a.lp);
     return [
         E(p.n),
-        `${dafis([['Jadwal', p.jad.join(' sampai ')], ['Hari ini', a ? `${a.st ? (a.st === 'izin' ? 'Izin' : 'Sakit') : `${a.m}${a.p ? ` sampai ${a.p}` : ', belum pulang'}`}` : 'Belum absen'], g && ['Lokasi', `<a class="taut" href="${petaT(g[0], g[1])}" target="_blank" rel="noopener">Lihat di peta</a>, ketepatan ${jauhT(g[2])}`], a?.ket && ['Keterangan', E(a.ket)], ['Bulan ini', `Hadir ${r.hadir}, terlambat ${r.telat}, izin dan sakit ${r.izin + r.sakit}`]])}
+        `${dafis([['Jadwal hari ini', jadTeks(+v, isoTgl())], ['Hari ini', a ? `${a.st ? (a.st === 'izin' ? 'Izin' : 'Sakit') : `${a.m}${a.p ? ` sampai ${a.p}` : ', belum pulang'}`}` : 'Belum absen'], g && ['Lokasi', `<a class="taut" href="${petaT(g[0], g[1])}" target="_blank" rel="noopener">Lihat di peta</a>, ketepatan ${jauhT(g[2])}`], a?.ket && ['Keterangan', E(a.ket)], ['Bulan ini', `Hadir ${r.hadir}, terlambat ${r.telat}, izin dan sakit ${r.izin + r.sakit}`]])}
         <section><h3>Koreksi hari ini</h3><p class="redup">Bila lupa absen atau HP-nya bermasalah. Koreksi tercatat di Catatan akses.</p>
           <div class="medan" style="grid-template-columns:1fr 1fr">${fld('Masuk', 'ab.m', { tipe: 'time', isi: (a?.m || '').replace('.', ':') })}${fld('Pulang', 'ab.p', { tipe: 'time', isi: (a?.p || '').replace('.', ':') })}</div>
           ${fld('Alasan', 'ab.a', { ph: 'Misalnya: HP habis baterai' })}

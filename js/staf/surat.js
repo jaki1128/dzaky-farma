@@ -4,7 +4,7 @@
 
 const EJA = ['nol', 'satu', 'dua', 'tiga', 'empat', 'lima', 'enam', 'tujuh'];
 const nomorS = j => nomorSurat(++S.noSurat, j);
-const sipDari = n => S.peg.find(p => p.n === n)?.sip || '';
+const sipDari = n => [...S.dok, ...S.peg].find(p => p.n === n)?.sip || '';
 const jkP = p => p.jk === 'P' ? 'Perempuan' : 'Laki-laki';
 const tglP = { day: 'numeric', month: 'long', year: 'numeric' };
 const tambahHari = (t, n) => {
@@ -68,8 +68,8 @@ const isiEresep = k => {
             ['Alergi obat', p.alergi.join(', ') || 'Tidak ada yang tercatat']
         ].filter(Boolean),
         isi: k.cat ? [`Catatan dokter: ${k.cat}`] : [],
-        obat: k.resep.map(([o, q, a]) => [Ob(o).n, `${N(q)} ${Ob(o).s}`, a || 'Aturan pakai belum diisi']),
-        ttd: { atas: 'Dokter penulis resep', nama: k.dok, sip: sipDari(k.dok), qr: `Resep ${k.no}, ${tglId(tgl)}\n${p.nama}, RM ${p.rm}\n${k.resep.length} obat\n${k.dok}\nDzaky Farma` },
+        obat: asliR(k).map(([o, q, a]) => [Ob(o).n, `${N(q)} ${Ob(o).s}`, a || 'Aturan pakai belum diisi']),
+        ttd: { atas: 'Dokter penulis resep', nama: k.dok, sip: sipDari(k.dok), qr: `Resep ${k.no}, ${tglId(tgl)}\n${p.nama}, RM ${p.rm}\n${asliR(k).length} obat\n${k.dok}\nDzaky Farma` },
         tgl
     };
 };
@@ -81,7 +81,10 @@ const qrPas = t => {
     return t;
 };
 
-const suratHtml = d => `<article class="suratL">
+/* web ini masih contoh: tiap surat dan resep diberi tulisan besar supaya tidak bisa dipakai sebagai surat sungguhan */
+const CAP_CONTOH = 'CONTOH';
+
+const suratHtml = d => `<article class="suratL" data-cap="${CAP_CONTOH}">
       <div class="kop"><svg aria-hidden="true"><use href="#lambang"/></svg><div><b>Dzaky Farma</b><p class="kecil redup">${d.unit}, ${APOTEK.alamat}</p></div></div>
       <h2>${d.judul}</h2>
       <p class="noS">Nomor ${E(d.nomor)}</p>
@@ -190,6 +193,17 @@ const suratKanvas = d => {
         const k = Math.floor(230 / m.length);
         m.forEach((b, j) => b.forEach((h, i) => h && g.fillRect(x0 + i * k, y + 66 + j * k, k, k)));
     }
+    if (CAP_CONTOH) {
+        g.save();
+        g.translate(L / 2, c.height / 2);
+        g.rotate(-.5);
+        g.textAlign = 'center';
+        g.fillStyle = 'rgba(39,39,221,.1)';
+        huruf(250, 1, 'Funnel Display');
+        g.fillText(CAP_CONTOH, 0, 60);
+        g.restore();
+        g.fillStyle = TINTA;
+    }
     y += 350;
     huruf(30, 1);
     g.fillText(d.ttd.nama, x0, y);
@@ -260,7 +274,8 @@ A.waResep = v => {
 /* membuat surat. Dokter langsung mengesahkan, staf lain hanya mengajukan */
 const buatSurat = (p, j, x) => {
     const unit = x.unit || unitKu() || S.kunj.find(k => k.p === p.id)?.unit || 'umum';
-    const dok = Un(unit).dok;
+    /* yang bertanda tangan: dokter yang membuka halaman ini, atau dokter yang memeriksa pasiennya */
+    const dok = S.dok.some(d => d.n === aku().n) ? aku().n : S.kunj.find(k => k.id === x.kunj || k.p === p.id && k.unit === unit)?.dok || dokKini(unit);
     const sah = punya('dokter') || /tindakan/.test(j);
     const s = { no: nomorS(j), j, p: p.id, unit, dok, sip: sipDari(dok), tgl: isoTgl(), mulai: isoTgl(), h: 1, u: '', jam: jam(), oleh: aku().n, st: sah ? 1 : 0, ...x };
     S.surat.unshift(s);
@@ -297,6 +312,8 @@ A.surat = v => {
 A.verifSurat = v => {
     const s = cariSurat(v);
     Object.assign(s, { st: 1, jam: jam(), oleh: aku().n });
+    if (S.dok.some(d => d.n === aku().n))
+        Object.assign(s, { dok: aku().n, sip: sipDari(aku().n) });
     S.log.unshift([jam(), aku().n, `Mengesahkan surat ${s.j.toLowerCase()} untuk RM ${Pz(s.p).rm}`]);
     return selesaiSurat(s);
 };

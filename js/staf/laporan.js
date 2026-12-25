@@ -15,7 +15,7 @@ const hitungLR = (l, bag = 'semua') => {
     const m = {};
     l.forEach(r => r.l.forEach(x => {
         const a = x[0];
-        if (kelompokLR.test(kelompok(a)) && (bag === 'semua' ? !DALAM.includes(a) : bagianL(r, x) === bag))
+        if (kelompokLR.test(kelompok(a)) && (bag === 'semua' || bagianL(r, x) === bag))
             m[a] = (m[a] || 0) + x[1];
     }));
     const tot = k => jum(Object.keys(m).filter(a => kelompok(a) === k), a => m[a]);
@@ -43,16 +43,15 @@ const UANG = ['kas', 'bank', 'qris'];
 const JENIS_A = {
     pasien: 'Pembayaran pasien klinik',
     obat: 'Penjualan obat',
-    bpjs: 'Pencairan BPJS',
+    bpjs: 'Pencairan BPJS dan asuransi',
     lain: 'Pemasukan lain',
     pemasok: 'Pembayaran ke pemasok',
-    dokter: 'Bagian dokter',
     gaji: 'Gaji pegawai',
     biaya: 'Biaya usaha',
     titip: 'Setoran barang titipan',
-    prive: 'Diambil pemilik'
+    prive: 'Diambil pemilik dan dokter'
 };
-const JENIS_K = { kunj: 'pasien', lab: 'pasien', ranap: 'pasien', jual: 'obat', online: 'obat', retur: 'obat', klaim: 'bpjs', beli: 'pemasok', bayar: 'pemasok', jasaD: 'dokter', gaji: 'gaji', titip: 'titip', prive: 'prive', biaya: 'biaya', selisih: 'biaya' };
+const JENIS_K = { kunj: 'pasien', lab: 'pasien', ranap: 'pasien', jual: 'obat', online: 'obat', retur: 'obat', klaim: 'bpjs', beli: 'pemasok', bayar: 'pemasok', gaji: 'gaji', titip: 'titip', prive: 'prive', biaya: 'biaya', selisih: 'biaya' };
 
 const arusUang = l => {
     const m = {};
@@ -69,7 +68,7 @@ const arusUang = l => {
 /* pendapatan satu hari. Klinik di sini termasuk praktik dokter */
 const dapatH = (o, j) => {
     const t = isoTgl(-o);
-    return -jum(S.jurnal.filter(r => r.tgl === t && r.k !== 'awal'), r => jum(r.l.filter(x => kelompok(x[0]) === 'pendapatan' && x[0] !== 'dariPraktik' && (bagianL(r, x) === 'apotek') === (j === 'apotek')), x => x[1]));
+    return -jum(S.jurnal.filter(r => r.tgl === t && r.k !== 'awal'), r => jum(r.l.filter(x => kelompok(x[0]) === 'pendapatan' && (bagianL(r, x) === 'apotek') === (j === 'apotek')), x => x[1]));
 };
 
 const persenBeda = (a, b) => b ? Math.round((a - b) / Math.abs(b) * 100) : null;

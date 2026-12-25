@@ -82,8 +82,8 @@ HAL.kpi = {
     isi(t) {
         if (t === 'atur') {
             const a = S.aturanK;
-            const c = tunjK(5);
-            const p = S.peg[5];
+            const p = apoteker() || S.peg[0];
+            const c = tunjK(S.peg.indexOf(p));
             return `<div class="dua"><section class="tumpuk"><h2>Tunjangan kinerja</h2>
                   <p>Tunjangan penuh tiap pegawai dikalikan nilainya. Nilai itu gabungan KPI dan absensi.</p>
                   ${fld('Bagian KPI dan absensi', 'kp.atur', { isi: String(a.kpi), pil: [50, 60, 70, 80, 90, 100].map(x => [String(x), `KPI ${x}%, absensi ${100 - x}%`]) })}

@@ -283,6 +283,7 @@ A.bayarJ = () => {
     n.isi.forEach(r => terjual(Ob(r.o), r.q, 'Nota ' + n.no));
     if (p?.poin)
         p.poin += Math.floor(n.total / 1000);
+    p && catatTemu('obat', p);
     kosongkanJ();
     gambar();
     A.nota(n.no, true);
@@ -337,6 +338,7 @@ A.returJ = v => {
         const nilai = Math.round(nilaiB(r) / r.q * q * porsi);
         uang += nilai;
         (n.retur ||= []).push({ o: r.o, n: r.n, s: r.s, q, nilai });
+        hitungLaku(o, -q);
         baris.push([o.titip ? 'jualTitip' : 'obat', nilai]);
         if (o.titip) {
             baris.push(['setoran', -q * o.b], ['titipan', q * o.b]);

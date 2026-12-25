@@ -776,3 +776,141 @@ dialog.kertasD {
     grid-template-columns: 1fr 1fr;
   }
 }
+
+/* konfirmasi obat ke pasien: diambil semua, sebagian, atau tidak */
+.tanyaP {
+  margin-top: 18px;
+}
+
+.ambilL {
+  margin: 14px 0 22px;
+}
+
+.ambilL li {
+  display: grid;
+  grid-template-columns: 26px minmax(0,1fr) minmax(170px,auto);
+  gap: 16px;
+  align-items: center;
+  padding: 18px 0;
+  border-top: 1px solid var(--garis);
+}
+
+.ambilL li:last-child {
+  border-bottom: 1px solid var(--garis);
+}
+
+.ambilL input[type=checkbox] {
+  width: 24px;
+  height: 24px;
+}
+
+.ambilL label {
+  cursor: pointer;
+}
+
+.ambilL label b {
+  font: 600 21px/1.25 var(--serif);
+  letter-spacing: -.015em;
+}
+
+.ambilL p {
+  margin-top: 3px;
+}
+
+.ambilL p.kecil {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  color: var(--redup);
+}
+
+.ambilL .q {
+  display: grid;
+  gap: 4px;
+  justify-items: end;
+  text-align: right;
+}
+
+.ambilL .jml {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  white-space: nowrap;
+}
+
+.ambilL .jml input {
+  width: 78px;
+  text-align: right;
+}
+
+.ambilL .tolak label b {
+  color: var(--redup);
+  text-decoration: line-through;
+}
+
+.tambahO {
+  max-width: 520px;
+  display: grid;
+  gap: 8px;
+  margin-bottom: 26px;
+}
+
+.tambahO .usul button {
+  grid-template-columns: minmax(0,1fr) auto;
+}
+
+/* tabel di lembar cetak */
+.cetakT {
+  font-size: 15px;
+}
+
+.cetakT th,
+.cetakT td {
+  padding: 6px 8px 6px 0;
+}
+
+.aturO {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 8px 24px;
+}
+
+.aturO>div {
+  width: min(400px,100%);
+}
+
+/* tanda bahwa surat ini hanya contoh, ikut tercetak */
+.suratL {
+  position: relative;
+}
+
+.suratL[data-cap]::after {
+  content: attr(data-cap);
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font: 600 clamp(64px,15vw,132px)/1 var(--serif);
+  color: rgba(39,39,221,.1);
+  transform: rotate(-28deg);
+  pointer-events: none;
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+
+@media (max-width:720px) {
+  .ambilL li {
+    grid-template-columns: 26px minmax(0,1fr);
+    gap: 10px 14px;
+    align-items: start;
+  }
+
+  .ambilL .q {
+    grid-column: 2;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    text-align: left;
+  }
+}

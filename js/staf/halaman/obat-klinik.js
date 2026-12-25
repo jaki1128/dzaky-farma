@@ -80,7 +80,7 @@ PANEL.klinik = u => {
     return [
         x.n,
         `${dafis([
-            ['Dokter', x.dok],
+            ['Dokter', namaDok(u)],
             ['Kunjungan hari ini', a.length],
             ['Menunggu dokter', a.filter(k => ['tunggu', 'periksa'].includes(k.st)).length],
             ['Resep dikirim', a.filter(k => k.resep.length).length],

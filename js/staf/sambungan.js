@@ -1,9 +1,9 @@
 /* Sambungan halaman staf dengan halaman pasien lewat penyimpanan browser.
    Dari pasien : daftar (pendaftaran), pesanan (beli obat), tanya (tanya apoteker), nilai (penilaian)
-   Dari staf   : antre (nomor antrean), apotek (barang yang dijual, tahap pesanan, balasan apoteker) */
+   Dari staf   : antre (nomor antrean), jadwal (dokter yang praktik), apotek (barang yang dijual, tahap pesanan, balasan apoteker) */
 
 /* naikkan bila susunan data contoh berubah, supaya simpanan lama tidak dipakai */
-const VERSI = 3;
+const VERSI = 4;
 
 const SENDIRI = ['pakai', 'hal', 'tab', 'panel', 'd', 'pil', 'lipat', 'kios'];
 
@@ -40,6 +40,7 @@ function simpanBrowser() {
         kunj: u.map(k => ({ no: k.no, st: k.st, kode: k.kode || '' })),
         online: S.online.map(o => o.kode)
     });
+    gudang.tulis('jadwal', S.dok.map(({ id, u, n, jad }) => ({ id, u, n, jad })));
     gudang.tulis('apotek', {
         barang: S.obat.filter(o => o.toko && bebasJual(o) && o.stok > 0).map(({ id, n, kat, g, s, h, stok }) => ({ id, n, kat, g, s, h, stok })),
         pesan: Object.fromEntries(S.pesan.map(p => [p.id, p.st])),
@@ -69,6 +70,8 @@ function ambilDaftar() {
             alamat: teks(r.alamat, 200),
             wa: teks(r.wa, 20),
             nik: nikSah(r.nik) ? r.nik : '',
+            rm: /^\d{6}$/.test(r.rm) ? r.rm : '',
+            dok: S.dok.find(d => d.u === r.unit && d.n === r.dok)?.n || '',
             kel: '',
             tgl: r.tgl,
             t: +r.t || Date.now(),

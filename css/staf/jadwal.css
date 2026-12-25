@@ -1,0 +1,173 @@
+/* Shift dan jadwal: tabel jaga, jadwal dokter, dan nomor antrean yang diblok */
+
+.mingguJ {
+  gap: 10px;
+}
+
+.mingguJ .besar {
+  min-width: 264px;
+  text-align: center;
+}
+
+.mingguJ .ikon {
+  margin: 0;
+}
+
+.kiriB .ikon {
+  transform: rotate(180deg);
+}
+
+.kuasJ {
+  display: grid;
+  gap: 10px;
+}
+
+.kuasJ .saring button {
+  height: auto;
+  min-height: 52px;
+  padding: 6px 16px;
+  text-align: left;
+  color: var(--tinta);
+}
+
+.kuasJ .saring small {
+  display: block;
+  font-size: 15px;
+  font-weight: 400;
+  color: var(--redup);
+}
+
+.jagaT {
+  min-width: 860px;
+}
+
+.jagaT th:first-child {
+  width: 220px;
+}
+
+.jagaT td,
+.jagaT td:first-child {
+  height: 64px;
+  padding: 5px 4px;
+  color: var(--tinta);
+}
+
+.jagaT td:first-child .kecil {
+  color: var(--redup);
+}
+
+.jagaT button {
+  width: 100%;
+  height: 48px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: none;
+  color: var(--redup);
+  font-size: 16px;
+  cursor: pointer;
+  transition: background-color .15s,border-color .15s;
+}
+
+.jagaT button:hover {
+  border-color: var(--biru);
+}
+
+.jagaT .ada {
+  background: var(--muda);
+  color: var(--biru);
+  font-weight: 600;
+}
+
+.jagaT .s1 {
+  background: #fdf3cf;
+  color: #6a5200;
+}
+
+.jagaT .s2 {
+  background: var(--biru);
+  color: #fff;
+}
+
+.jagaT .s3 {
+  background: var(--tinta);
+  color: #fff;
+}
+
+.hariD li {
+  display: grid;
+  grid-template-columns: 104px minmax(0,1fr) minmax(0,1fr);
+  gap: 8px;
+  align-items: center;
+  min-height: 58px;
+  border-bottom: 1px solid var(--garis);
+}
+
+.hariD li>.redup {
+  grid-column: 2/-1;
+}
+
+.blokL {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(min(100%,430px),1fr));
+  gap: 34px 48px;
+}
+
+.blokL section {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+
+.blokN {
+  display: grid;
+  grid-template-columns: repeat(10,minmax(0,1fr));
+  gap: 7px;
+}
+
+.blokN button {
+  height: 44px;
+  border: 1px solid var(--garis2);
+  border-radius: 9px;
+  background: #fff;
+  color: var(--tinta);
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  padding: 0;
+}
+
+.blokN button:hover {
+  border-color: var(--biru);
+}
+
+.blokN [aria-pressed=true] {
+  background: var(--tinta);
+  border-color: var(--tinta);
+  color: #fff;
+  font-weight: 600;
+  text-decoration: line-through;
+}
+
+@media (max-width:720px) {
+  .mingguJ .besar {
+    min-width: 0;
+    font-size: 18px;
+  }
+
+  .jagaT {
+    min-width: 700px;
+  }
+
+  .jagaT th:first-child {
+    width: 146px;
+  }
+
+  .kuasJ .saring {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .blokN {
+    grid-template-columns: repeat(5,minmax(0,1fr));
+  }
+}

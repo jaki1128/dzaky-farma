@@ -9,17 +9,12 @@ const lembarL = (judul, ket, baris) => `<article class="laporan">
 
 const barisAkun = (m, k, tanda) => Object.keys(AKUN).filter(a => kelompok(a) === k && Math.round(m[a] || 0)).map(a => [AKUN[a][1], tanda * m[a], '', a]);
 
-const barisLR = (h, bag) => bag === 'praktik'
-    ? [
-        ['Pendapatan praktik', null, 'j'], ...barisAkun(h.m, 'pendapatan', -1), ['Jumlah pendapatan', h.dapat, 't'],
-        ['Dibagi untuk', null, 'j'], ...barisAkun(h.m, 'pokok', 1), ['Jumlah yang dibagi', h.pokok, 't']
-    ]
-    : [
-        ['Pendapatan', null, 'j'], ...barisAkun(h.m, 'pendapatan', -1), ['Jumlah pendapatan', h.dapat, 't'],
-        ['Biaya langsung', null, 'j'], ...barisAkun(h.m, 'pokok', 1), ['Laba kotor', h.dapat - h.pokok, 't'],
-        ['Biaya usaha', null, 'j'], ...barisAkun(h.m, 'beban', 1), ['Jumlah biaya usaha', h.beban, 't'],
-        [h.laba < 0 ? 'Rugi bersih' : 'Laba bersih', h.laba, 'h']
-    ];
+const barisLR = h => [
+    ['Pendapatan', null, 'j'], ...barisAkun(h.m, 'pendapatan', -1), ['Jumlah pendapatan', h.dapat, 't'],
+    ['Biaya langsung', null, 'j'], ...barisAkun(h.m, 'pokok', 1), ['Laba kotor', h.dapat - h.pokok, 't'],
+    ['Biaya usaha', null, 'j'], ...barisAkun(h.m, 'beban', 1), ['Jumlah biaya usaha', h.beban, 't'],
+    [h.laba < 0 ? 'Rugi bersih' : 'Laba bersih', h.laba, 'h']
+];
 
 const barisNeraca = s => {
     const { m, laba } = neracaS(s);
@@ -56,7 +51,7 @@ const isiLaporan = (r, bag) => {
         return ['Neraca', `Seluruh usaha, per ${tglId(r.b, tglP)}`, barisNeraca(r.b)];
     if (j === 'ak')
         return ['Arus kas', `Seluruh usaha, ${n}. Uang di laci, rekening, dan QRIS dihitung bersama`, barisArus(r)];
-    return [bag === 'praktik' ? 'Pembagian praktik dokter' : 'Laba rugi', `${bag === 'semua' ? 'Seluruh usaha' : BAGIAN[bag]}, ${n}`, barisLR(hitungLR(jurnalA(r.a, r.b), bag), bag)];
+    return ['Laba rugi', `${bag === 'semua' ? 'Seluruh usaha' : BAGIAN[bag]}, ${n}`, barisLR(hitungLR(jurnalA(r.a, r.b), bag))];
 };
 
 const layarLaporan = (r, bag) => {

@@ -25,14 +25,14 @@ const POLA_KLINIK = {
 /* belanja tiap berapa hari untuk tiap pemasok, dimulai berapa hari yang lalu */
 const BELANJA = [[9, 3], [11, 4], [15, 9]];
 
-/* biaya bulanan: [tanggal, keterangan, akun, bagian apotek, bagian klinik] */
+/* biaya bulanan: [tanggal, keterangan, akun, bagian apotek, bagian klinik, bagian praktik dokter] */
 const BIAYA_BULANAN = [
-    [5, 'Listrik dan air', 'listrik', 480000, 870000],
-    [6, 'Internet dan telepon', 'listrik', 210000, 215000],
-    [10, 'Kebersihan gedung', 'rawat', 200000, 400000],
-    [12, 'Kertas nota dan alat tulis', 'atk', 160000, 125000],
-    [18, 'Servis AC dan alat', 'rawat', 0, 450000],
-    [20, 'Iklan media sosial', 'promosi', 200000, 0]
+    [5, 'Listrik dan air', 'listrik', 480000, 390000, 480000],
+    [6, 'Internet dan telepon', 'listrik', 210000, 95000, 120000],
+    [10, 'Kebersihan gedung', 'rawat', 200000, 180000, 220000],
+    [12, 'Kertas nota dan alat tulis', 'atk', 160000, 45000, 80000],
+    [18, 'Servis AC dan alat', 'rawat', 0, 200000, 250000],
+    [20, 'Iklan media sosial', 'promosi', 200000, 0, 0]
 ];
 
 const isiRiwayat = s => {
@@ -77,6 +77,10 @@ const isiRiwayat = s => {
         let sisa = o.stok + (kini0[o.id] || 0);
         let bulanIni = kini0[o.id] || 0;
         let sebulan = bulanIni;
+        /* terjual tiap bulan selama setahun, untuk analisis Pareto. Lima bulan terlama dikira-kira dari yang sekarang */
+        o.bln = { [iso(kini).slice(0, 7)]: bulanIni };
+        for (let m = 7; m < 12; m++)
+            o.bln[iso(bulan(-m)).slice(0, 7)] = Math.round(sehari * 30 * (1 - keKlinik) * (.65 + .4 * acak(m, o.id, 21)));
         for (let d = 1; d <= n; d++) {
             const h = H[d];
             const a = acak(h.k, o.id);
@@ -101,6 +105,7 @@ const isiRiwayat = s => {
                 sebulan += q + kirim;
             if (h.tgl >= iso(bulan(0)))
                 bulanIni += q;
+            o.bln[h.tgl.slice(0, 7)] = (o.bln[h.tgl.slice(0, 7)] || 0) + q;
             if (o.titip)
                 q && h.titip.push([o, q]);
             else {
@@ -194,7 +199,7 @@ const isiRiwayat = s => {
         const b = Math.round(t * .36 / 500) * 500;
         return [['kas', a], ['qris', b], ['bank', t - a - b]];
     };
-    const upah = { apotek: 0, klinik: 0 };
+    const upah = { apotek: 0, klinik: 0, praktik: 0 };
     s.peg.forEach(p => {
         const g = p.pokok + Math.round(p.tunj * .95 / 1000) * 1000;
         if (p.bag === 'dua') {
@@ -211,7 +216,7 @@ const isiRiwayat = s => {
     let bpjsLalu = 3200000;
     let bpjsIni = 0;
     c(buka, '00.00', 'awal', 'Tagihan BPJS yang belum cair', [['bpjs', bpjsLalu], ['modal', -bpjsLalu]]);
-    const hutangD = { umum: 0, anak: 0, tht: 0, gigi: 0 };
+    let praktik = 0;
     const hutangT = {};
     for (let d = n; d >= 1; d--) {
         const h = H[d];
@@ -230,13 +235,13 @@ const isiRiwayat = s => {
             bpjsIni = 0;
         }
         if (h.bahan)
-            c(h, '09.00', 'bahan', 'Obat dan alat dikirim ke klinik', [['bahan', h.bahan], ['stok', -h.bahan]], { b: 'klinik' });
+            c(h, '09.00', 'bahan', 'Obat dan alat dikirim ke klinik', [['bahan', h.bahan], ['stok', -h.bahan]], { b: 'praktik' });
         (h.faktur || []).forEach(f => c(h, '10.15', 'beli', `Faktur ${f.faktur}, ${s.pemasok[f.pem].n}`, [['stok', f.total], ['pemasok', -f.total]], { no: f.no, b: 'apotek' }));
         (h.bayar || []).forEach(f => c(h, '11.00', 'bayar', `Bayar faktur ${f.faktur}, ${s.pemasok[f.pem].n}`, [['pemasok', f.total], ['bank', -f.total]], { no: f.no, b: 'apotek' }));
-        BIAYA_BULANAN.filter(x => x[0] === h.d).forEach(([, ket, akun, a, k]) => {
+        BIAYA_BULANAN.filter(x => x[0] === h.d).forEach(([, ket, akun, ...b]) => {
             const v = .95 + .1 * acak(h.k, 77);
-            const bulat = x => Math.round(x * v / 1000) * 1000;
-            c(h, '11.20', 'biaya', ket, [[akun, bulat(a), 'apotek'], [akun, bulat(k), 'klinik'], ['bank', -bulat(a) - bulat(k)]]);
+            const [a, k, p] = b.map(x => Math.round(x * v / 1000) * 1000);
+            c(h, '11.20', 'biaya', ket, [[akun, a, 'apotek'], [akun, k, 'klinik'], [akun, p, 'praktik'], ['bank', -a - k - p]]);
         });
         if (h.w === 6) {
             c(h, '16.00', 'biaya', 'Air minum dan perlengkapan ruang tunggu', [['rawat', 85000, 'klinik'], ['kas', -85000]]);
@@ -260,18 +265,13 @@ const isiRiwayat = s => {
                 const nb = Math.round(j * bpjs);
                 const bp = nb * tarif;
                 const jasa = j * tarif;
-                const bagi = Math.round((jasa + t) * s.bagi[u] / 100);
-                hutangD[u] += bagi;
+                praktik += jasa + t;
                 bpjsIni += bp;
                 c(h, '17.00', 'kunj', `${UNIT[u].n}, ${j} pasien`, [
                     ...uang(jasa + t - bp),
                     ['bpjs', bp],
                     ['jasa', -jasa],
-                    ['tindakan', -t],
-                    ['bagiDokter', bagi],
-                    ['dokter', -bagi],
-                    ['bagiKlinik', jasa + t - bagi],
-                    ['dariPraktik', bagi - jasa - t]
+                    ['tindakan', -t]
                 ], { u, n: j });
             }
         if (h.w) {
@@ -300,18 +300,17 @@ const isiRiwayat = s => {
                 hutangT[id] = 0;
             }
         if (h.d === 28) {
-            c(h, '15.00', 'gaji', 'Gaji pegawai', [['gaji', upah.apotek, 'apotek'], ['gaji', upah.klinik, 'klinik'], ['bank', -upah.apotek - upah.klinik]]);
-            for (const u of U4) {
-                hutangD[u] && c(h, '15.10', 'jasaD', `Bagian ${UNIT[u].dok}`, [['dokter', hutangD[u]], ['bank', -hutangD[u]]], { u });
-                hutangD[u] = 0;
-            }
+            c(h, '15.00', 'gaji', 'Gaji pegawai', [...Object.entries(upah).map(([b, v]) => ['gaji', v, b]), ['bank', -jum(Object.values(upah))]]);
+            const ambil = Math.round(praktik * .62 / 1e5) * 1e5;
+            ambil && c(h, '15.10', 'prive', 'Hasil praktik diambil dokter', [['prive', ambil], ['bank', -ambil]]);
+            praktik = 0;
         }
         /* dua shift sehari. Kemarin pagi uangnya kurang Rp2.000 */
         if (d <= 4) {
             const pagi = Math.round(tunai * .55 / 500) * 500;
             const kurang = d === 1 ? -2000 : 0;
             const S2 = (buka, tutup, oleh, masuk, selisih) => s.shiftL.push({
-                no: '', tgl: h.tgl, buka, tutup, oleh, modal: 300000, harus: 300000 + masuk, selisih,
+                no: '', n: buka < '12' ? 'Pagi' : 'Sore', tgl: h.tgl, buka, tutup, oleh, modal: 300000, harus: 300000 + masuk, selisih,
                 alasan: selisih ? 'Uang kembalian kelebihan' : '', ke: 'Dian Pratama', setor: masuk + selisih
             });
             S2('08.01', '15.03', 'apt. Maya Kusuma', pagi, kurang);
@@ -335,7 +334,7 @@ const isiRiwayat = s => {
     s.kunj.forEach(k => {
         const v = k.serah ? jum(k.resep, ([o, q]) => q * cari(o).b) : 0;
         v && c(ini, k.serah, 'serah', `Obat resep ${k.no}`, [['hpp', v], ['stok', -v]], { no: k.no, b: 'apotek' });
-        k.bayar && c(ini, pukul(k.sejak), 'kunj', `${k.no}, ${UNIT[k.unit].n}`, isiTagihan(k.tetap, k.bayar, s.bagi[k.unit]), { no: k.no, u: k.unit, n: 1, s: s.shift.no });
+        k.bayar && c(ini, pukul(k.sejak), 'kunj', `${k.no}, ${UNIT[k.unit].n}`, isiTagihan(k.tetap, k.bayar), { no: k.no, u: k.unit, n: 1, s: s.shift.no });
     });
 
     /* ringkas yang lebih lama dari bulan lalu */
@@ -351,19 +350,16 @@ const isiRiwayat = s => {
         if (r.tgl < rinci)
             r.l.forEach(x => {
                 const a = /pendapatan|pokok|beban/.test(kelompok(x[0])) ? 'laba' : x[0];
-                const u = a === 'dokter' ? r.u : '';
-                saldo[a + '/' + u] = (saldo[a + '/' + u] || 0) + x[1];
+                saldo[a] = (saldo[a] || 0) + x[1];
             });
     }
     s.rekap = Object.entries(rekap).sort().map(([bln, m]) => ({ bln, l: Object.entries(m).map(([a, v]) => [a.split('/')[0], v, a.split('/')[1]]) }));
     const tutup = iso(new Date(kini.getFullYear(), kini.getMonth() - 1, 0));
     const awalB = { tgl: tutup, w: '23.59', k: 'awal', ket: 'Saldo awal' };
-    const per = Object.entries(saldo).filter(x => x[1]).map(([a, v]) => [...a.split('/'), v]);
-    const utama = per.filter(x => !x[1]).map(([a, , v]) => [a, v]);
+    const utama = Object.entries(saldo).filter(x => x[1]);
     s.jurnal = [
         ...J.filter(r => r.tgl >= rinci),
-        { ...awalB, l: [...utama, ['laba', -jum(utama, x => x[1])]] },
-        ...per.filter(x => x[1]).map(([a, u, v]) => ({ ...awalB, u, l: [[a, v], ['laba', -v]] }))
+        { ...awalB, l: [...utama, ['laba', -jum(utama, x => x[1])]] }
     ].sort((a, b) => a.tgl < b.tgl ? 1 : a.tgl > b.tgl ? -1 : a.w < b.w ? 1 : a.w > b.w ? -1 : 0);
     s.beli = s.beli.filter(f => f.tgl >= rinci || !f.bayar.length || f.bayar[0][0] >= rinci);
     s.obat.forEach(o => delete o.awal);

@@ -21,6 +21,7 @@
   <link rel="stylesheet" href="css/staf/tata-letak.css">
   <link rel="stylesheet" href="css/staf/transaksi.css">
   <link rel="stylesheet" href="css/staf/laporan.css">
+  <link rel="stylesheet" href="css/staf/jadwal.css">
   <link rel="stylesheet" href="css/kalender.css">
   <link rel="stylesheet" href="css/staf/cetak.css">
 </head>
@@ -97,6 +98,9 @@
       </symbol>
       <symbol id="i-jam" viewBox="0 0 24 24">
         <path d="M12 20.500a8.500 8.500 0 1 0 0-17 8.500 8.500 0 0 0 0 17M12 7.500V12l3 2"/>
+      </symbol>
+      <symbol id="i-kalender" viewBox="0 0 24 24">
+        <path d="M5 6.500h14a1.500 1.500 0 0 1 1.500 1.500v11a1.500 1.500 0 0 1-1.500 1.500h-14a1.500 1.500 0 0 1-1.500-1.500v-11a1.500 1.500 0 0 1 1.500-1.500zM3.500 11h17M8 3.500v4M16 3.500v4"/>
       </symbol>
       <symbol id="i-sasaran" viewBox="0 0 24 24">
         <path d="M12 20.500a8.500 8.500 0 1 0 0-17 8.500 8.500 0 0 0 0 17M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8M12 12h.1"/>
@@ -219,6 +223,7 @@
         </div>
         <div class="baris" id="alat"></div>
       </header>
+      <div id="notif" role="status" hidden></div>
       <div id="tab" role="tablist" aria-label="Bagian"></div>
       <main id="kertas" tabindex="-1"></main>
     </div>
@@ -242,6 +247,7 @@
   <script src="js/staf/data/pegawai.js"></script>
   <script src="js/staf/data/akreditasi.js"></script>
   <script src="js/staf/data/riwayat.js"></script>
+  <script src="js/staf/jadwal.js"></script>
   <script src="js/staf/data/contoh.js"></script>
   <script src="js/staf/alat-bantu.js"></script>
   <script src="js/staf/excel.js"></script>
@@ -252,6 +258,7 @@
   <script src="js/staf/gerak.js"></script>
   <script src="js/staf/pencarian.js"></script>
   <script src="js/staf/kejadian.js"></script>
+  <script src="js/staf/notif.js"></script>
   <script src="js/staf/kabar-pasien.js"></script>
   <script src="js/staf/nota.js"></script>
   <script src="js/staf/surat.js"></script>
@@ -271,8 +278,10 @@
   <script src="js/staf/halaman/laporan-keuangan.js"></script>
   <script src="js/staf/halaman/membership.js"></script>
   <script src="js/staf/halaman/absensi.js"></script>
+  <script src="js/staf/halaman/jadwal.js"></script>
   <script src="js/staf/halaman/kpi.js"></script>
   <script src="js/staf/halaman/gaji.js"></script>
+  <script src="js/staf/halaman/pesan-otomatis.js"></script>
   <script src="js/staf/halaman/pemasaran.js"></script>
   <script src="js/staf/halaman/analisa-bisnis.js"></script>
   <script src="js/staf/halaman/akreditasi.js"></script>
@@ -282,12 +291,14 @@
   <script src="js/staf/halaman/import-data.js"></script>
   <script src="js/staf/halaman/master-sistem.js"></script>
   <script src="js/staf/halaman/resep-masuk.js"></script>
+  <script src="js/staf/halaman/konfirmasi-obat.js"></script>
   <script src="js/staf/halaman/penjualan.js"></script>
   <script src="js/staf/halaman/shift.js"></script>
   <script src="js/staf/halaman/pembelian.js"></script>
   <script src="js/staf/halaman/faktur.js"></script>
   <script src="js/staf/halaman/pemasok.js"></script>
   <script src="js/staf/halaman/konsinyasi.js"></script>
+  <script src="js/staf/halaman/pareto.js"></script>
   <script src="js/staf/halaman/stok-obat.js"></script>
   <script src="js/staf/halaman/obat-klinik.js"></script>
   <script src="js/staf/masuk.js"></script>

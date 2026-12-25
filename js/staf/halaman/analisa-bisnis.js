@@ -68,7 +68,7 @@ const layarKlinikB = () => {
     const pucuk = 8 + S.ramai.indexOf(mr);
     return `<p class="besar" style="max-width:38ch">${N(p)} kunjungan bulan ini, ${naikTurun(p, pl)} dari tanggal yang sama bulan lalu</p>
         <div class="dua lebarK">
-          <section class="tumpuk"><h2>Kunjungan tiap klinik</h2>${tbl(['Klinik', '>Bulan ini', '>Bulan lalu', '>Rata-rata bayar'], l.map(([u, x, y]) => [`<b class="tebal">${UNIT[u].n}</b><br><span class="redup kecil">${UNIT[u].dok}</span>`, N(x.pasien), N(y.pasien), x.pasien ? rp((x.jasa + x.tindakan) / x.pasien) : '']))}<p class="redup">Rata-rata bayar hanya jasa periksa dan tindakan, tanpa obat.</p></section>
+          <section class="tumpuk"><h2>Kunjungan tiap klinik</h2>${tbl(['Klinik', '>Bulan ini', '>Bulan lalu', '>Rata-rata bayar'], l.map(([u, x, y]) => [`<b class="tebal">${UNIT[u].n}</b><br><span class="redup kecil">${namaDok(u)}</span>`, N(x.pasien), N(y.pasien), x.pasien ? rp((x.jasa + x.tindakan) / x.pasien) : '']))}<p class="redup">Rata-rata bayar hanya jasa periksa dan tindakan, tanpa obat.</p></section>
           <section class="tumpuk"><h2>Jam paling ramai</h2>
             <ul class="batang" style="--l:52px">${S.ramai.map((n, i) => `<li class="${n === mr ? 'u' : ''}"><span class="angka">${String(8 + i).padStart(2, '0')}.00</span><span class="r"><i style="width:${n / mr * 100}%"></i></span><em>${n} pasien</em></li>`).join('')}</ul>
             <p class="redup">Tambah petugas pendaftaran sekitar pukul ${String(pucuk).padStart(2, '0')}.00.</p></section>

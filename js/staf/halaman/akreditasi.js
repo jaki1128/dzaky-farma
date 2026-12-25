@@ -119,7 +119,7 @@ PANEL.ep = k => {
         `<p class="tebal">${E(e.t)}</p>
         <div class="pilihE" role="group" aria-label="Keadaan">${[['10', 'Terpenuhi', '80% ke atas'], ['5', 'Sebagian', '20% sampai 79%'], ['0', 'Belum', 'Di bawah 20%'], ['x', 'Tidak berlaku', 'Tidak dihitung']].map(([v, t, c]) => `<button type="button" data-a="set" data-v="ep.s=${v}" aria-pressed="${s === v}"><b>${t}</b><small>${c}</small></button>`).join('')}</div>
         ${fld('Catatan', 'ep.c', { luas: 1, isi: x.c, ph: 'Yang sudah ada dan yang masih kurang' })}
-        <div class="medan" style="grid-template-columns:1fr 1fr">${fld('Penanggung jawab', 'ep.pj', { isi: x.pj, pil: [['', 'Belum dipilih'], ...S.peg.map(p => p.n)] })}${fld('Tenggat (opsional)', 'ep.tg', { tipe: 'date', isi: x.tg })}</div>
+        <div class="medan" style="grid-template-columns:1fr 1fr">${fld('Penanggung jawab', 'ep.pj', { isi: x.pj, pil: [['', 'Belum dipilih'], ...[...S.dok, ...S.peg].map(p => p.n)] })}${fld('Tenggat (opsional)', 'ep.tg', { tipe: 'date', isi: x.tg })}</div>
         <div>${btn('Simpan penilaian', 'simpanEp', k)}</div>
         <section><h3>Bukti</h3>${d.length ? `<ul class="antre">${d.map(x => `<li><button type="button" style="grid-template-columns:minmax(0,1fr)" data-a="panel" data-v="dok/${x.id}"><b>${E(x.n)}</b><small style="grid-column:1">${x.st ? 'Berlaku' : 'Draf'}</small></button></li>`).join('')}</ul>` : '<p class="redup">Belum ada dokumen untuk elemen ini.</p>'}
           <div class="baris">${btn('Tambah dokumen', 'panel', 'dok/baru-' + k, 'b2')}${e.menu && boleh(e.menu) ? btn(`Buka ${NM[e.menu]}`, 'buka', e.menu, 'b2') : ''}</div></section>`

@@ -12,7 +12,9 @@ const peran = a => a.g.map(namaG).map(E).join(' dan ');
 
 const tombolM = (a, k) => {
     const n = k ? tugasAkun(a.id) : 0;
-    return `<li><button type="button" data-a="masuk" data-v="${a.id}"><b>${k ? Un(a.unit).n : peran(a)}</b><span>${k ? (n ? n + ' menunggu' : 'Tidak ada antrean') : a.n === peran0(a) ? '' : E(a.n)}</span></button></li>`;
+    /* klinik dengan dua dokter punya dua akun, jadi nama dokternya ikut ditulis */
+    const siapa = k && S.akun.filter(x => x.aktif && x.unit === a.unit).length > 1 ? `<small>${E(a.n)}</small>` : '';
+    return `<li><button type="button" data-a="masuk" data-v="${a.id}"><b>${k ? Un(a.unit).n : peran(a)}${siapa}</b><span>${k ? (n ? n + ' menunggu' : 'Tidak ada antrean') : a.n === peran0(a) ? '' : E(a.n)}</span></button></li>`;
 };
 
 let diApotek = false;

@@ -27,10 +27,8 @@ const klinikKini = () => document.querySelector('[name=klinik]:checked')?.value 
 
 function pilihKlinik() {
     const u = UNIT[klinikKini()];
-    ubah($('dokter'), u ? u.dok : 'Pilih klinik untuk melihat dokternya.');
-    $('dokter').classList.toggle('ada', !!u);
+    gambarDokter();
     tulis('t-klinik', u?.n, 'Belum dipilih');
-    tulis('t-dokter', u?.dok, 'Mengikuti klinik');
     /* kalender Klinik Anak langsung membuka tahun-tahun terakhir */
     $('lahir').dataset.awal = klinikKini() === 'anak' ? new Date().getFullYear() : 1990;
     if (!$('tiket').classList.contains('jadi'))
@@ -42,14 +40,17 @@ $('klinik').onchange = pilihKlinik;
 
 const pilihHari = () => ubah($('t-hari'), panjang(tgl[document.querySelector('[name=hari]:checked').value]));
 pilihHari();
-$('hari').onchange = pilihHari;
+$('hari').onchange = () => {
+    pilihHari();
+    gambarDokter();
+};
 
 $('nama').oninput = e => {
     tulis('t-nama', e.target.value.trim(), 'Nama Anda');
     pesan('salah-nama');
 };
 
-for (const x of ['lahir', 'alamat', 'wa', 'nik'])
+for (const x of ['lahir', 'alamat', 'wa', 'nik', 'rm'])
     $(x).oninput = () => pesan('salah-' + x);
 
 const isianDaftar = () => document.querySelectorAll('#form-daftar input,#form-daftar select');
@@ -81,13 +82,21 @@ $('form-daftar').onsubmit = e => {
     const lahir = tanggalDari($('lahir').value);
     const al = $('alamat').value.trim();
     const nik = $('nik').value.replace(/\D/g, '');
+    const rm = $('rm').value.replace(/\D/g, '');
+    /* jadwal bisa berubah selama formulirnya terbuka, jadi dokternya diperiksa lagi */
+    const dulu = dokterDipilih;
+    gambarDokter();
+    const beda = dulu && dokterDipilih && dulu.id !== dokterDipilih.id;
+    const adaD = u && dokterAda();
     /* [pesan, benar, isi pesan, kotak yang dituju] sesuai urutan di formulir */
     const cek = [
         ['klinik', u, 'Pilih klinik yang ingin Anda datangi.', 'kl-' + U4[0]],
+        ['dokter', !u || dokterDipilih && !beda, beda ? 'Jadwal dokternya baru saja berubah. Periksa lagi, lalu kirim.' : adaD?.length ? 'Pilih dokternya.' : 'Pilih tanggal yang ada dokternya.', adaD?.length > 1 ? 'dr-' + adaD[0].id : 'hari1'],
+        ['rm', !$('rm').value.trim() || rm.length > 0 && rm.length < 7, 'Nomor rekam medis paling banyak 6 angka, atau kosongkan.', 'rm'],
+        ['nik', nikSah(nik), $('nik').value.trim() ? 'NIK harus 16 angka.' : 'Isi NIK pasien.', 'nik'],
         ['nama', n.length > 2, 'Isi nama lengkap pasien.', 'nama'],
         ['wa', waSah(w), 'Isi nomor yang diawali 08.', 'wa'],
         ['lahir', lahir, $('lahir').value.trim() ? 'Periksa lagi, misalnya 17 Agustus 1990.' : 'Pilih tanggal lahir pasien.', 'lahir'],
-        ['nik', !$('nik').value.trim() || nikSah(nik), 'NIK harus 16 angka, atau kosongkan.', 'nik'],
         ['alamat', al.length > 4, 'Isi alamat pasien.', 'alamat']
     ];
     for (const [id, ok, isi] of cek)
@@ -102,6 +111,8 @@ $('form-daftar').onsubmit = e => {
     milik = {
         kode,
         unit: u,
+        dok: dokterDipilih.n,
+        rm: rm && rm.padStart(6, '0'),
         nama: n,
         lahir,
         alamat: al,

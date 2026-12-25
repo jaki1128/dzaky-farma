@@ -1,4 +1,4 @@
-/* Import data obat dari berkas Excel hasil Export di Vmedis, atau dari tabel lain yang judul kolomnya mirip */
+/* Upload data obat dari Excel. Judul kolomnya mengikuti template, dan nama kolom dari aplikasi apotek lain juga dikenali */
 
 /* judul kolom yang dikenali untuk tiap isian, yang paling pasti di depan. Spasi dan tanda baca diabaikan */
 const KOLOM_O = {
@@ -105,7 +105,7 @@ const periksaObat = l => {
         /* obat yang sama di beberapa baris berarti beberapa batch */
         const kembar = sudah.get(kunci);
         if (kembar) {
-            x.stok && kembar.bts.push([x.b || 'Dari Vmedis', x.e, x.stok]);
+            x.stok && kembar.bts.push([x.b || 'Dari berkas', x.e, x.stok]);
             kembar.x.stok += x.stok;
             continue;
         }
@@ -113,7 +113,7 @@ const periksaObat = l => {
         const s = nama.length < 3 ? 'Nama terlalu pendek' : !x.h ? 'Harga jual kosong' : '';
         const ket = [!x.g && kol.g !== undefined && 'golongan belum jelas, dianggap keras', x.e && x.e < kini && x.stok && 'sudah kedaluwarsa', x.ba && x.h && x.h < x.ba && 'harga jual di bawah harga beli'].filter(Boolean).join(', ');
         x.g ||= lama ? lama.g : 'keras';
-        const y = { x, lama: lama?.id || 0, salah: s, ket, bts: x.stok ? [[x.b || 'Dari Vmedis', x.e, x.stok]] : [] };
+        const y = { x, lama: lama?.id || 0, salah: s, ket, bts: x.stok ? [[x.b || 'Dari berkas', x.e, x.stok]] : [] };
         sudah.set(kunci, y);
         isi.push(y);
     }
@@ -127,28 +127,32 @@ const layarImporObat = () => {
         return `${l ? '<p class="merah tebal" role="alert">Kolom nama obat tidak ditemukan. Pastikan baris judulnya ikut, misalnya "Nama Obat".</p>' : ''}
             <div class="dua">
               <section class="tumpuk">
-                <h2>Cara mengambilnya dari Vmedis</h2>
+                <h2>Upload data obat</h2>
                 <ol class="langkahV">
-                  <li>Di Vmedis, buka Master Data, lalu Data Obat.</li>
-                  <li>Tekan tombol Excel di bagian Export. Berkasnya dikirim ke email super admin.</li>
-                  <li>Unduh berkas dari email itu, lalu pilih di sini.</li>
+                  <li>Unduh template Excel, lalu isi datanya tanpa mengubah judul kolom.</li>
+                  <li>Upload berkasnya di sini. Isinya diperiksa dulu sebelum masuk.</li>
+                  <li>Pilih aturan untuk obat yang sudah ada, lalu masukkan.</li>
                 </ol>
-                <div class="baris"><label class="btn" for="berkasO">Pilih berkas Excel atau CSV</label>${btn('Coba dengan contoh', 'contohImpO', '', 'b2')}</div>
+                <div class="baris"><label class="btn" for="berkasO">Upload data</label>${btn('Unduh template', 'templateO', '', 'b2')}${btn('Coba dengan contoh', 'contohImpO', '', 'b2')}</div>
               </section>
               <section class="tumpuk">
-                <h2>Yang ikut diambil</h2>
+                <h2>Yang dibaca dari berkas</h2>
                 <p class="redup">Nama, pabrik, golongan, kategori, rak, satuan dan kemasan, barcode, harga beli, harga jual, stok, batch, dan kedaluwarsa.</p>
+                <p class="redup">Berkas dari aplikasi apotek lain juga bisa, selama ada baris judul kolomnya.</p>
                 <p class="redup">Berkasnya dibaca di browser ini saja, tidak dikirim ke mana pun. Di versi contoh ini hasilnya hilang lagi setelah tiga jam.</p>
               </section></div>`;
-    const siap = h.isi.filter(x => !x.salah);
+    const lewati = D('io.ada', 'ganti') === 'lewati';
+    const siap = h.isi.filter(x => !x.salah && !(lewati && x.lama));
     const baru = siap.filter(x => !x.lama).length;
-    const salah = h.isi.length - siap.length;
+    const salah = h.isi.filter(x => x.salah).length;
+    const dilewati = h.isi.length - siap.length;
     const f = D('ioq', 'semua');
     const [r, lagi] = sebagian(h.isi.filter(x => f === 'semua' || (f === 'salah' ? x.salah : f === 'cek' ? !x.salah && x.ket : f === 'baru' ? !x.salah && !x.lama : !x.salah && x.lama)), 'io');
     const cek = siap.filter(x => x.ket).length;
-    return `<div class="baris ujung"><div><p class="besar">${N(baru)} obat baru, ${N(siap.length - baru)} diperbarui${salah ? `, ${N(salah)} dilewati` : ''}</p><p class="redup">Dari ${E(l.nama)}</p></div>
+    return `<div class="baris ujung"><div><p class="besar">${N(baru)} obat baru, ${N(siap.length - baru)} diganti${dilewati ? `, ${N(dilewati)} dilewati` : ''}</p><p class="redup">Dari ${E(l.nama)}</p></div>
           <div class="baris">${btn('Ganti berkas', 'batalImpO', '', 'b2')}${btn(`Masukkan ${N(siap.length)} obat`, 'imporObat', '', '', siap.length ? '' : 'disabled')}</div></div>
-        <div class="baris ujung">${saring('ioq', [['semua', `Semua (${N(h.isi.length)})`], ['baru', 'Baru'], ['lama', 'Diperbarui'], ...(cek ? [['cek', `Perlu dilihat (${N(cek)})`]] : []), ...(salah ? [['salah', `Dilewati (${N(salah)})`]] : [])], 'semua')}<label class="cek"><input type="checkbox" id="f-io-stok" data-d="io.tanpa"${D('io.tanpa') ? ' checked' : ''}>Jangan ubah stok</label></div>
+        <div class="aturO">${fld('Bila obatnya sudah ada', 'io.ada', { pil: ATURAN_ADA })}<label class="cek"><input type="checkbox" id="f-io-stok" data-d="io.tanpa"${D('io.tanpa') ? ' checked' : ''}>Jangan ubah stok</label></div>
+        <div>${saring('ioq', [['semua', `Semua (${N(h.isi.length)})`], ['baru', 'Baru'], ['lama', 'Sudah ada'], ...(cek ? [['cek', `Perlu dilihat (${N(cek)})`]] : []), ...(salah ? [['salah', `Bermasalah (${N(salah)})`]] : [])], 'semua')}</div>
         ${tbl(['Obat', 'Golongan', 'Satuan', '>Harga beli', '>Harga jual', '>Stok', 'Hasil periksa'], r.map(({ x, lama, salah, ket, bts }) => [
         `<b class="tebal">${E(x.n)}</b>${x.kand ? `<br><span class="redup kecil">${E(x.kand)}</span>` : ''}`,
         gol(x.g),
@@ -156,12 +160,19 @@ const layarImporObat = () => {
         x.ba ? rp(x.ba) : '',
         x.h ? rp(x.h) : '',
         N(x.stok) + (bts.length > 1 ? `<br><span class="redup kecil">${bts.length} batch</span>` : ''),
-        salah ? lenc(salah) : `${lama ? 'Diperbarui' : 'Baru'}${ket ? `<br><span class="merah kecil">${ket[0].toUpperCase() + ket.slice(1)}</span>` : ''}`
+        salah ? lenc(salah) : `${lama ? lewati ? 'Sudah ada, dilewati' : 'Diganti' : 'Baru'}${ket ? `<br><span class="merah kecil">${ket[0].toUpperCase() + ket.slice(1)}</span>` : ''}`
     ]), 'Tidak ada obat di kelompok ini.')}${lagi}`;
 };
 
 A.contohImpO = () => {
     S.pil.impO = { nama: 'contoh bawaan', baris: bacaCsv(CONTOH_O) };
+};
+
+/* template: judul kolom yang dibaca aplikasi ini, dengan dua baris contoh */
+A.templateO = () => {
+    const [j, ...b] = bacaCsv(CONTOH_O);
+    unduhExcel('Template data obat', j.map(x => [x, Math.max(13, x.length + 4)]), b.slice(0, 2).map(r => r.map((x, i) => x && /^(Minimum Stok|Stok Obat|HNA|HNA \+ PPN|HPP|Harga Jual [12]|Konversi)$/.test(j[i]) ? +x : x)));
+    return false;
 };
 
 A.batalImpO = () => {
@@ -170,16 +181,21 @@ A.batalImpO = () => {
 };
 
 A.imporObat = () => {
-    const h = periksaObat(S.pil.impO.baris).isi.filter(x => !x.salah);
+    const lewati = D('io.ada', 'ganti') === 'lewati';
+    const { isi: semua, kol } = periksaObat(S.pil.impO.baris);
+    const h = semua.filter(x => !x.salah && !(lewati && x.lama));
     const tanpa = D('io.tanpa');
     let nilai = 0;
     let baru = 0;
     for (const { x, lama, bts } of h) {
         let o = Ob(lama);
         const { stok: jumlah, b, e, titip, ...isi } = x;
-        /* sel yang kosong di berkas tidak menghapus isian yang sudah ada */
         const ada = Object.fromEntries(Object.entries(isi).filter(([k, v]) => v || k === 'g'));
         if (o) {
+            /* data lamanya diganti: kolom yang ada di berkas ikut dikosongkan bila selnya kosong */
+            for (const k of ['kand', 'guna', 'pabrik', 'rak', 'bar', 'h2', 'min', 'kem'])
+                if (kol[k] !== undefined && !isi[k])
+                    o[k] = { h2: 0, min: 0, kem: null }[k] ?? (k === 'bar' ? o.bar : k === 'kem' ? null : '');
             const { ba, ...lain } = ada;
             Object.assign(o, lain, ba ? { ba } : {});
         }
@@ -198,18 +214,18 @@ A.imporObat = () => {
         o.stok = 0;
         if (!o.titip && x.ba)
             o.b = x.ba;
-        bts.forEach(t => stok(o, t[2], 'Dari Vmedis', [t[0], t[1] || isoTgl(730).slice(0, 7)]));
-        S.mutasi.splice(0, bts.length, [Date.now(), o.id, o.stok - s0, 'Stok awal dari Vmedis', o.stok]);
+        bts.forEach(t => stok(o, t[2], 'Dari berkas', [t[0], t[1] || isoTgl(730).slice(0, 7)]));
+        S.mutasi.splice(0, bts.length, [Date.now(), o.id, o.stok - s0, 'Stok dari berkas upload', o.stok]);
         nilai += o.titip ? 0 : o.stok * o.b - dulu;
     }
     if (Math.round(nilai))
-        catat('awal', 'Stok awal dari Vmedis', [['stok', Math.round(nilai)], ['modal', -Math.round(nilai)]], { b: 'apotek', s: '' });
+        catat('awal', 'Stok dari berkas upload', [['stok', Math.round(nilai)], ['modal', -Math.round(nilai)]], { b: 'apotek', s: '' });
     S.log.unshift([jam(), aku().n, `Memasukkan ${h.length} obat dari ${S.pil.impO.nama}`]);
     A.batalImpO();
     S.hal = 'master';
     S.tab.master = 'obat';
     alamat('#master', 1);
-    kabar(`${N(baru)} obat baru masuk, ${N(h.length - baru)} diperbarui.`);
+    kabar(`${N(baru)} obat baru masuk, ${N(h.length - baru)} diganti.`);
 };
 
 document.addEventListener('change', e => {

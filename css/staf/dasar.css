@@ -295,7 +295,7 @@ h3 {
 
 #utama {
   display: grid;
-  grid-template-rows: auto auto auto minmax(0,1fr);
+  grid-template-rows: auto auto auto auto minmax(0,1fr);
   background: #fff;
 }
 
@@ -409,7 +409,7 @@ h3 {
   overflow: auto;
   padding: 22px var(--tepi) 80px;
   overscroll-behavior: contain;
-  grid-row: 4;
+  grid-row: 5;
 }
 
 #kertas>* {

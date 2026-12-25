@@ -19,8 +19,10 @@ const segmen = {
 };
 
 HAL.wa = {
-    tab: () => [['tulis', 'Tulis pesan'], ['riwayat', 'Riwayat']],
+    tab: () => [['tulis', 'Tulis pesan'], ['oto', `Otomatis H+1 dan H+3 (${jatuhT().length})`], ['riwayat', 'Riwayat']],
     isi(t) {
+        if (t === 'oto')
+            return layarOto();
         if (t === 'riwayat')
             return tbl(['Pesan', 'Dikirim', '>Penerima', '>Terbaca'], S.waRiwayat.map(w => [`<b class="tebal">${E(w[0])}</b>`, w[1], N(w[2]), typeof w[3] === 'number' ? N(w[3]) : w[3]]));
         const s = D('wa.s', 'semua');

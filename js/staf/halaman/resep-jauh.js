@@ -28,7 +28,7 @@ const pasienTulis = () => {
     if (p)
         return `<div class="baris ujung">${nm(p.nama, `RM ${p.rm}, ${usia(p)}`)}<span class="baris">${alergi(p)}${btn('Ganti pasien', 'pasienR', '0', 'b2 pas')}</span></div>`;
     if (D('er.baru'))
-        return `<div class="medan">${fld('Nama lengkap', 'er.nama', { ph: 'Sesuai KTP', kls: 'penuh' })}${fldLahir('er.lahir')}${fld('Jenis kelamin', 'er.jk', { pil: [['P', 'Perempuan'], ['L', 'Laki-laki']] })}${fld('Nomor WhatsApp', 'er.wa', { tipe: 'tel', ph: '0812 3456 7890' })}${fld('Alergi obat', 'er.alergi', { pil: [['', 'Tidak ada'], 'Amoxicillin', 'Sulfa'] })}${fld('Alamat', 'er.alamat', { kls: 'penuh', x: 'maxlength="200"' })}</div>
+        return `<div class="medan">${fld('NIK', 'er.nik', { ph: '16 angka sesuai KTP atau KIA', kls: 'penuh', x: 'inputmode="numeric" maxlength="16"' })}${fld('Nama lengkap', 'er.nama', { ph: 'Sesuai KTP', kls: 'penuh' })}${fldLahir('er.lahir')}${fld('Jenis kelamin', 'er.jk', { pil: [['P', 'Perempuan'], ['L', 'Laki-laki']] })}${fld('Nomor WhatsApp', 'er.wa', { tipe: 'tel', ph: '0812 3456 7890' })}${fld('Alergi obat', 'er.alergi', { pil: [['', 'Tidak ada'], 'Amoxicillin', 'Sulfa'] })}${fld('Alamat', 'er.alamat', { kls: 'penuh', x: 'maxlength="200"' })}</div>
             <div class="baris">${btn('Pakai data ini', 'pasienRB')}${btn('Cari pasien lama', 'set', 'er.baru=', 'b2')}</div>`;
     const q = D('er.q').toLowerCase().trim();
     const l = q.length > 1 ? pasienU().filter(x => (x.nama + x.rm).toLowerCase().includes(q)).slice(0, 5) : [];
@@ -46,9 +46,13 @@ A.pasienRB = () => {
     if (!tl)
         return kabar(D('er.lahir') ? 'Periksa tanggal lahir, misalnya 17 Agustus 1990.' : 'Pilih tanggal lahir pasien.'), false;
     const sama = S.pasien.find(x => x.tl === tl && x.nama.toLowerCase() === n.toLowerCase());
-    const p = sama || baru(n, D('er.wa').trim() || 'Belum ada', { tl, lahir: +tl.slice(0, 4), jk: D('er.jk', 'P'), alamat: D('er.alamat').trim(), alergi: D('er.alergi') ? [D('er.alergi')] : [] });
+    const nik = D('er.nik').trim();
+    const sn = !sama && salahNik(nik, tl);
+    if (sn)
+        return kabar(sn), $('f-er-nik')?.focus(), false;
+    const p = sama || baru(n, D('er.wa').trim() || 'Belum ada', { nik, tl, lahir: +tl.slice(0, 4), jk: D('er.jk', 'P'), alamat: D('er.alamat').trim(), alergi: D('er.alergi') ? [D('er.alergi')] : [] });
     S.pil.er.p = p.id;
-    ['nama', 'lahir', 'jk', 'wa', 'alergi', 'alamat', 'baru', 'q'].forEach(x => delete S.d['er.' + x]);
+    ['nik', 'nama', 'lahir', 'jk', 'wa', 'alergi', 'alamat', 'baru', 'q'].forEach(x => delete S.d['er.' + x]);
     kabar(sama ? `${p.nama} sudah terdaftar, dipakai data yang ada.` : `${p.nama} mendapat nomor rekam medis ${p.rm}.`);
 };
 
@@ -67,12 +71,13 @@ const kurangR = () => {
 
 const layarTulis = () => {
     const k = S.pil.er;
+    k.dok = unitKu() ? aku().n : (S.dok.find(d => d.id === +D('er.dok')) || S.dok[0]).n;
     if (!unitKu())
-        k.unit = D('er.unit', k.unit);
+        k.unit = S.dok.find(d => d.n === k.dok).u;
     const p = Pz(k.p);
     const kr = kurangR();
     return `<div class="tulisR">
-          ${unitKu() ? '' : bagianR('Dokter', saring('er.unit', U4.map(u => [u, UNIT[u].dok]), k.unit))}
+          ${unitKu() ? '' : bagianR('Dokter', saring('er.dok', S.dok.map(d => [String(d.id), E(d.n)]), String(S.dok[0].id)))}
           ${bagianR('Pasien', pasienTulis())}
           ${bagianR('Diperiksa lewat', saring('er.cara', CARA_P.map(x => [x, x]), CARA_P[0]))}
           ${bagianR('Keluhan', fld('', 'er.kel', { b: `kunj:${k.id}:kel`, isi: k.kel, luas: 1, live: 1, ph: 'Apa yang dirasakan pasien', x: 'aria-label="Keluhan"' }))}
@@ -92,7 +97,7 @@ A.kirimResep = () => {
     const x = S.pil.er;
     S.noR = (S.noR || 0) + 1;
     const k = daftarkan(Pz(x.p), {
-        id: x.id, unit: x.unit, no: 'R-' + String(S.noR).padStart(2, '0'), asal: 'Resep online', jauh: 1, lewat: D('er.cara', CARA_P[0]),
+        id: x.id, unit: x.unit, dok: x.dok, no: 'R-' + String(S.noR).padStart(2, '0'), asal: 'Resep online', jauh: 1, lewat: D('er.cara', CARA_P[0]),
         kel: x.kel.trim(), dx: x.dx, cat: x.cat.trim(), resep: x.resep, jasaJ: angkaD('er.jasa'), ambil: D('er.ambil', 'Diambil di apotek'), jamin: 'Umum'
     });
     lanjut(k);

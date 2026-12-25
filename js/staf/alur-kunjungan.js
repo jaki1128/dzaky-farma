@@ -76,12 +76,12 @@ const daftarkan = (p, x) => {
     const k = {
         id: Date.now() + S.kunj.length,
         unit: u,
-        no: x.no || Un(u).h + '-' + String(++S.noU[u]).padStart(2, '0'),
+        no: x.no || nomorA(u, S.noU[u] = nomorNanti(u)),
         p: p.id,
         t: Date.now(),
         sejak: Date.now(),
         asal: 'Loket',
-        dok: Un(u).dok,
+        dok: dokKini(u),
         st: 'tunggu',
         kel: '',
         v: {},
@@ -97,10 +97,26 @@ const daftarkan = (p, x) => {
     return k;
 };
 
+/* dokter yang memanggil pasiennya menjadi dokter pemeriksa, karena satu klinik bisa punya dua dokter */
+const mulaiPeriksa = k => {
+    pindah(k, 'periksa');
+    if (S.dok.some(d => d.n === aku().n))
+        k.dok = aku().n;
+};
+
+const rmNanti = () => String(Math.max(...S.pasien.map(p => +p.rm)) + 1).padStart(6, '0');
+
+/* alasan NIK ditolak, atau kosong bila boleh dipakai. Bayi memakai NIK ibunya sampai punya NIK sendiri */
+const bayi = tl => !!tl && tl > isoTgl(-366);
+const salahNik = (nik, tl, p) => !nik ? 'Isi NIK pasien. Bayi yang belum punya NIK memakai NIK ibunya.'
+    : !nikSah(nik) ? 'NIK harus 16 angka.'
+    : !bayi(tl) && S.pasien.some(x => x !== p && x.nik === nik && !bayi(x.tl)) ? 'NIK ini sudah terdaftar. Cari pasiennya di data yang ada.' : '';
+const nikP = p => !p.nik ? 'Belum ada' : `•••• ${p.nik.slice(-4)}${bayi(p.tl) && S.pasien.some(x => x !== p && x.nik === p.nik) ? ', NIK ibu' : ''}`;
+
 const baru = (nama, wa, x = {}) => {
     const p = {
         id: Math.max(...S.pasien.map(p => p.id)) + 1,
-        rm: String(Math.max(...S.pasien.map(p => +p.rm)) + 1).padStart(6, '0'),
+        rm: rmNanti(),
         nama,
         wa,
         jk: 'L',
@@ -126,8 +142,8 @@ const pasienOnline = o => {
     const isi = { tl: o.lahir || '', lahir: +(o.lahir || '').slice(0, 4), alamat: o.alamat || '', nik: o.nik || '' };
     /* pasien lama bila namanya sama, dan NIK atau nomor WhatsApp-nya sama. Tanggal lahir beda berarti orang lain */
     const p = S.pasien.find(p => rata(p.nama) === rata(o.nama)
-        && (o.nik && p.nik === o.nik || wa(p.wa) === wa(o.wa) && (!p.tl || !o.lahir || p.tl === o.lahir)));
-    if (S.pasien.some(x => x !== p && x.nik && x.nik === isi.nik))
+        && (o.nik && p.nik === o.nik || wa(p.wa) === wa(o.wa) && (!p.tl || !o.lahir || p.tl === o.lahir) || o.rm === p.rm && o.lahir && p.tl === o.lahir));
+    if (!bayi(isi.tl) && S.pasien.some(x => x !== p && x.nik && x.nik === isi.nik && !bayi(x.tl)))
         isi.nik = '';
     if (!p)
         return baru(o.nama, o.wa, isi);

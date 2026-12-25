@@ -43,9 +43,7 @@ const bandingU = (kini, dulu, nama, balik) => {
 /* satu batang: ke mana perginya setiap Rp100.000 */
 const RINCI_U = [
     ['Harga beli obat', ['hpp', 'setoran'], '#2727dd'],
-    ['Bagian dokter', ['bagiDokter'], '#5b63e6'],
-    ['Bagian klinik', ['bagiKlinik'], '#8c93f0'],
-    ['Bahan tindakan', ['bahan'], '#8c93f0'],
+    ['Bahan tindakan', ['bahan'], '#5b63e6'],
     ['Gaji pegawai', ['gaji'], '#b9bff0'],
     ['Biaya lain', ['listrik', 'rawat', 'atk', 'promosi', 'selisih', 'bebanLain'], '#dcdffa']
 ];
@@ -90,7 +88,7 @@ const sehatU = () => {
     const bln = S.rekap.at(-1);
     const l = hitungLR([bln]);
     const uang = jum(UANG, a => s[a] || 0);
-    const hutang = -((s.pemasok || 0) + (s.titipan || 0) + (s.dokter || 0));
+    const hutang = -((s.pemasok || 0) + (s.titipan || 0));
     const sebulan = l.biaya;
     const tahan = uang / sebulan;
     const untung = l.laba / l.dapat * 100;
@@ -107,8 +105,6 @@ const sehatU = () => {
 };
 
 const layarRingkas = (r, bag) => {
-    if (bag === 'praktik')
-        return layarPraktik(r);
     const h = hitungLR(jurnalA(r.a, r.b), bag);
     const d = r.banding ? hitungLR(jurnalA(r.banding[0], r.banding[1]), bag) : r.bulan ? hitungLR([S.rekap.at(-2)], bag) : null;
     const nd = r.banding?.[2] || (r.bulan ? new Date(S.rekap.at(-2).bln + '-15T12:00').toLocaleDateString('id-ID', { month: 'long' }) : '');
@@ -119,6 +115,7 @@ const layarRingkas = (r, bag) => {
           <div><dt>${h.laba < 0 ? 'Rugi' : 'Laba'}</dt><dd>${rp(h.laba)}${d ? bandingU(h.laba, d.laba, nd) : ''}</dd></div>
         </dl>${gajiB ? '<p class="redup">Gaji pegawai bulan ini belum dibayar, jadi belum ikut mengurangi laba.</p>' : ''}
         <div class="dua lebarK">${batangSeratus(h)}${tiangU(r, bag)}</div>
+        ${bag === 'praktik' ? tabelPraktik(r) : ''}
         ${bag === 'semua' ? `<section class="tumpuk"><h2>Keadaan keuangan sekarang</h2><ul class="sehat">${sehatU().map(([b, j, k]) => `<li class="${b ? '' : 'awas'}">${ik(b ? 'cek' : 'seru')}<p><b class="tebal">${j}</b><br><span class="redup">${k}</span></p></li>`).join('')}</ul></section>` : ''}`;
 };
 
@@ -126,32 +123,34 @@ const layarRingkas = (r, bag) => {
 const layarHutang = () => {
     const f = S.beli.filter(x => sisaF(x) > 0).sort((a, b) => a.jt < b.jt ? -1 : 1);
     const t = S.obat.filter(o => o.titip && sisaSetor(o) > 0);
-    const d = U4.map(u => [u, -saldo('dokter', u)]).filter(x => x[1] > 0);
     const bp = saldo('bpjs');
+    const as = saldo('asuransi');
     const qr = saldo('qris');
-    const hut = jum(f, sisaF) + jum(d, x => x[1]) - saldo('titipan');
+    const hut = jum(f, sisaF) - saldo('titipan');
     return `<dl class="ringkas">
           <div><dt>Harus dibayar</dt><dd>${rp(hut)}</dd></div>
-          <div><dt>Akan diterima</dt><dd>${rp(bp + qr)}</dd></div>
+          <div><dt>Akan diterima</dt><dd>${rp(bp + as + qr)}</dd></div>
         </dl>
         <div class="dua lebarK">
           <section class="tumpuk"><h2>Harus dibayar</h2>
             ${tbl(['Kepada', 'Kapan', '>Jumlah'], [
         ...f.map(x => R([`<b class="tebal">${E(S.pemasok[x.pem].n)}</b><br><span class="redup kecil">Faktur ${E(x.faktur)}</span>`, hariLagi(x.jt) <= 3 ? `<b class="merah tebal">${kapanJt(x)}</b>` : tglId(x.jt, pendekT), rp(sisaF(x))], boleh('beli') ? 'bukaFaktur' : '', x.no)),
-        ...d.map(([u, v]) => R([`<b class="tebal">${E(UNIT[u].dok)}</b><br><span class="redup kecil">Bagian dokter</span>`, 'Akhir bulan', rp(v)], 'panel', 'bayarDok/' + u, S.panel?.v === u)),
         ...t.map(o => [`<b class="tebal">${E(o.titip.pem)}</b><br><span class="redup kecil">Titipan ${E(o.n)}</span>`, 'Akhir bulan', rp(sisaSetor(o) * o.b)])
     ], 'Tidak ada hutang.')}
           </section>
           <section class="tumpuk"><h2>Akan diterima</h2>
             ${tbl(['Dari', '>Jumlah', ''], [
         bp > 0 && [`<b class="tebal">BPJS Kesehatan</b><br><span class="redup kecil">Klaim pasien umum dan gigi</span>`, rp(bp), btn('Sudah cair', 'panel', 'cair/bpjs', 'b2 pas')],
+        as > 0 && [`<b class="tebal">Asuransi</b><br><span class="redup kecil">Klaim pasien yang dijamin asuransi</span>`, rp(as), btn('Sudah cair', 'panel', 'cair/asuransi', 'b2 pas')],
         qr > 0 && [`<b class="tebal">Penyedia QRIS</b><br><span class="redup kecil">Biasanya cair hari berikutnya</span>`, rp(qr), btn('Sudah cair', 'panel', 'cair/qris', 'b2 pas')]
     ].filter(Boolean), 'Tidak ada yang ditunggu.')}
           </section></div>`;
 };
 
+const CAIR = { bpjs: 'Klaim BPJS cair', asuransi: 'Klaim asuransi cair', qris: 'QRIS masuk rekening' };
+
 PANEL.cair = v => [
-    v === 'bpjs' ? 'Klaim BPJS cair' : 'QRIS masuk rekening',
+    CAIR[v],
     `<p class="redup">Tercatat ${rp(saldo(v))} yang belum cair. Isi jumlah yang benar-benar masuk ke rekening.</p>
     ${fld('Masuk ke rekening (Rp)', 'cr.n', { rp: 1, isi: N(saldo(v)) })}
     <div>${btn('Simpan', 'cair', v)}</div>`
@@ -162,7 +161,7 @@ A.cair = v => {
     const n = angkaD('cr.n', N(s));
     if (!n || n > s)
         return kabar(`Isi jumlahnya, paling banyak ${rp(s)}.`), false;
-    catat('klaim', v === 'bpjs' ? 'Klaim BPJS cair' : 'QRIS masuk rekening', [['bank', n], [v, -n]], { b: 'klinik', s: '' });
+    catat(v === 'qris' ? 'cair' : 'klaim', CAIR[v], [['bank', n], [v, -n]], { b: 'klinik', s: '' });
     lupa('cr.');
     S.panel = null;
     kabar(`${rp(n)} masuk ke rekening.`);
@@ -176,8 +175,8 @@ PANEL.keluar = v => {
     return [
         'Catat pengeluaran',
         `${fld('Untuk apa', 'kel.t', { ph: 'Misalnya: beli kertas nota' })}
-        ${fld('Jenis', 'kel.j', { pil: [...JENIS_KELUAR, ...(kelola() ? [['prive', 'Diambil pemilik']] : [])] })}
-        <div class="medan" style="grid-template-columns:1fr 1fr">${j === 'prive' ? '' : fld('Biaya bagian', 'kel.b', { pil: [['apotek', 'Apotek'], ['klinik', 'Klinik']] })}${fld('Dibayar dari', 'kel.c', { isi: v === 'Tunai' ? 'Tunai' : 'Transfer', pil: [['Tunai', 'Uang di laci'], ['Transfer', 'Rekening bank']] })}</div>
+        ${fld('Jenis', 'kel.j', { pil: [...JENIS_KELUAR, ...(kelola() ? [['prive', 'Diambil pemilik atau dokter']] : [])] })}
+        <div class="medan" style="grid-template-columns:1fr 1fr">${j === 'prive' ? '' : fld('Biaya bagian', 'kel.b', { pil: [['apotek', 'Apotek'], ['klinik', 'Klinik'], ['praktik', 'Praktik dokter']] })}${fld('Dibayar dari', 'kel.c', { isi: v === 'Tunai' ? 'Tunai' : 'Transfer', pil: [['Tunai', 'Uang di laci'], ['Transfer', 'Rekening bank']] })}</div>
         ${fld('Jumlah (Rp)', 'kel.n', { ph: '50.000', rp: 1 })}
         <div>${btn('Simpan', 'keluarkan', v)}</div>`
     ];

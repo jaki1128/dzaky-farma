@@ -251,11 +251,37 @@
             <fieldset aria-describedby="salah-klinik">
               <legend>Klinik tujuan</legend>
               <div class="hari empat" id="klinik"></div>
-              <p class="dokter" id="dokter" aria-live="polite">Pilih klinik untuk melihat dokternya.</p>
               <div class="pesan">
                 <p class="salah" id="salah-klinik" role="alert"></p>
               </div>
             </fieldset>
+            <fieldset>
+              <legend>Tanggal kunjungan</legend>
+              <div class="hari" id="hari"></div>
+            </fieldset>
+            <fieldset aria-describedby="salah-dokter">
+              <legend>Dokter</legend>
+              <div class="dokter" id="dokter" aria-live="polite">Pilih klinik untuk melihat dokternya.</div>
+              <div class="pesan">
+                <p class="salah" id="salah-dokter" role="alert"></p>
+              </div>
+              <p class="catatan" id="catatan-bpjs" hidden>Khusus pasien BPJS, daftar lewat aplikasi Mobile JKN (<a id="jkn-android" target="_blank" rel="noopener">Android</a> atau <a id="jkn-iphone" target="_blank" rel="noopener">iPhone</a>) atau langsung di klinik.</p>
+            </fieldset>
+            <div class="duaI">
+              <div>
+                <label for="rm">No. e-Rekam Medik</label><input type="text" id="rm" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="Kosongkan bila pasien baru" aria-describedby="salah-rm">
+                <div class="pesan">
+                  <p class="salah" id="salah-rm" role="alert"></p>
+                </div>
+              </div>
+              <div>
+                <label for="nik">NIK</label><input type="text" id="nik" inputmode="numeric" maxlength="16" autocomplete="off" placeholder="16 angka" required aria-describedby="salah-nik ket-nik">
+                <p class="ket" id="ket-nik">Bayi yang belum punya NIK memakai NIK ibunya.</p>
+                <div class="pesan">
+                  <p class="salah" id="salah-nik" role="alert"></p>
+                </div>
+              </div>
+            </div>
             <div class="duaI">
               <div>
                 <label for="nama">Nama pasien</label><input type="text" id="nama" maxlength="60" autocomplete="name" placeholder="Sesuai KTP atau KIA" aria-describedby="salah-nama">
@@ -272,33 +298,23 @@
             </div>
             <div class="duaI">
               <div>
+                <label for="alamat">Alamat</label><input type="text" id="alamat" maxlength="200" autocomplete="street-address" placeholder="Jalan, nomor rumah, kelurahan" aria-describedby="salah-alamat">
+                <div class="pesan">
+                  <p class="salah" id="salah-alamat" role="alert"></p>
+                </div>
+              </div>
+              <div>
                 <label for="lahir">Tanggal lahir</label><input type="text" id="lahir" data-kalender inputmode="none" autocomplete="bday" placeholder="Pilih tanggal" aria-haspopup="dialog" aria-expanded="false" aria-describedby="salah-lahir">
                 <div class="pesan">
                   <p class="salah" id="salah-lahir" role="alert"></p>
                 </div>
               </div>
-              <div>
-                <label for="nik">NIK <span class="ops">(opsional)</span></label><input type="text" id="nik" inputmode="numeric" maxlength="16" autocomplete="off" placeholder="Boleh dikosongkan" aria-describedby="salah-nik">
-                <div class="pesan">
-                  <p class="salah" id="salah-nik" role="alert"></p>
-                </div>
-              </div>
             </div>
-            <div>
-              <label for="alamat">Alamat</label><input type="text" id="alamat" maxlength="200" autocomplete="street-address" placeholder="Jalan, nomor rumah, kelurahan" aria-describedby="salah-alamat">
-              <div class="pesan">
-                <p class="salah" id="salah-alamat" role="alert"></p>
-              </div>
-            </div>
-            <fieldset>
-              <legend>Tanggal kunjungan</legend>
-              <div class="hari" id="hari"></div>
-            </fieldset>
             <button class="tombol" id="kirim">
               <span>Daftar berobat</span>
             </button>
             <p class="kecil">
-              <span id="ket-daftar">Contoh: data hanya tersimpan di browser ini, jadi jangan isi NIK asli.</span>
+              <span id="ket-daftar">Masih contoh, datanya hanya tersimpan di browser ini. Jangan isi NIK asli, tulis 16 angka apa saja.</span>
               <button type="button" id="lagi" hidden>Daftarkan orang lain</button>
             </p>
           </form>
@@ -570,6 +586,7 @@
   <script src="js/depan/garis.js"></script>
   <script src="js/depan/pembuka.js"></script>
   <script src="js/depan/tab-map.js"></script>
+  <script src="js/depan/pendaftaran-dokter.js"></script>
   <script src="js/depan/pendaftaran.js"></script>
   <script src="js/depan/antrean.js"></script>
   <script src="js/depan/alur.js"></script>

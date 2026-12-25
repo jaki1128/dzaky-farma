@@ -2,7 +2,7 @@
 
 HAL.master = {
     tab: () => [['obat', 'Obat'], ['tarif', 'Tindakan dan tarif'], ['kamar', 'Kamar'], ['peg', 'Pegawai'], ['jamin', 'Penjamin']],
-    alat: t => t === 'obat' ? btn('Unduh Excel', 'excelObat', '', 'b2') + (boleh('impor') ? btn('Ambil dari Vmedis', 'buka', 'impor/obat', 'b2') : '') + btn('Tambah obat', 'panel', 'obatBaru/1') : t === 'tarif' ? btn('Tambah tindakan', 'panel', 'tarifBaru/1') : t === 'peg' ? btn('Tambah pegawai', 'panel', 'pegawai/baru') : '',
+    alat: t => t === 'obat' ? btn('Unduh Excel', 'excelObat', '', 'b2') + (boleh('impor') ? btn('Upload data', 'buka', 'impor/obat', 'b2') : '') + btn('Tambah obat', 'panel', 'obatBaru/1') : t === 'tarif' ? btn('Tambah tindakan', 'panel', 'tarifBaru/1') : t === 'peg' ? btn('Tambah pegawai', 'panel', 'pegawai/baru') : t === 'jamin' ? btn('Tambah asuransi', 'panel', 'penjamin/baru') : '',
     isi(t) {
         return {
             obat: layarObat,
@@ -13,14 +13,22 @@ HAL.master = {
                 rp(x[1])
             ], 'panel', 'tarifUbah/' + i, S.panel?.v == i))),
             kamar: () => tbl(['Kamar', 'Keadaan', '>Tarif per hari'], S.kamar.map(k => [k.n, k.p ? 'Terisi' : 'Kosong', rp(S.tarifKamar)])),
-            peg: () => tbl(['Pegawai', 'Jam kerja', 'Akun', '>Gaji pokok', '>Tunjangan penuh'], S.peg.map((p, i) => R([
+            peg: () => tbl(['Pegawai', 'Shift biasa', 'Akun', '>Gaji pokok', '>Tunjangan penuh'], S.peg.map((p, i) => R([
                 nm(p.n, p.j),
-                p.jad.join(' sampai '),
+                E(biasaP(p)),
                 E((a => a ? peran0(a) : 'Belum punya akun')(S.akun.find(a => a.n === p.n))),
                 rp(p.pokok),
                 rp(p.tunj)
             ], 'panel', 'pegawai/' + i, S.panel?.v == i))),
-            jamin: () => tbl(['Penjamin', '>Pasien'], S.jaminan.map(j => [j, S.pasien.filter(p => p.jamin === j).length]))
+            jamin: () => tbl(['Penjamin', 'Jenis', 'Dibayar oleh', 'Berlaku di'], S.jaminan.map((j, i) => {
+                const b = [
+                    `<b class="tebal">${E(j)}</b>`,
+                    j === 'Umum' ? 'Tanpa penjamin' : j === 'BPJS' ? 'Jaminan kesehatan nasional' : 'Asuransi',
+                    j === 'Umum' ? 'Pasien di kasir' : j === 'BPJS' ? 'BPJS Kesehatan' : 'Perusahaan asuransi',
+                    j === 'BPJS' ? 'Klinik Umum dan Klinik Gigi' : 'Semua klinik'
+                ];
+                return i < 2 ? b : R(b, 'panel', 'penjamin/' + i, S.panel?.v == i);
+            }))
         }[t]();
     }
 };
@@ -60,18 +68,63 @@ A.tarifBaru = () => {
     kabar(`${n} langsung bisa dipilih dokter.`);
 };
 
-const BAG_P = [['klinik', 'Klinik'], ['apotek', 'Apotek'], ['dua', 'Dibagi dua, klinik dan apotek']];
+/* asuransi swasta. Umum dan BPJS selalu ada, jadi tidak bisa diubah */
+PANEL.penjamin = v => [
+    S.jaminan[v] ? E(S.jaminan[v]) : 'Tambah asuransi',
+    `${fld('Nama asuransi', 'pj.n', { isi: S.jaminan[v] || '', x: 'maxlength="40"' })}
+    <div class="baris">${btn('Simpan', 'simpanPj', v)}${S.jaminan[v] ? btn('Hapus', 'hapusPj', v, 'bh') : ''}</div>
+    <p class="redup kecil">Setelah disimpan, asuransi ini bisa dipilih saat pendaftaran dan tagihannya masuk ke Tagihan ke asuransi.</p>`
+];
+
+A.simpanPj = v => {
+    const n = D('pj.n', S.jaminan[v] || '').trim();
+    if (n.length < 3)
+        return kabar('Isi nama asuransinya.'), false;
+    if (S.jaminan.some((j, i) => i !== +v && j.toLowerCase() === n.toLowerCase()))
+        return kabar('Asuransi itu sudah ada.'), false;
+    const lama = S.jaminan[v];
+    if (lama) {
+        S.jaminan[v] = n;
+        [...S.pasien, ...S.kunj].filter(x => x.jamin === lama).forEach(x => x.jamin = n);
+    }
+    else
+        S.jaminan.push(n);
+    lupa('pj.');
+    S.panel = null;
+    kabar(`${n} bisa dipilih di pendaftaran.`);
+};
+
+A.hapusPj = v => {
+    const n = S.jaminan[v];
+    if ([...S.pasien, ...S.kunj].some(x => x.jamin === n))
+        return kabar(`${n} masih dipakai pasien, jadi belum bisa dihapus.`), false;
+    S.jaminan.splice(v, 1);
+    lupa('pj.');
+    S.panel = null;
+    kabar(`${n} dihapus.`);
+};
+
+/* shift yang sama dari Senin sampai Sabtu, atau 'beda' */
+const polaP = p => new Set(p.pola.slice(1)).size === 1 ? p.pola[1] : 'beda';
+const biasaP = p => {
+    const s = shiftK(polaP(p));
+    return s ? `${s.n}, ${s.a} sampai ${s.b}` : polaP(p) ? 'Berbeda tiap hari' : 'Belum diatur';
+};
+
+const BAG_P = [['klinik', 'Klinik'], ['praktik', 'Praktik dokter'], ['apotek', 'Apotek'], ['dua', 'Dibagi dua, klinik dan apotek']];
 
 PANEL.pegawai = v => {
-    const p = S.peg[v] || { n: '', j: '', sip: '', bag: 'klinik', pokok: '', tunj: '', jad: ['08.00', '16.00'] };
+    const p = S.peg[v] || { n: '', j: '', sip: '', bag: 'klinik', pokok: '', tunj: '', pola: ['', ...Array(6).fill(S.shiftJ[0].k)] };
+    const ps = polaP(p);
     const f = (l, k, isi, x = {}) => fld(l, 'pg.' + k, { isi, ...x });
     return [
         S.peg[v] ? E(p.n) : 'Tambah pegawai',
         `${f('Nama lengkap', 'n', p.n, { ph: 'Dengan gelar bila ada' })}${f('Jabatan', 'j', p.j, { ph: 'Misalnya: Perawat' })}${f('Nomor SIP atau SIPA (opsional)', 'sip', p.sip, { ph: 'Dipakai di resep dan surat' })}
-        <div class="medan" style="grid-template-columns:1fr 1fr">${f('Masuk', 'a', p.jad[0].replace('.', ':'), { tipe: 'time' })}${f('Pulang', 'b', p.jad[1].replace('.', ':'), { tipe: 'time' })}${f('Gaji pokok', 'pokok', p.pokok && N(p.pokok), { rp: 1, ph: '0' })}${f('Tunjangan penuh', 'tunj', p.tunj && N(p.tunj), { rp: 1, ph: '0' })}</div>
+        ${f('Shift biasa, Senin sampai Sabtu', 'pola', ps, { pil: [...S.shiftJ.map(s => [s.k, `${s.n}, ${s.a} sampai ${s.b}`]), ...(ps === 'beda' ? [['beda', 'Berbeda tiap hari']] : []), ['', 'Belum diatur']] })}
+        <div class="medan" style="grid-template-columns:1fr 1fr">${f('Gaji pokok', 'pokok', p.pokok && N(p.pokok), { rp: 1, ph: '0' })}${f('Tunjangan penuh', 'tunj', p.tunj && N(p.tunj), { rp: 1, ph: '0' })}</div>
         ${f('Gajinya ditanggung', 'bag', p.bag, { pil: BAG_P })}
         <div>${btn(S.peg[v] ? 'Simpan' : 'Tambah pegawai', 'simpanPeg', v)}</div>
-        <p class="redup kecil">Akun untuk masuk dibuat di Master / sistem, dengan nama yang sama.</p>`
+        <p class="redup kecil">Jadwal tiap tanggal diatur di Shift dan jadwal. Akun untuk masuk dibuat di Master / sistem, dengan nama yang sama.</p>`
     ];
 };
 
@@ -80,13 +133,13 @@ A.simpanPeg = v => {
     const d = (k, asal = '') => String(D('pg.' + k, asal)).trim();
     const x = {
         n: d('n', p?.n), j: d('j', p?.j), sip: d('sip', p?.sip), bag: d('bag', p?.bag || 'klinik'),
-        jad: [d('a', (p?.jad[0] || '08.00').replace('.', ':')), d('b', (p?.jad[1] || '16.00').replace('.', ':'))].map(j => j.replace(':', '.')),
         pokok: angkaD('pg.pokok', String(p?.pokok || 0)), tunj: angkaD('pg.tunj', String(p?.tunj || 0))
     };
     if (x.n.length < 3 || x.j.length < 3)
         return kabar('Isi nama dan jabatannya.'), false;
-    if (!x.jad[0] || !x.jad[1] || x.jad[1] <= x.jad[0])
-        return kabar('Periksa jam kerjanya, jam pulang harus setelah jam masuk.'), false;
+    const pola = D('pg.pola', p ? polaP(p) : S.shiftJ[0].k);
+    if (pola !== 'beda')
+        x.pola = ['', ...Array(6).fill(pola)];
     if (S.peg.some((q, i) => i !== +v && q.n.toLowerCase() === x.n.toLowerCase()))
         return kabar('Pegawai dengan nama itu sudah ada.'), false;
     if (p) {

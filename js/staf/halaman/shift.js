@@ -13,7 +13,7 @@ const rekapS = no => {
         tunai: jum(jual, r => nilaiA(r, 'kas')),
         qris: jum(jual, r => nilaiA(r, 'qris')),
         bank: jum(jual, r => nilaiA(r, 'bank')),
-        bpjs: jum(jual, r => nilaiA(r, 'bpjs')),
+        bpjs: jum(jual, r => nilaiA(r, 'bpjs') + nilaiA(r, 'asuransi')),
         masuk: jum(lain.filter(x => x > 0)),
         keluar: -jum(lain.filter(x => x < 0))
     };
@@ -34,13 +34,14 @@ const layarShift = () => {
         if (!s.t)
             return `<h2>Buka shift</h2>
                 <p class="redup">Hitung uang kembalian di laci, lalu isi jumlahnya.</p>
-                <div style="max-width:260px">${fld('Modal awal di laci', 'sh.modal', { isi: '300.000', rp: 1 })}</div>
+                <div style="max-width:320px">${fld('Shift', 'sh.k', { isi: shiftKini().k, pil: shiftJual().map(x => [x.k, `${x.n}, ${x.a} sampai ${x.b}`]) })}</div>
+                <div style="max-width:320px">${fld('Modal awal di laci', 'sh.modal', { isi: '300.000', rp: 1 })}</div>
                 <div>${btn('Buka shift', 'bukaShift')}</div>`;
         const r = rekapS(s.no);
         const h = harusS();
         const ada = terisiLaci();
         const b = hitungLaci() - h;
-        return `<h2>${s.no}, ${r.n} pembayaran</h2>
+        return `<h2>${s.n ? `Shift ${E(s.n.toLowerCase())}, ` : ''}${s.no}, ${r.n} pembayaran</h2>
             <div style="max-width:480px">${dafis([
             ['Modal awal', rp(s.modal)],
             ['Pembayaran tunai', rp(r.tunai)],
@@ -48,7 +49,7 @@ const layarShift = () => {
             r.keluar && ['Uang keluar', rp(-r.keluar)],
             ['<b class="tebal" style="color:var(--tinta)">Seharusnya di laci</b>', `<b class="tebal">${rp(h)}</b>`]
         ])}</div>
-            <p class="redup">Tidak lewat laci: QRIS ${rp(r.qris)}, debit dan transfer ${rp(r.bank)}${r.bpjs ? `, BPJS ${rp(r.bpjs)}` : ''}.</p>
+            <p class="redup">Tidak lewat laci: QRIS ${rp(r.qris)}, debit dan transfer ${rp(r.bank)}${r.bpjs ? `, BPJS dan asuransi ${rp(r.bpjs)}` : ''}.</p>
             <div class="baris">${btn('Catat uang keluar', 'panel', 'keluar/Tunai', 'b2')}${btn('Catat uang masuk', 'panel', 'masukL/1', 'b2')}</div>
             <section class="tumpuk tutupS">
               <h2>Tutup shift</h2>
@@ -67,7 +68,7 @@ const layarShift = () => {
           <section class="tumpuk">${kiri()}</section>
           <section class="tumpuk">
             <h2>Shift sebelumnya</h2>${tbl(['Shift', '>Disetor', '>Selisih'], S.shiftL.slice(0, 8).map(x => R([
-        `<b class="tebal">${E(x.oleh)}</b><br><span class="redup kecil">${x.tgl === isoTgl() ? 'Hari ini' : tglId(x.tgl, pendekT)}, ${x.buka} sampai ${x.tutup}</span>`,
+        `<b class="tebal">${E(x.oleh)}</b><br><span class="redup kecil">${x.n ? E(x.n) + ', ' : ''}${x.tgl === isoTgl() ? 'Hari ini' : tglId(x.tgl, pendekT)}, ${x.buka} sampai ${x.tutup}</span>`,
         rp(x.setor),
         x.selisih ? `<b class="merah tebal">${rp(x.selisih)}</b>` : 'Cocok'
     ], 'lihatShift', x.no)))}</section></div>`;
@@ -80,7 +81,7 @@ A.bukaShift = () => {
     /* modal yang berbeda dari sisa di laci berarti ditambah dari bank, atau sebagian disetor */
     if (beda)
         catat('laci', beda > 0 ? 'Modal laci ditambah dari bank' : 'Modal laci dikurangi, disetor ke bank', [['kas', beda], ['bank', -beda]], { s: '' });
-    S.shift = { no, t: Date.now(), oleh: aku().n, modal: m };
+    S.shift = { no, n: shiftK(D('sh.k', shiftKini().k))?.n || shiftKini().n, t: Date.now(), oleh: aku().n, modal: m };
     lupa('sh.');
     S.tab.jual = 'kasir';
     kabar(`Shift dibuka dengan modal ${rp(m)}.`);
@@ -90,6 +91,7 @@ const rekapHtml = x => {
     const r = rekapS(x.no);
     return `${kop()}<p class="besar" style="margin-bottom:14px">Rekap shift ${x.no}</p>${dafis([
         ['Kasir', E(x.oleh)],
+        x.n && ['Shift', E(x.n)],
         ['Waktu', `${tglId(x.tgl)}, ${x.buka} sampai ${x.tutup}`],
         ['Modal awal', rp(x.modal)],
         ['Seharusnya di laci', rp(x.harus)],
@@ -98,7 +100,7 @@ const rekapHtml = x => {
         ['Disetor', `${rp(x.setor)} ke ${E(x.ke)}`],
         r.qris && ['QRIS', rp(r.qris)],
         r.bank && ['Debit dan transfer', rp(r.bank)],
-        r.bpjs && ['BPJS', rp(r.bpjs)]
+        r.bpjs && ['BPJS dan asuransi', rp(r.bpjs)]
     ])}<div class="ttd2"><p>Yang menyerahkan<br><br><br>${E(x.oleh)}</p><p>Yang menerima<br><br><br>${E(x.ke)}</p></div>`;
 };
 
@@ -121,7 +123,7 @@ A.tutupShift = () => {
     const setor = u - s.modal;
     if (setor)
         catat('setorB', setor > 0 ? `Uang shift ${s.no} disetor, diterima ${ke}` : `Modal laci dilengkapi lagi setelah ${s.no}`, [['bank', setor], ['kas', -setor]], { s: '' });
-    const x = { no: s.no, tgl: isoTgl(), buka: pukul(s.t), tutup: jam(), oleh: s.oleh, modal: s.modal, harus: h, selisih: b, alasan: b ? alasan : '', ke, setor };
+    const x = { no: s.no, n: s.n, tgl: isoTgl(), buka: pukul(s.t), tutup: jam(), oleh: s.oleh, modal: s.modal, harus: h, selisih: b, alasan: b ? alasan : '', ke, setor };
     S.shiftL.unshift(x);
     S.shift = { no: '', modal: 0 };
     lupa('sh.');

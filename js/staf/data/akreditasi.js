@@ -191,7 +191,7 @@ const contohAkre = () => {
     isi('2.1.3', 'Sari Wulandari', 2, 'Formulir laporan insiden belum dipakai.');
     isi('2.1.5', 'Sari Wulandari', 16, '');
     isi('2.3.5', 'Sari Wulandari', 30, '');
-    isi('3.6.2', 'dr. Nadia Putri', 20, '');
+    isi('3.6.2', 'Sari Wulandari', 20, '');
     isi('3.13.7', 'Rudi Hartono', 27, 'Pendaftaran pemantapan mutu eksternal belum dilakukan.');
     isi('3.15.11', 'apt. Maya Kusuma', 13, 'Formulir MESO sudah ada, belum ada catatannya.');
     /* dokumen: ep = elemen yang dibuktikan, st = 1 berlaku, 0 masih draf, exp = tanggal habis berlaku */

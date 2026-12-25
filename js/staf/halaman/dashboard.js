@@ -29,7 +29,7 @@ const ringkasHari = () => {
 const tabelKlinik = () => tbl(['Klinik', '>Kunjungan', '>Menunggu dokter', '>Resep', 'SATUSEHAT', 'BPJS'], U4.map(u => {
     const a = S.kunj.filter(k => k.unit === u);
     return R([
-        `<b class="tebal">${UNIT[u].n}</b><br><span class="redup kecil">${UNIT[u].dok}</span>`,
+        `<b class="tebal">${UNIT[u].n}</b><br><span class="redup kecil">${namaDok(u)}</span>`,
         a.length,
         a.filter(k => ['tunggu', 'periksa'].includes(k.st)).length,
         a.filter(k => k.resep.length).length,
