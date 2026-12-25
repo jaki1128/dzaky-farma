@@ -14,7 +14,7 @@ const kalimat = () => {
     if (punya('kasir'))
         return n('kasir') ? `${n('kasir')} tagihan menunggu dibayar` : 'Tidak ada tagihan menunggu';
     if (punya('pemilik'))
-        return `${rp(jum(hari(0), j => j[3]))} masuk hari ini`;
+        return `Pendapatan hari ini ${rp(dapatH(0, 'apotek') + dapatH(0, 'klinik'))}`;
     return `${h} pasien di empat klinik`;
 };
 
@@ -158,7 +158,7 @@ HAL.home = { isi() {
         const sisa = l.slice(1);
         const t = semua ? sisa : sisa.slice(0, 4);
         const i = pegKu();
-        const pg = S.peg[i];
+        const pg = i >= 0 && (absenHari(i) || {});
         const kj = a && ['keRj', 'keResep', 'keKasir'].includes(a.a) ? Kj(a.v) : null;
         const p = kj && Pz(kj.p);
         const uk = unitKu();
@@ -168,10 +168,12 @@ HAL.home = { isi() {
                 ? `, ${uk ? '' : Un(kj.unit).n + ', '}${uk ? 'datang' : 'menunggu'} ${lama(kj.sejak)}${uk ? ' lalu' : ''}`
                 : a.ket ? ', ' + E(a.ket) : ''} ${p?.alergi.length ? alergi(p) : ''}</p>`
             : '<p class="nx">Semua pekerjaan selesai. Yang baru akan muncul di sini.</p>'}<div class="absen">${a ? btn(a.aksi === 'Buka' && a.m === 'ri' ? 'Buka papan rawat inap' : a.aksi, a.a, a.v) : ''}${pg
-            ? pg.pulang
-                ? `<span>Masuk ${pg.masuk}, pulang ${pg.pulang}</span>`
-                : btn(pg.masuk ? 'Absen pulang' : 'Absen masuk', 'absen', i, 'b2') + (pg.masuk ? `<span>Masuk ${pg.masuk}</span>` : '')
-            : ''}</div>
+            ? pg.st
+                ? `<span>${pg.st === 'izin' ? 'Izin' : 'Sakit'} hari ini</span>`
+                : pg.p
+                ? `<span>Masuk ${pg.m}, pulang ${pg.p}</span>`
+                : btn(pg.m ? 'Absen pulang' : 'Absen masuk', 'buka', 'absensi/absen', 'b2') + (pg.m ? `<span>Masuk ${pg.m}</span>` : '')
+            : ''}${punya('dokter') ? btn('Tulis resep online', 'tulisResep', '', 'b2') : ''}</div>
             </section>
             <div class="lembar">
 ${uk ? '' : `<section class="tumpuk"><h2>Dari empat klinik ke apotek</h2>${peta()}</section>`}

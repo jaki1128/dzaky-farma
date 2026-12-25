@@ -1271,7 +1271,7 @@ dialog[open]::backdrop {
 
   td.kn:not(:last-child),
   th.kn:not(:last-child) {
-    padding-right: 10px;
+    padding-right: 20px;
   }
 }
 
@@ -1552,11 +1552,4 @@ dialog[open]::backdrop {
   background: var(--emas);
   color: var(--tinta);
   font-weight: 600;
-}
-
-/* tiga kotak tanggal lahir */
-.lahir {
-  display: grid;
-  grid-template-columns: 1fr 1.35fr 1fr;
-  gap: 8px;
 }

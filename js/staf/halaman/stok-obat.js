@@ -50,42 +50,45 @@ HAL.stok = {
         if (t === 'stok') {
             const q = D('stokq').toLowerCase();
             const f = D('sar', 'semua');
-            const l = S.obat.filter(o => (o.n + o.kode + o.kat).toLowerCase().includes(q) && (f === 'semua' || (f === 'tipis' ? tipis(o) : dekatExp(o))));
+            const l = S.obat.filter(o => [o.n, o.kode, o.bar, o.kat, o.rak].join(' ').toLowerCase().includes(q) && (f === 'semua' || (f === 'tipis' ? tipis(o) : dekatExp(o))));
+            const [r, lagi] = sebagian(l, 'stok');
             return `<div class="baris ujung">
                   <div style="width:min(320px,100%)">${fld('', 'stokq', { live: 1, ph: 'Cari nama, kode, atau kategori', x: 'aria-label="Cari obat"' })}</div>${saring('sar', [
                 ['semua', 'Semua'],
                 ['tipis', `Stok menipis (${S.obat.filter(tipis).length})`],
                 ['exp', `Hampir kedaluwarsa (${S.obat.filter(dekatExp).length})`]
-            ], 'semua')}</div>${tbl(['Obat', 'Golongan', '>Harga', '>Stok', 'Kedaluwarsa'], l.map(o => R([
-                `<b class="tebal">${E(o.n)}</b><br><span class="redup kecil">${E(o.kat)}</span>`,
+            ], 'semua')}</div>${tbl(['Obat', 'Golongan', '>Harga', '>Stok', 'Kedaluwarsa'], r.map(o => R([
+                `<b class="tebal">${E(o.n)}</b><br><span class="redup kecil">${o.rak ? `Rak ${E(o.rak)}, ` : ''}${E(o.kat)}</span>`,
                 gol(o.g),
                 rp(o.h),
                 `${tipis(o) ? `<b class="merah tebal">${N(o.stok)}</b>` : N(o.stok)}${meter(o)}`,
                 dekatExp(o) ? `<b class="merah tebal">${blnThn(o.exp)}</b>` : blnThn(o.exp)
-            ], 'panel', 'obat/' + o.id, S.panel?.v == o.id)), 'Tidak ada obat yang cocok.')}`;
+            ], 'panel', 'obat/' + o.id, S.panel?.v == o.id)), 'Tidak ada obat yang cocok.')}${lagi}`;
         }
         if (t === 'opname') {
             const n = S.obat.filter(o => D('op' + o.id) !== '').length;
+            const q = D('stokq').toLowerCase();
+            const [r, lagi] = sebagian(S.obat.filter(o => [o.n, o.kode, o.bar, o.rak].join(' ').toLowerCase().includes(q)), 'opname');
             return `<div class="baris ujung">
-                  <p class="redup">Hitung stok di rak, lalu isi angkanya. ${n} dari ${S.obat.length} sudah dihitung.</p>${btn('Simpan penyesuaian', 'opname', '', '', n ? '' : 'disabled')}</div>${tbl(['Obat', '>Stok sistem', '>Stok di rak', '>Selisih', '>Nilai selisih'], S.obat.map(o => {
+                  <div style="width:min(320px,100%)">${fld('', 'stokq', { live: 1, ph: 'Cari nama, rak, atau barcode', x: 'aria-label="Cari obat"' })}</div>${btn('Simpan penyesuaian', 'opname', '', '', n ? '' : 'disabled')}</div>
+                <p class="redup">Hitung stok di rak, lalu isi angkanya. ${n} dari ${N(S.obat.length)} sudah dihitung.</p>${tbl(['Obat', '>Stok sistem', '>Stok di rak', '>Selisih', '>Nilai selisih'], r.map(o => {
                 const v = D('op' + o.id);
-                const s = v === '' ? null : +v - o.stok;
+                const s = v === '' ? null : angkaD('op' + o.id) - o.stok;
                 return [
-                    `<b class="tebal">${E(o.n)}</b>`,
+                    `<b class="tebal">${E(o.n)}</b>${o.rak ? `<br><span class="redup kecil">Rak ${E(o.rak)}</span>` : ''}`,
                     N(o.stok),
                     fld('', 'op' + o.id, {
-                        tipe: 'number',
                         live: 1,
-                        x: `min="0" aria-label="Stok ${E(o.n)} di rak" style="text-align:right;width:104px;margin-left:auto"`
+                        x: `inputmode="numeric" maxlength="7" aria-label="Stok ${E(o.n)} di rak" style="text-align:right;width:104px;margin-left:auto"`
                     }),
                     s === null ? '' : s ? `<b class="merah tebal">${s > 0 ? '+' : '−'}${N(Math.abs(s))}</b>` : 'Cocok',
                     s ? rp(s * o.b) : ''
                 ];
-            }))}`;
+            }), 'Tidak ada obat yang cocok.')}${lagi}`;
         }
         const by = D('par', 'nilai');
         const f = o => by === 'nilai' ? o.jual * o.h : o.jual;
-        const l = S.obat.filter(o => !o.titip).sort((a, b) => f(b) - f(a));
+        const l = S.obat.filter(o => !o.titip && f(o)).sort((a, b) => f(b) - f(a));
         const tot = jum(l, f);
         let c = 0;
         const r = l.map(o => {
@@ -109,58 +112,69 @@ PANEL.obat = v => {
     const o = Ob(v);
     const m = S.mutasi.filter(x => x[1] === o.id).slice(0, 6);
     const k = U4.filter(u => S.stokK[u][o.id]);
+    const c = cukupHari(o);
     return [
         E(o.n),
         `<div class="baris">${gol(o.g)}${tipis(o) ? lenc('Stok menipis') : ''}${dekatExp(o) ? lenc('Hampir kedaluwarsa') : ''}</div>${dafis([
-            ['Kode', o.kode],
-            ['Kategori', E(o.kat)],
-            ['Satuan', o.s],
-            ['Harga jual', rp(o.h)],
-            ['Harga beli', rp(o.b)],
-            ['Stok', `${N(o.stok)}, minimum ${N(o.min)}`],
-            ...k.map(u => ['Di ' + UNIT[u].n, N(S.stokK[u][o.id][0])]),
-            ['Batch', E(o.batch)],
-            ['Kedaluwarsa', blnThn(o.exp)]
-        ])}<div>${btn('Ubah harga dan data', 'panel', 'obatUbah/' + o.id, 'b2')}</div>
+            ['Stok', `${N(o.stok)} ${o.s}, minimum ${N(o.min)}`],
+            c !== null && o.stok > 0 && ['Cukup untuk', `${N(c)} hari`],
+            ['Letak', o.rak ? 'Rak ' + E(o.rak) : 'Belum diisi'],
+            ['Harga jual', rp(o.h) + (o.h2 ? `, anggota ${rp(o.h2)}` : '')],
+            ['Harga beli', o.ba ? `${rp(o.ba)}, untung ${untungO(o)}%` : 'Belum ada'],
+            o.kand && ['Kandungan', E(o.kand)],
+            o.guna && ['Kegunaan', E(o.guna)],
+            ['Dibeli dari', E(o.titip ? o.titip.pem : S.pemasok[o.pem]?.n || 'Belum diisi')],
+            ...k.map(u => ['Di ' + UNIT[u].n, `${N(S.stokK[u][o.id][0])} ${o.s}`])
+        ])}<div>${btn('Ubah data obat', 'panel', 'obatUbah/' + o.id, 'b2')}</div>
             <section>
-              <h3>Stok masuk</h3>
-              <div class="medan" style="grid-template-columns:1fr 1fr">${fld('Jumlah', 'm.q', { tipe: 'number', x: 'min="1"' })}${fld('Nomor batch', 'm.bt')}${fld('Kedaluwarsa', 'm.ex', { tipe: 'month', kls: 'penuh' })}</div>
-              <div>${btn('Catat stok masuk', 'stokMasuk', o.id, 'b2')}</div>
+              <h3>Batch di rak</h3>${o.bts.length
+            ? tbl(['Batch', 'Kedaluwarsa', '>Sisa'], o.bts.map((b, i) => [E(b[0]), !i && dekatExp(o) ? `<b class="merah tebal">${blnThn(b[1])}</b>` : blnThn(b[1]), N(b[2])]))
+            : '<p class="redup">Stoknya kosong.</p>'}${o.bts.length > 1 ? '<p class="redup kecil">Yang paling dulu kedaluwarsa dikeluarkan lebih dulu.</p>' : ''}
             </section>
             <section>
               <h3>Riwayat stok</h3>${m.length
             ? tbl(['Keterangan', '>Jumlah'], m.map(x => [`${E(x[3])}<br><span class="redup kecil">${saatR(x[0])}</span>`, `${tandaR(x[2])}<br><span class="redup kecil">sisa ${N(x[4])}</span>`]))
-            : '<p class="redup">Belum ada perubahan stok.</p>'}</section>`
+            : '<p class="redup">Belum ada perubahan stok.</p>'}</section>
+            ${o.stok > 0 && !o.titip ? `<section>
+              <h3>Rusak atau kedaluwarsa</h3>
+              <div class="medan">${fld('Jumlah dibuang', 'm.q', { ph: '0', x: 'inputmode="numeric" maxlength="6"' })}${fld('Sebabnya', 'm.k', { pil: ['Kedaluwarsa', 'Rusak', 'Hilang'] })}</div>
+              <div>${btn('Keluarkan dari stok', 'buangO', o.id, 'b2')}</div>
+            </section>` : ''}`
     ];
 };
 
-A.stokMasuk = v => {
+/* barang yang tidak bisa dijual lagi: stoknya berkurang dan nilainya menjadi biaya */
+A.buangO = v => {
     const o = Ob(v);
-    const q = parseInt(D('m.q'));
-    if (!(q > 0))
-        return kabar('Isi jumlah yang masuk.'), false;
-    stok(o, q, 'Stok masuk');
-    if (D('m.bt').trim())
-        o.batch = D('m.bt').trim();
-    if (D('m.ex'))
-        o.exp = D('m.ex');
-    ['m.q', 'm.bt', 'm.ex'].forEach(k => delete S.d[k]);
-    kabar(`${N(q)} ${o.s} ${o.n} ditambahkan.`);
+    const q = angkaD('m.q');
+    if (!q || q > o.stok)
+        return kabar(`Isi jumlahnya, paling banyak ${N(o.stok)}.`), false;
+    const n = nilaiS(o, q);
+    const sebab = D('m.k', 'Kedaluwarsa');
+    stok(o, -q, sebab);
+    catat('selisih', `${o.n} ${sebab.toLowerCase()}, ${N(q)} ${o.s}`, [['selisih', n, 'apotek'], ['stok', -n]], { b: 'apotek', s: '' });
+    lupa('m.');
+    kabar(`${N(q)} ${o.s} ${o.n} dikeluarkan dari stok, nilainya ${rp(n)}.`);
 };
 
 A.opname = () => {
     let n = 0;
+    let nilai = 0;
     S.obat.forEach(o => {
-        const v = D('op' + o.id);
-        if (v !== '' && +v >= 0) {
-            if (+v !== o.stok) {
-                stok(o, +v - o.stok, 'Stok opname');
-                n++;
-            }
-            delete S.d['op' + o.id];
+        const k = 'op' + o.id;
+        if (D(k) === '')
+            return;
+        const s = angkaD(k) - o.stok;
+        if (s) {
+            nilai += o.titip ? 0 : nilaiS(o, s);
+            stok(o, s, 'Stok opname');
+            n++;
         }
+        delete S.d[k];
     });
-    kabar(n ? `${n} obat disesuaikan dengan hitungan rak.` : 'Semua yang dihitung sudah cocok.');
+    if (nilai)
+        catat('selisih', `Selisih stok opname, ${n} obat`, [['selisih', -nilai, 'apotek'], ['stok', nilai]], { b: 'apotek', s: '' });
+    kabar(n ? `${n} obat disesuaikan${nilai ? `, selisihnya ${rp(nilai)}` : ''}.` : 'Semua yang dihitung sudah cocok.');
 };
 
 A.kirimMinta = v => {
@@ -168,19 +182,21 @@ A.kirimMinta = v => {
     const kr = m.isi.find(([o, q]) => Ob(o).stok < q);
     if (kr)
         return kabar(`Stok ${Ob(kr[0]).n} di apotek tidak cukup.`), false;
+    const nilai = jum(m.isi, ([o, q]) => nilaiS(Ob(o), q));
     m.isi.forEach(([o, q]) => {
         stok(Ob(o), -q, 'Dikirim ke ' + Un(m.unit).n);
         (S.stokK[m.unit][o] ||= [0, 5])[0] += q;
     });
+    catat('bahan', `Obat dan alat dikirim ke ${Un(m.unit).n}`, [['bahan', nilai], ['stok', -nilai]], { b: 'klinik', u: m.unit, s: '' });
     m.st = 1;
     m.jam = jam();
     kabar(`Terkirim, stok ${Un(m.unit).n} bertambah.`);
 };
 
 A.excelStok = () => {
-    unduhExcel(`Stok apotek ${isoTgl()}`, [['Kode', 9], ['Obat', 30], ['Kategori', 24], ['Golongan', 16], ['Satuan', 10], ['Harga beli', 12], ['Harga jual', 12], ['Stok', 10], ['Stok minimum', 14], ['Nilai stok', 15], ['Batch', 14], ['Kedaluwarsa', 14]], [
-        ...S.obat.map(o => [o.kode, o.n, o.kat, GOL[o.g], o.s, o.b, o.h, o.stok, o.min, o.stok * o.b, o.batch, new Date(o.exp + '-01T00:00')]),
-        ['Total', '', '', '', '', '', '', '', '', jum(S.obat, o => o.stok * o.b)]
+    unduhExcel(`Stok apotek ${isoTgl()}`, [['Kode', 9], ['Obat', 30], ['Kategori', 24], ['Golongan', 16], ['Rak', 8], ['Satuan', 10], ['Harga beli', 12], ['Harga jual', 12], ['Stok', 10], ['Stok minimum', 14], ['Nilai stok', 15], ['Batch', 14], ['Kedaluwarsa', 14]], [
+        ...S.obat.map(o => [o.kode, o.n, o.kat, GOL[o.g], o.rak || '', o.s, Math.round(o.ba), o.h, o.stok, o.min, Math.round(o.stok * o.b), o.batch, o.exp ? new Date(o.exp + '-01T00:00') : '']),
+        ['Total', '', '', '', '', '', '', '', '', '', Math.round(jum(S.obat, o => o.stok * o.b))]
     ]);
     return false;
 };

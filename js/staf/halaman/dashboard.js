@@ -1,27 +1,27 @@
 /* Dashboard */
 
-const jenisH = (o, j) => jum(hari(o).filter(x => x[6] === j), x => x[3]);
 const nilaiSurvei = () => jum(S.survei, s => (s[0] + s[1] + s[2]) / 3) / S.survei.length;
 
 const ringkasHari = () => {
-    const s = S.kunj.filter(k => k.st === 'selesai').length;
+    const datang = S.kunj.filter(k => !k.jauh);
+    const s = datang.filter(k => k.st === 'selesai').length;
     const r = S.kunj.filter(k => k.resep.length);
     return `<dl class="ringkas">
           <div>
-            <dt>Pemasukan apotek</dt>
-            <dd>${rp(jenisH(0, 'apotek'))}<small>kemarin ${rp(jenisH(1, 'apotek'))}</small></dd>
+            <dt>Pendapatan apotek</dt>
+            <dd>${rp(dapatH(0, 'apotek'))}<small>kemarin ${rp(dapatH(1, 'apotek'))}</small></dd>
           </div>
           <div>
-            <dt>Resep dari klinik</dt>
+            <dt>Resep masuk</dt>
             <dd>${r.length}<small>${r.filter(k => k.serah).length} sudah diserahkan</small></dd>
           </div>
           <div>
-            <dt>Pemasukan klinik</dt>
-            <dd>${rp(jenisH(0, 'klinik'))}<small>kemarin ${rp(jenisH(1, 'klinik'))}</small></dd>
+            <dt>Pendapatan klinik</dt>
+            <dd>${rp(dapatH(0, 'klinik'))}<small>kemarin ${rp(dapatH(1, 'klinik'))}</small></dd>
           </div>
           <div>
             <dt>Kunjungan empat klinik</dt>
-            <dd>${S.kunj.length}<small>${s} selesai, ${S.kunj.length - s} masih dilayani</small></dd>
+            <dd>${datang.length}<small>${s} selesai, ${datang.length - s} masih dilayani</small></dd>
           </div>
         </dl>`;
 };
@@ -39,14 +39,14 @@ const tabelKlinik = () => tbl(['Klinik', '>Kunjungan', '>Menunggu dokter', '>Res
 }));
 
 const tiang14 = () => {
-    const h = Array.from({ length: 14 }, (_, i) => 13 - i).map(o => [o, jenisH(o, 'apotek'), jenisH(o, 'klinik')]);
+    const h = Array.from({ length: 14 }, (_, i) => 13 - i).map(o => [o, dapatH(o, 'apotek'), dapatH(o, 'klinik')]);
     const mx = Math.max(...h.map(x => x[1] + x[2]), 1);
     const p = +D('bar', 1);
     const x = h.find(y => y[0] === p);
     return `<section class="tumpuk">
           <div class="baris ujung" style="align-items:flex-end">
             <div>
-              <h2>Pemasukan 14 hari</h2>
+              <h2>Pendapatan 14 hari</h2>
               <p class="redup">${p ? hr(p, { weekday: 'long', day: 'numeric', month: 'long' }) : 'Hari ini, belum tutup'}: <b class="tebal" style="color:var(--tinta)">${rp(x[1] + x[2])}</b>, apotek ${rp(x[1])}, klinik ${rp(x[2])}</p>
             </div>
             <div class="kunci"><span><i style="background:var(--biru);border:0"></i>Apotek</span><span><i style="background:#8c93f0;border:0"></i>Klinik</span></div>
@@ -61,7 +61,7 @@ HAL.dasbor = {
     sub: () => hr(0, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }),
     isi() {
         const l = [...S.obat].sort((a, b) => b.jual - a.jual).slice(0, 6);
-        const w = S.obat.filter(o => tipis(o) || dekatExp(o));
+        const w = S.obat.filter(o => tipis(o) || dekatExp(o)).slice(0, 8);
         const b = boleh('stok');
         return `${ringkasHari()}<section class="tumpuk">
               <h2>Empat klinik hari ini</h2>${tabelKlinik()}</section>${tiang14()}<div class="dua">
@@ -76,7 +76,7 @@ HAL.dasbor = {
             return b ? R(r, 'keObat', o.id) : r;
         }))}</section>
               <section class="tumpuk">
-                <h2>Obat terlaris bulan ini</h2>
+                <h2>Obat terlaris 30 hari</h2>
                 <ul class="batang" style="--l:172px">${l.map((o, i) => `<li class="${i ? '' : 'u'}"><span>${o.n}</span><span class="r"><i style="width:${o.jual / l[0].jual * 100}%"></i></span><em>${N(o.jual)}</em></li>`)
             .join('')}</ul>
               </section></div>`;

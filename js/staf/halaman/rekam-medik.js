@@ -36,7 +36,7 @@ ${t === 'riwayat'
                   <p class="tebal">${E(k.kel) || 'Keluhan belum dicatat'}</p>
                   <p class="redup">Diagnosis: ${dx(k.dx) || 'belum diisi'}</p>${k.v.td
                 ? `<p class="redup">Tekanan darah ${E(k.v.td)}, suhu ${E(k.v.suhu || '')} °C, nadi ${E(k.v.nadi || '')}, berat ${E(k.v.bb || '')} kg</p>`
-                : ''}${k.resep.length ? `<p class="redup">Obat: ${k.resep.map(r => `${Ob(r[0]).n} (${E(r[2])})`).join(', ')}</p>` : ''}</li>`)
+                : ''}${k.resep.length ? `<p class="redup">Obat: ${k.resep.map(r => `${Ob(r[0]).n} (${E(r[2])})`).join(', ')}</p>${k.st === 'periksa' ? '' : `<p><button type="button" class="taut" data-a="lihatResep" data-v="${k.id}">Lihat resep elektronik</button></p>`}` : ''}</li>`)
                 .join('')}${l.map(x => `<li>
                       <p class="t">${hr(x[1])}, ${Un(x[5]).n}, ${Un(x[5]).dok}</p>
                       <p class="tebal">${x[3]}</p>
@@ -48,11 +48,7 @@ ${t === 'riwayat'
                 ? (kj.some(k => Object.keys(k.hasil).length)
                     ? kj.map(k => tabelHasil(k, p)).join('')
                     : '<p class="redup">Belum ada hasil lab. Hasil muncul di sini setelah laboratorium mengirimnya.</p>')
-                : `<div class="tumpuk" style="gap:20px">
-                      <div class="medan">${fld('Jenis surat', 's.jenis', { pil: ['Keterangan sakit', 'Keterangan sehat', 'Rujukan', 'Persetujuan tindakan', 'Penolakan tindakan'] })}${D('s.jenis', 'Keterangan sakit') === 'Keterangan sakit'
-                    ? fld('Lama istirahat', 's.hari', { pil: ['1', '2', '3'].map(x => [x, x + ' hari']) })
-                    : fld(D('s.jenis') === 'Rujukan' ? 'Dirujuk ke' : /tindakan/.test(D('s.jenis')) ? 'Nama tindakan' : 'Keperluan', 's.untuk')}</div>
-                      <div>${btn('Buat surat', 'surat', p.id)}</div>${tbl(['Nomor', 'Jenis', 'Dibuat'], S.surat.filter(s => s.p === p.id).map(s => R([s.no, s.j, s.jam], 'lihatSurat', s.no)), 'Belum ada surat untuk pasien ini.')}</div>`}</section>
+                : suratErm(p)}</section>
 <aside class="tumpuk" style="gap:24px">
                 <section class="tumpuk">
                   <div class="baris ujung">
@@ -80,7 +76,7 @@ PANEL.pasien = v => {
     const b = (l, f, x = {}) => fld(l, `p${p.id}.${f}`, { isi: f === 'alergi' ? p.alergi[0] || '' : p[f], ...x });
     return [
         'Ubah data pasien',
-        `<div class="medan" style="grid-template-columns:1fr">${b('Nama lengkap', 'nama')}${fldLahir('p' + p.id, p)}${b('Alamat', 'alamat', { x: 'maxlength="200"' })}${b('NIK (opsional)', 'nikB', { ph: p.nik ? `•••• ${p.nik.slice(-4)}, isi untuk mengganti` : 'Boleh dikosongkan', x: 'inputmode="numeric" maxlength="16"' })}${b('Jenis kelamin', 'jk', { pil: [['P', 'Perempuan'], ['L', 'Laki-laki']] })}${b('Nomor WhatsApp', 'wa')}${b('Alergi obat', 'alergi', { pil: [['', 'Tidak ada'], 'Amoxicillin', 'Sulfa'] })}${b('Penjamin', 'jamin', { pil: S.jaminan })}${b('Nomor BPJS', 'bpjs', { x: 'inputmode="numeric" maxlength="13"' })}</div>
+        `<div class="medan" style="grid-template-columns:1fr">${b('Nama lengkap', 'nama')}${fldLahir(`p${p.id}.lahirT`, p)}${b('Alamat', 'alamat', { x: 'maxlength="200"' })}${b('NIK (opsional)', 'nikB', { ph: p.nik ? `•••• ${p.nik.slice(-4)}, isi untuk mengganti` : 'Boleh dikosongkan', x: 'inputmode="numeric" maxlength="16"' })}${b('Jenis kelamin', 'jk', { pil: [['P', 'Perempuan'], ['L', 'Laki-laki']] })}${b('Nomor WhatsApp', 'wa')}${b('Alergi obat', 'alergi', { pil: [['', 'Tidak ada'], 'Amoxicillin', 'Sulfa'] })}${b('Penjamin', 'jamin', { pil: S.jaminan })}${b('Nomor BPJS', 'bpjs', { x: 'inputmode="numeric" maxlength="13"' })}</div>
             <div>${btn('Simpan', 'simpanPasien', p.id)}</div>`
     ];
 };
@@ -89,15 +85,14 @@ A.simpanPasien = v => {
     const k = 'p' + v + '.';
     const n = D(k + 'nama', Pz(v).nama).trim();
     const p = Pz(v);
-    const [d0, b0, t0] = p.tl ? uraiLahir(p.tl) : ['', '', String(p.lahir || '')];
-    const [d, bl, t] = [D(k + 'tgl', d0).trim(), String(D(k + 'bln', b0)), D(k + 'thn', t0).trim()];
-    const tl = isoLahir(d, bl, t);
+    const lahir = D(k + 'lahirT', bacaLahir(p.tl)).trim();
+    const tl = tanggalDari(lahir);
     const nik = D(k + 'nikB').trim();
     const b = D(k + 'bpjs', Pz(v).bpjs);
     if (n.length < 3)
         return kabar('Isi nama lengkap pasien.'), false;
-    /* data lama yang belum punya tanggal lengkap tetap bisa disimpan selama tanggalnya tidak diubah */
-    if (!tl && (d !== d0 || bl !== b0 || t !== t0))
+    /* data lama yang belum punya tanggal lengkap tetap bisa disimpan */
+    if (!tl && (lahir || p.tl))
         return kabar('Periksa tanggal lahir, misalnya 17 Agustus 1990.'), false;
     if (nik && !nikSah(nik))
         return kabar('NIK harus 16 angka, atau kosongkan.'), false;
@@ -106,10 +101,10 @@ A.simpanPasien = v => {
     if (b && !/^\d{13}$/.test(b))
         return kabar('Nomor BPJS harus 13 angka.'), false;
     if (tl)
-        Object.assign(p, { tl, lahir: +t });
+        Object.assign(p, { tl, lahir: +tl.slice(0, 4) });
     if (nik)
         p.nik = nik;
-    for (const x of ['tgl', 'bln', 'thn', 'nikB'])
+    for (const x of ['lahirT', 'nikB'])
         delete S.d[k + x];
     Object.keys(S.d).filter(x => x.startsWith(k)).forEach(x => {
         IKAT.pasien(S.d[x], v, x.slice(k.length));
@@ -135,39 +130,18 @@ const tabelHasil = (k, p) => tbl(['Pemeriksaan', '>Hasil', 'Satuan', 'Rujukan', 
     return [UJI[u][0], `<b class="tebal">${E(k.hasil[u] || '')}</b>`, UJI[u][1], z.r, z.s === 'Normal' || !z.s ? z.s : lenc(z.s)];
 }));
 
-const suratnya = s => {
-    const p = Pz(s.p);
-    const u = E(s.u || 'keperluan yang bersangkutan');
-    const h = s.h;
-    const X = {
-        'Keterangan sakit': `Pasien tersebut perlu beristirahat selama ${h} hari, ${h > 1 ? `mulai ${hr()} sampai ${hr(1 - h)}` : `yaitu pada ${hr()}`}.`,
-        'Keterangan sehat': `Pasien tersebut dalam keadaan sehat pada saat diperiksa. Surat ini dibuat untuk ${u}.`,
-        Rujukan: `Pasien tersebut dirujuk ke ${u} untuk pemeriksaan dan penanganan lebih lanjut.`,
-        'Persetujuan tindakan': `Saya menyetujui tindakan medik yang telah dijelaskan dokter, yaitu ${u}.`,
-        'Penolakan tindakan': `Saya menolak tindakan medik yang telah dijelaskan dokter, yaitu ${u}.`
-    };
-    dialog(`${kop()}<p class="besar" style="text-align:center">Surat ${s.j.toLowerCase()}</p>
-        <p class="redup" style="text-align:center;margin-bottom:22px">Nomor ${s.no}</p>${dafis([['Nama', E(p.nama)], ['Umur', usia(p)], ['No. rekam medis', p.rm]], 'kiriin')}<p style="margin-top:18px">${X[s.j]}</p>
-        <p style="text-align:right;margin-top:26px">Kendari, ${hr()}<br><br><br>${/tindakan/.test(s.j) ? E(p.nama) : E(s.dok || UNIT.umum.dok)}</p>`, 1);
-};
-
-A.surat = v => {
-    const s = {
-        p: +v,
-        j: D('s.jenis', 'Keterangan sakit'),
-        h: +D('s.hari', 1),
-        u: D('s.untuk').trim(),
-        jam: jam(),
-        dok: Un(unitKu() || S.kunj.find(k => k.p === +v)?.unit).dok,
-        no: `${String(++S.noSurat).padStart(3, '0')}/KD/${new Date().getMonth() + 1}/${new Date().getFullYear()}`
-    };
-    S.surat.unshift(s);
-    gambar();
-    suratnya(s);
-    return false;
-};
-
-A.lihatSurat = v => {
-    suratnya(S.surat.find(s => s.no === v));
-    return false;
+/* tab Surat di rekam medik. Isian kedua mengikuti jenis suratnya */
+const suratErm = p => {
+    const j = D('s.jenis', 'Keterangan sakit');
+    const tind = /tindakan/.test(j);
+    return `<div class="tumpuk" style="gap:20px">
+          <div class="medan">${fld('Jenis surat', 's.jenis', { pil: Object.keys(JENIS_S) })}${j === 'Keterangan sakit'
+        ? fld('Lama istirahat', 's.hari', { pil: ['1', '2', '3', '4', '5', '6', '7'].map(x => [x, x + ' hari']) })
+        : fld(j === 'Rujukan' ? 'Dirujuk ke' : tind ? 'Nama tindakan' : 'Keperluan', 's.untuk')}</div>
+          <div>${btn(tind ? 'Buat surat' : punya('dokter') ? 'Verifikasi dan buat surat' : 'Ajukan ke dokter', 'surat', p.id)}</div>
+          ${tbl(['Surat', 'Dibuat', ''], S.surat.filter(s => s.p === p.id && lihatRm(s.unit)).map(s => [
+        `<b class="tebal">${s.j}</b><br><span class="redup kecil">${s.no}</span>`,
+        `${s.tgl === isoTgl() ? 'Hari ini' : tglId(s.tgl, pendekT)}, ${s.jam}<br><span class="redup kecil">${E(s.st ? s.dok : 'diajukan ' + s.oleh)}</span>`,
+        s.st ? btn('Lihat', 'lihatSurat', s.no, 'b2 pas') : punya('dokter') ? btn('Verifikasi', 'verifSurat', s.no, 'pas') : lenc('Menunggu dokter', 'n')
+    ]), 'Belum ada surat untuk pasien ini.')}</div>`;
 };

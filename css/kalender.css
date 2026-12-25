@@ -1,0 +1,261 @@
+/* Kalender tanggal lahir, dipakai halaman depan dan halaman staf */
+
+input[data-kalender][type=text] {
+  padding-right: 44px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' fill='none' stroke='%232727dd' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='2.5' y='4' width='15' height='13.5' rx='3'/%3E%3Cpath d='M2.5 8.5h15M6.5 2v3.5M13.5 2v3.5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 13px center;
+  cursor: pointer;
+  text-overflow: ellipsis;
+}
+
+.kal-tirai {
+  display: none;
+}
+
+.kal {
+  position: fixed;
+  z-index: 60;
+  width: 344px;
+  max-height: calc(100vh - 24px);
+  max-height: calc(100dvh - 24px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 14px;
+  border-radius: 22px;
+  background: #fff;
+  color: var(--tinta);
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.2;
+  box-shadow: 0 0 0 1.5px #d5e0fb, 0 28px 60px -20px rgba(16,17,92,.5);
+}
+
+.kal[hidden],
+.kal-tirai[hidden],
+.kal-judul {
+  display: none;
+}
+
+.kal button {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 44px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  transition: background-color .15s,color .15s;
+}
+
+.kal button:disabled {
+  color: #b4b9da;
+  cursor: default;
+}
+
+.kal button:focus-visible {
+  outline: 3px solid var(--emas);
+  outline-offset: -1px;
+}
+
+.kal-atas {
+  display: grid;
+  grid-template-columns: 44px 1fr 1fr 44px;
+  gap: 8px;
+}
+
+.kal .kal-atas button {
+  font-weight: 600;
+  box-shadow: inset 0 0 0 1.5px #d5e0fb;
+}
+
+.kal .kal-atas button:not(:disabled):hover {
+  background: #eef4ff;
+}
+
+.kal .kal-atas [aria-expanded=true] {
+  color: var(--biru);
+  background: #eef4ff;
+  box-shadow: inset 0 0 0 2px var(--biru);
+}
+
+.kal-isi {
+  position: relative;
+  margin-top: 12px;
+}
+
+.kal-hari,
+.kal-tgl {
+  display: grid;
+  grid-template-columns: repeat(7,minmax(0,1fr));
+  transition: opacity .15s;
+}
+
+.kal-isi [inert] {
+  opacity: .3;
+}
+
+.kal-hari span {
+  padding: 4px 0 8px;
+  text-align: center;
+  font-size: 15px;
+  color: var(--redup);
+}
+
+.kal .kal-tgl button {
+  position: relative;
+  z-index: 0;
+  height: 42px;
+  font-variant-numeric: tabular-nums;
+}
+
+.kal .kal-tgl .luar:not(:disabled) {
+  color: #7277a8;
+}
+
+/* tanggal terpilih memakai segi enam dari logo */
+.kal-tgl button::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: center/contain no-repeat;
+}
+
+.kal-tgl button:not(:disabled):hover::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-104 -112 208 224'%3E%3Cpath fill='%23e3ebff' d='M-7.5-106.5a15 15 0 0 1 15 0l81 46.7A15 15 0 0 1 96-46.8v93.6a15 15 0 0 1-7.5 13l-81 46.7a15 15 0 0 1-15 0l-81-46.7a15 15 0 0 1-7.5-13v-93.6a15 15 0 0 1 7.5-13z'/%3E%3C/svg%3E");
+}
+
+.kal .kal-tgl [aria-pressed=true] {
+  color: #fff;
+  font-weight: 600;
+}
+
+.kal-tgl button[aria-pressed=true]:not(:disabled)::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-104 -112 208 224'%3E%3Cpath fill='%232727dd' d='M-7.5-106.5a15 15 0 0 1 15 0l81 46.7A15 15 0 0 1 96-46.8v93.6a15 15 0 0 1-7.5 13l-81 46.7a15 15 0 0 1-15 0l-81-46.7a15 15 0 0 1-7.5-13v-93.6a15 15 0 0 1 7.5-13z'/%3E%3C/svg%3E");
+}
+
+/* titik emas = hari ini */
+.kal-tgl .kini::after {
+  content: "";
+  position: absolute;
+  bottom: 5px;
+  left: calc(50% - 2.5px);
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--emas);
+}
+
+.kal-pilih {
+  position: absolute;
+  inset: 0 0 auto;
+  padding: 12px 10px 10px;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 0 0 1.5px #d5e0fb, 0 20px 36px -16px rgba(16,17,92,.45);
+}
+
+.kal-pilih p {
+  margin: 0 6px 8px;
+  font-size: 15px;
+  color: var(--redup);
+}
+
+.kal-bulan,
+.kal-tahun {
+  display: grid;
+  gap: 4px;
+}
+
+.kal-bulan {
+  grid-template-columns: repeat(4,minmax(0,1fr));
+}
+
+.kal-tahun {
+  grid-template-columns: repeat(5,minmax(0,1fr));
+  max-height: 226px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  font-variant-numeric: tabular-nums;
+}
+
+.kal-pilih button:not(:disabled):hover {
+  background: #eef4ff;
+}
+
+.kal .kal-pilih [aria-pressed=true] {
+  background: var(--biru);
+  color: #fff;
+  font-weight: 600;
+}
+
+/* HP: naik dari bawah layar */
+@media (max-width:720px) {
+  .kal-tirai {
+    display: block;
+    position: fixed;
+    z-index: 59;
+    inset: 0;
+    background: rgba(16,17,92,.42);
+    touch-action: none;
+  }
+
+  .kal {
+    inset: auto 0 0;
+    width: auto;
+    max-width: 460px;
+    margin: 0 auto;
+    padding: 8px 16px calc(16px + env(safe-area-inset-bottom));
+    border-radius: 24px 24px 0 0;
+    touch-action: pan-y;
+  }
+
+  .kal-judul {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 4px;
+    font-size: 17px;
+  }
+
+  .kal-judul b {
+    font-weight: 600;
+  }
+
+  .kal .kal-judul button {
+    width: auto;
+    height: 48px;
+    padding: 0 4px;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--biru);
+  }
+
+  .kal .kal-atas button,
+  .kal .kal-pilih button {
+    height: 48px;
+  }
+
+  .kal .kal-tgl button {
+    height: 46px;
+  }
+
+  .kal-tahun {
+    max-height: 248px;
+  }
+}
+
+@media print {
+  .kal,
+  .kal-tirai {
+    display: none!important;
+  }
+}

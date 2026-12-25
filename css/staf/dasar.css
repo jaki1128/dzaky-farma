@@ -1222,7 +1222,8 @@ input[type=radio] {
 
 .dafis {
   display: grid;
-  grid-template-columns: auto minmax(0,1fr);
+  /* kolom kiri paling banyak 62%, supaya angka di kanan tidak patah */
+  grid-template-columns: fit-content(62%) minmax(0,1fr);
   gap: 9px 18px;
 }
 
@@ -1788,6 +1789,15 @@ dialog::backdrop {
   height: 1px;
   opacity: 0;
   overflow: hidden;
+}
+
+/* tombol pilih berkas punya lebar bawaan, jadi dikecilkan supaya panelnya tidak bisa bergeser */
+input.sembunyi[type=file] {
+  width: 1px;
+  min-height: 0;
+  height: 1px;
+  padding: 0;
+  border: 0;
 }
 
 .sembunyi:focus-visible+.btn {

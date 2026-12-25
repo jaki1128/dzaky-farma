@@ -1,15 +1,17 @@
 /* Alur kunjungan: loket, dokter, apotek, kasir */
 
+/* rincian tagihan: [tulisan, nilai, akun pendapatannya] */
 const biaya = k => {
     if (k.ranap)
         return k.rinci;
     if (k.tetap)
         return k.tetap;
     const js = S.tarif.find(t => t[4] && t[2].includes(k.unit));
-    const b = [[js[0], js[1]]];
-    k.tind.forEach(t => b.push([S.tarif[t][0], S.tarif[t][1]]));
-    k.uji.forEach(u => b.push(['Lab: ' + UJI[u][0], UJI[u][3]]));
-    k.resep.forEach(([o, q]) => b.push([`${Ob(o).n} × ${q}`, Ob(o).h * q]));
+    /* resep yang ditulis dokter dari rumah: jasa konsultasinya boleh kosong */
+    const b = k.jauh ? k.jasaJ ? [['Konsultasi jarak jauh', k.jasaJ, 'jasa']] : [] : [[js[0], js[1], 'jasa']];
+    k.tind.forEach(t => b.push([S.tarif[t][0], S.tarif[t][1], 'tindakan']));
+    k.uji.forEach(u => b.push(['Lab: ' + UJI[u][0], UJI[u][3], 'lab']));
+    k.resep.forEach(([o, q]) => b.push([`${Ob(o).n} × ${q}`, Ob(o).h * q, 'obat']));
     return b;
 };
 
@@ -29,6 +31,7 @@ const lanjut = k => {
 
 const langkah = k => k.ranap
     ? ['Rawat inap', 'Kasir']
+    : k.jauh ? ['Dokter', ...(S.bayarDulu ? ['Kasir', 'Obat'] : ['Obat', 'Kasir'])]
     : ['Daftar', 'Dokter', ...(k.uji.length ? ['Lab'] : []), ...(S.bayarDulu ? ['Kasir', 'Obat'] : ['Obat', 'Kasir'])];
 
 const posisi = k => k.st === 'selesai'
@@ -64,11 +67,9 @@ const pakaiK = (u, o, q, ket) => {
 
 const tipisK = u => Object.entries(S.stokK[u]).filter(([, x]) => x[0] < x[1]).map(([o]) => +o);
 const larang = (p, o) => o.al && p.alergi.includes(o.al);
-const blnThn = e => new Date(e + '-01T00:00').toLocaleDateString('id-ID', { month: 'short', year: 'numeric' });
-const dekatExp = o => (new Date(o.exp + '-01') - new Date()) / 864e5 < 92;
+const blnThn = e => e ? new Date(e + '-01T00:00').toLocaleDateString('id-ID', { month: 'short', year: 'numeric' }) : 'Belum ada';
+const dekatExp = o => o.stok > 0 && !!o.exp && (new Date(o.exp + '-01') - new Date()) / 864e5 < 92;
 const tipis = o => o.stok < o.min;
-const hari = o => S.jurnal.filter(j => j[0] === o);
-const kpiN = p => Math.round(jum(p.kpi, x => Math.min(100, x[2] / x[1] * 100)) / p.kpi.length);
 
 const daftarkan = (p, x) => {
     const u = x.unit || unitKu() || 'umum';
@@ -143,10 +144,19 @@ const telatT = () => S.kamar.flatMap((b, i) => (b.tugas || []).map((t, j) => ({ 
 /* pekerjaan yang menunggu, disaring menurut hak akses */
 const APT = ['resep', 'jual', 'beli', 'titip', 'stok', 'online', 'konsul', 'kasir'];
 const onU = o => !unitKu() || !o.unit || o.unit === unitKu();
-const dekatJt = x => x.st && !x.lunas && x.jt <= 3;
+/* faktur pembelian: sisa yang belum dibayar, dan yang jatuh tempo dalam 3 hari */
+const sisaF = f => f.total - jum(f.bayar, b => b[1]) - jum(f.retur, r => r.nilai);
+const dekatJt = f => sisaF(f) > 0 && hariLagi(f.jt) <= 3;
 const sisaSetor = o => o.titip.laku - o.titip.setor;
 const isiPo = x => x.isi.map(([o, q]) => `${Ob(o).n} × ${N(q)}`).join(', ');
 const totPo = x => jum(x.isi, r => r[1] * r[2]);
+const kapan = t => {
+    const n = hariLagi(t);
+    return n < 0 ? `lewat ${-n} hari` : n === 0 ? 'hari ini' : n === 1 ? 'besok' : `${n} hari lagi`;
+};
+const kapanJt = f => kapan(f.jt);
+/* Admin dan Pemilik mengurus pegawai lain */
+const kelola = () => punya('admin') || punya('pemilik');
 
 const KERJA = () => {
     const r = [];
@@ -156,8 +166,10 @@ const KERJA = () => {
     const dr = x => uk ? '' : Un(x.unit).n + ', ';
     telatT().forEach(({ b, i, j, t }) => k('ri', `${t[1]} untuk ${Pz(b.p).nama}`, dr(b) + b.n, `terlambat ${-t[2]} jam`, 'Buka', 'buka', 'ri', { u: 1e5 - t[2] }));
     A.filter(x => ['tunggu', 'periksa'].includes(x.st)).forEach(x => k('rj', `${x.no} ${Pz(x.p).nama}`, dr(x) + (Object.keys(x.hasil).length ? 'hasil lab sudah ada' : x.kel), x.st === 'periksa' ? 'sedang diperiksa' : lama(x.sejak), punya('dokter') ? x.st === 'periksa' ? 'Lanjut periksa' : 'Panggil' : 'Buka', 'keRj', x.id, { u: mnt(x.sejak) }));
+    if (punya('dokter'))
+        S.surat.filter(s => !s.st && milikku(s)).forEach(s => k('erm', `Surat sakit ${Pz(s.p).nama}`, `${s.h} hari, diajukan ${s.oleh}`, s.jam, 'Verifikasi', 'verifSurat', s.no, { u: 1 }));
     A.filter(x => x.st === 'lab').forEach(x => k('lab', `${x.no} ${Pz(x.p).nama}`, dr(x) + x.uji.map(u => UJI[u][0]).join(', '), lama(x.sejak), 'Isi hasil', 'buka', 'lab', { u: mnt(x.sejak) }));
-    A.filter(x => x.st === 'obat').forEach(x => k('resep', `Resep ${x.no} ${Pz(x.p).nama}`, `${Un(x.unit).n}, ${x.resep.map(r => Ob(r[0]).n).join(', ')}`, lama(x.sejak), 'Siapkan', 'keResep', x.id, { u: mnt(x.sejak) }));
+    A.filter(x => x.st === 'obat').forEach(x => k('resep', `Resep ${x.no} ${Pz(x.p).nama}`, `${Un(x.unit).n}, ${x.jauh ? 'ditulis dari luar klinik, ' : ''}${x.resep.map(r => Ob(r[0]).n).join(', ')}`, lama(x.sejak), 'Siapkan', 'keResep', x.id, { u: mnt(x.sejak) }));
     A.filter(x => x.st === 'kasir').forEach(x => k('kasir', `Tagihan ${x.no} ${Pz(x.p).nama}`, dr(x) + rp(total(x)), lama(x.sejak), 'Terima', 'keKasir', x.id, { u: mnt(x.sejak) }));
     S.online.filter(o => o.kapan === 'Hari ini' && onU(o)).forEach(o => k('daftar', `Daftar online ${o.nama}`, (uk ? '' : (o.unit ? Un(o.unit).n : 'Klinik belum dipilih') + ', ') + o.kel, lama(o.t), uk || o.unit ? 'Konfirmasi' : 'Buka', uk || o.unit ? 'konfirmasi' : 'buka', uk || o.unit ? o.kode : 'daftar/online', { u: mnt(o.t) }));
     S.minta.filter(m => !m.st).forEach(m => k('stok', `Permintaan obat ${Un(m.unit).n}`, m.isi.map(([o, q]) => `${Ob(o).n} × ${q}`).join(', '), lama(m.t), 'Buka', 'buka', 'stok/klinik', { u: mnt(m.t) }));
@@ -172,12 +184,17 @@ const KERJA = () => {
     const t = perlu();
     if (t.length)
         k('beli', `${t.length} obat perlu dipesan`, t.map(o => o.n).join(', '), '', 'Pesan', 'buka', 'beli/perlu', { u: -1 });
-    S.po.filter(dekatJt).forEach(x => k('beli', `Faktur ${x.faktur} jatuh tempo`, `${S.pemasok[x.pem]}, ${rp(totPo(x))}`, x.jt < 0 ? 'lewat' : `${x.jt} hari lagi`, 'Buka', 'buka', 'beli/faktur', { u: -1.5 }));
-    const g = S.peg.filter(p => !p.dibayar).length;
-    if (g)
-        k('gaji', `${g} gaji bulan ini belum dibayar`, rp(jum(S.peg.filter(p => !p.dibayar), p => slip(p).bersih)), '', 'Buka', 'buka', 'gaji', { u: -2 });
-    const d = jum(Object.values(S.akre), a => a.filter(x => !x[1]).length);
-    if (d)
-        k('akreditasi', `${d} dokumen akreditasi belum ada`, '', '', 'Buka', 'buka', 'akreditasi', { u: -3 });
+    S.beli.filter(dekatJt).sort((a, b) => a.jt < b.jt ? -1 : 1).forEach(f => k('beli', `Faktur ${f.faktur} ${hariLagi(f.jt) < 0 ? 'lewat jatuh tempo' : 'jatuh tempo'}`, `${S.pemasok[f.pem].n}, ${rp(sisaF(f))}`, kapanJt(f), 'Buka', 'bukaFaktur', f.no, { u: -1.5 }));
+    if (kelola())
+        S.absen.filter(a => !a.cek).forEach(a => k('absensi', a.st === 'izin' ? `Izin ${S.peg[a.i].n}` : a.st === 'sakit' ? `${S.peg[a.i].n} sakit` : `Absen ${S.peg[a.i].n} di luar area`, a.ket ? `"${a.ket}"` : 'tanpa keterangan', a.m || tglId(a.tgl, pendekT), 'Periksa', 'buka', 'absensi/hari', { u: -1.2 }));
+    const kp = tundaK();
+    if (kp)
+        k('kpi', `${kp} hasil KPI menunggu diperiksa`, S.peg.filter(p => p.kpi.some(x => !x.st)).map(p => p.n).join(', '), '', 'Periksa', 'buka', 'kpi', { u: -1.3 });
+    const g = S.peg.filter(p => !sudahG(p));
+    if (g.length)
+        k('gaji', `${g.length} gaji bulan ini belum dibayar`, rp(jum(g, p => slip(p).bersih)), '', 'Buka', 'buka', 'gaji', { u: -2 });
+    const d = tenggatAkre();
+    if (d.length)
+        k('akreditasi', d.length > 1 ? `${d.length} tugas akreditasi mendekati tenggat` : 'Satu tugas akreditasi mendekati tenggat', d.slice(0, 2).map(x => x.n).join(', '), kapan(d[0].tg), 'Buka', 'buka', 'akreditasi', { u: -3 });
     return r.sort((a, b) => b.pr - a.pr || b.u - a.u);
 };

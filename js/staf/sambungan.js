@@ -3,7 +3,7 @@
    Dari staf   : antre (nomor antrean), apotek (barang yang dijual, tahap pesanan, balasan apoteker) */
 
 /* naikkan bila susunan data contoh berubah, supaya simpanan lama tidak dipakai */
-const VERSI = 2;
+const VERSI = 3;
 
 const SENDIRI = ['pakai', 'hal', 'tab', 'panel', 'd', 'pil', 'lipat', 'kios'];
 
@@ -28,7 +28,7 @@ function simpanBrowser() {
         return;
     terakhir = j;
     gudang.tulis('staf', { v: VERSI, t: Date.now(), b: JSON.parse(j) });
-    const u = [...S.kunj].sort((a, b) => a.no < b.no ? -1 : 1);
+    const u = S.kunj.filter(k => !k.jauh && !k.ranap).sort((a, b) => a.no < b.no ? -1 : 1);
     const layani = {};
     for (const x of U4) {
         const a = u.filter(k => k.unit === x);
@@ -138,7 +138,7 @@ const ambilSemua = () => Object.values(MASUK).forEach(x => x[1]());
 
 function muatBrowser() {
     const s = gudang.baca('staf');
-    if (s?.v === VERSI && s.b?.noU && s.b.shift && Date.now() - s.t < 108e5)
+    if (s?.v === VERSI && s.b?.noU && s.b.akre?.dok && Date.now() - s.t < 108e5)
         Object.assign(S, s.b);
     try {
         const l = JSON.parse(sessionStorage.getItem('dzaky.layar'));

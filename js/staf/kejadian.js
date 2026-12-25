@@ -45,8 +45,22 @@ document.addEventListener('toggle', e => {
     }
 }, true);
 
+/* uang yang diketik langsung diberi titik: 1500000 menjadi 1.500.000 */
+const titikRibuan = t => {
+    const dariKanan = t.value.slice(t.selectionStart).replace(/\D/g, '').length;
+    const a = t.value.replace(/\D/g, '').replace(/^0+(?=\d)/, '');
+    t.value = a ? N(+a) : '';
+    let i = t.value.length;
+    for (let n = dariKanan; n && i; i--)
+        if (/\d/.test(t.value[i - 1]))
+            n--;
+    t.setSelectionRange(i, i);
+};
+
 document.addEventListener('input', e => {
     const t = e.target;
+    if (t.dataset.rupiah)
+        titikRibuan(t);
     const v = t.type === 'checkbox' ? t.checked : t.value;
     if (t.id === 'kata') {
         pilihC = 0;
@@ -56,7 +70,7 @@ document.addEventListener('input', e => {
     if (t.dataset.b) {
         const [f, ...a] = t.dataset.b.split(':');
         IKAT[f](v, ...a);
-        t.tagName === 'SELECT' ? gambar() : simpan();
+        t.tagName === 'SELECT' || t.dataset.live ? gambar() : simpan();
         return;
     }
     const k = t.dataset.d;
@@ -150,6 +164,8 @@ function simpan() {
 const HAL = {};
 const A = {};
 const PANEL = {};
+/* awalan kunci isian yang ada di panel rincian */
+const PANEL_ISI = /^(p\d+\.|ps\.|bf\.|rf\.|kel\.|ml\.|m\.|rj|ob\d+\.|tr\d+\.|tb\.|pg\.|ep\.|dok\.|kp\.|ab\.|iz\.|bg\.|cr\.)/;
 
 A.masuk = i => {
     S.pakai = +i;
@@ -196,9 +212,11 @@ A.set = v => {
 
 A.panel = v => {
     const i = v.indexOf('/');
-    if (v.startsWith('pasien/'))
-        Object.keys(S.d).filter(x => /^p\d+\./.test(x)).forEach(x => delete S.d[x]);
-    S.panel = { j: v.slice(0, i), v: v.slice(i + 1) };
+    const p = { j: v.slice(0, i), v: v.slice(i + 1) };
+    /* panel lain dibuka: isian panel sebelumnya yang belum disimpan dilupakan */
+    if (p.j !== S.panel?.j || p.v !== S.panel?.v)
+        Object.keys(S.d).filter(k => PANEL_ISI.test(k)).forEach(k => delete S.d[k]);
+    S.panel = p;
 };
 
 A.tutupPanel = () => {

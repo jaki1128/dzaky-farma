@@ -92,7 +92,7 @@ HAL.daftar = {
                     : `<p class="redup">${q.length > 1
                         ? 'Tidak ketemu. Pilih "Pasien baru" untuk mendaftarkan.'
                         : 'Ketik minimal dua huruf, misalnya "Hasan".'}</p>`}`
-            : `<div class="medan">${fld('Nama lengkap', 'b.nama', { ph: 'Sesuai KTP', kls: 'penuh' })}${fldLahir('b')}${fld('Alamat', 'b.alamat', { ph: 'Jalan, nomor rumah, kelurahan', kls: 'penuh', x: 'maxlength="200"' })}${fld('NIK (opsional)', 'b.nik', { ph: 'Boleh dikosongkan', x: 'inputmode="numeric" maxlength="16"' })}${fld('Jenis kelamin', 'b.jk', { pil: [['P', 'Perempuan'], ['L', 'Laki-laki']] })}${fld('Nomor WhatsApp', 'b.wa', { x: 'inputmode="tel"' })}${fld('Alergi obat', 'b.alergi', { pil: [['', 'Tidak ada'], 'Amoxicillin', 'Sulfa'] })}${fld('Nomor BPJS', 'b.bpjs', { ph: 'Kosongkan bila umum', x: 'inputmode="numeric" maxlength="13"' })}<label class="cek penuh"><input type="checkbox" id="f-b-setuju" data-d="b.setuju"${D('b.setuju') ? ' checked' : ''}>Bersedia menerima pesan promosi lewat WhatsApp</label></div>`}</section>
+            : `<div class="medan">${fld('Nama lengkap', 'b.nama', { ph: 'Sesuai KTP', kls: 'penuh' })}${fldLahir('b.lahir')}${fld('Jenis kelamin', 'b.jk', { pil: [['P', 'Perempuan'], ['L', 'Laki-laki']] })}${fld('Nomor WhatsApp', 'b.wa', { x: 'inputmode="tel"' })}${fld('Alamat', 'b.alamat', { ph: 'Jalan, nomor rumah, kelurahan', kls: 'penuh', x: 'maxlength="200"' })}${fld('NIK (opsional)', 'b.nik', { ph: 'Boleh dikosongkan', x: 'inputmode="numeric" maxlength="16"' })}${fld('Nomor BPJS', 'b.bpjs', { ph: 'Kosongkan bila umum', x: 'inputmode="numeric" maxlength="13"' })}${fld('Alergi obat', 'b.alergi', { pil: [['', 'Tidak ada'], 'Amoxicillin', 'Sulfa'] })}<label class="cek penuh"><input type="checkbox" id="f-b-setuju" data-d="b.setuju"${D('b.setuju') ? ' checked' : ''}>Bersedia menerima pesan promosi lewat WhatsApp</label></div>`}</section>
 <section class="tumpuk">
                 <h2>Kunjungan</h2>${unitKu() ? '' : fld('Klinik', 'k.unit', { pil: U4.map(u => [u, UNIT[u].n]) })}${dafis([['Dokter', U.dok]], 'kiriin')}${fld('Penjamin', 'k.jamin', { pil: pj, isi: jm })}${U.bpjs ? '' : `<p class="redup" style="margin-top:-6px">BPJS hanya untuk Klinik Umum dan Klinik Gigi.</p>`}${jm === 'BPJS' && (p || !lm)
             ? `<div class="baris ujung"><span class="redup">${D('cekB') === String(p?.id || 'baru') ? 'Simulasi: kartu aktif' : 'Kepesertaan belum dicek'}</span>${btn('Cek kepesertaan', 'set', 'cekB=' + (p?.id || 'baru'), 'b2 pas')}</div>`
@@ -122,11 +122,11 @@ A.daftarkan = () => {
         const n = D('b.nama').trim();
         if (n.length < 3)
             return no('Isi nama lengkap pasien.');
-        const tl = isoLahir(D('b.tgl').trim(), D('b.bln'), D('b.thn').trim());
+        const tl = tanggalDari(D('b.lahir'));
         const al = D('b.alamat').trim();
         const nik = D('b.nik').trim();
         if (!tl)
-            return no('Periksa tanggal lahir, misalnya 17 Agustus 1990.');
+            return no(D('b.lahir') ? 'Periksa tanggal lahir, misalnya 17 Agustus 1990.' : 'Pilih tanggal lahir pasien.');
         if (al.length < 5)
             return no('Isi alamat pasien.');
         if (nik && !nikSah(nik))

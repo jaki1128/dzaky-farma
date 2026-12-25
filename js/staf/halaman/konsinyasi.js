@@ -29,7 +29,7 @@ HAL.titip = {
 A.setor = v => {
     const o = Ob(v);
     const n = sisaSetor(o) * o.b;
-    catat(`Setoran titipan ${o.titip.pem}`, 0, n, 'Transfer', 'keluar');
+    catat('titip', `Setoran titipan ${o.titip.pem}`, [['titipan', n], ['bank', -n]], { b: 'apotek', s: '' });
     o.titip.setor = o.titip.laku;
     kabar(`${rp(n)} disetor ke ${o.titip.pem}.`);
 };
@@ -66,7 +66,7 @@ A.titipUbah = v => {
 
 PANEL.titipBaru = () => [
     'Barang titipan baru',
-    `${fld('Nama barang', 'tb.n')}${fld('Pemilik', 'tb.p')}<div class="medan">${fld('Setoran per barang', 'tb.b', { x: 'inputmode="numeric"' })}${fld('Harga jual', 'tb.h', { x: 'inputmode="numeric"' })}</div>${fld('Jumlah dititipkan', 'tb.q', { tipe: 'number', x: 'min="1"' })}<div>${btn('Simpan titipan', 'titipBaru')}</div>`
+    `${fld('Nama barang', 'tb.n')}${fld('Pemilik', 'tb.p')}<div class="medan">${fld('Setoran per barang', 'tb.b', { rp: 1, ph: '0' })}${fld('Harga jual', 'tb.h', { rp: 1, ph: '0' })}${fld('Jumlah dititipkan', 'tb.q', { ph: '0', x: 'inputmode="numeric" maxlength="5"' })}${fld('Satuan', 'tb.s', { pil: ['botol', 'kotak', 'buah', 'saset', 'pak'] })}</div>${fld('Kedaluwarsa (opsional)', 'tb.e', { tipe: 'month' })}<div>${btn('Simpan titipan', 'titipBaru')}</div>`
 ];
 
 A.titipBaru = () => {
@@ -74,31 +74,18 @@ A.titipBaru = () => {
     const p = D('tb.p').trim();
     const b = angkaD('tb.b');
     const h = angkaD('tb.h');
-    const q = parseInt(D('tb.q'));
+    const q = angkaD('tb.q');
     if (n.length < 3 || p.length < 3)
         return kabar('Isi nama barang dan pemiliknya.'), false;
     if (!b || h <= b)
         return kabar('Harga jual harus lebih besar dari setoran.'), false;
-    if (!(q > 0))
+    if (!q)
         return kabar('Isi jumlah yang dititipkan.'), false;
-    const id = Math.max(...S.obat.map(o => o.id)) + 1;
-    S.obat.push({
-        id,
-        kode: 'OB' + String(id).padStart(3, '0'),
-        n,
-        kat: 'Titipan',
-        g: 'lain',
-        s: 'buah',
-        h,
-        b,
-        stok: q,
-        min: 0,
-        batch: 'Titipan',
-        exp: '2028-12',
-        jual: 0,
-        titip: { pem: p, laku: 0, setor: 0 }
-    });
-    Object.keys(S.d).filter(k => k.startsWith('tb.')).forEach(k => delete S.d[k]);
+    if (S.obat.some(o => o.n.toLowerCase() === n.toLowerCase()))
+        return kabar('Barang dengan nama itu sudah ada.'), false;
+    const o = tambahObat({ n, kat: 'Titipan', g: 'lain', s: D('tb.s', 'botol'), h, b, ba: b, pem: -1, pabrik: p, exp: D('tb.e'), titip: { pem: p, laku: 0, setor: 0 } });
+    stok(o, q, 'Titipan masuk', ['Titipan', D('tb.e')]);
+    lupa('tb.');
     S.panel = null;
     kabar(`${n} siap dijual di Penjualan.`);
 };

@@ -19,7 +19,7 @@ HAL.resep = {
         const pilih = `<div class="saring rapat" role="group" aria-label="Saring klinik">${[['semua', 'Semua', semua.length], ...U4.map(u => [u, UNIT[u].s, semua.filter(k => k.unit === u).length])].map(([v, n, j]) => `<button type="button" data-a="set" data-v="ru=${v}" aria-pressed="${f === v}" aria-label="${n}, ${j} resep">${n}</button>`)
             .join('')}</div>`;
         if (!k)
-            return `<div style="max-width:520px">${pilih}</div>` + kosong(f === 'semua' ? 'Tidak ada resep menunggu' : `Tidak ada resep dari ${Un(f).n}`, 'Resep muncul di sini begitu dokter menekan "Kirim resep ke apotek".');
+            return `<div style="max-width:520px">${pilih}</div>` + kosong(f === 'semua' ? 'Tidak ada resep menunggu' : `Tidak ada resep dari ${Un(f).n}`, 'Resep muncul di sini begitu dokter mengirimnya, dari klinik atau dari rumah.');
         const p = Pz(k.p);
         const kurang = k.resep.filter(r => Ob(r[0]).stok < r[1]);
         const al = k.resep.filter(r => larang(p, Ob(r[0])));
@@ -32,15 +32,15 @@ HAL.resep = {
                   <div>
                     <p class="nama">${E(p.nama)}</p>
                     <p class="redup">${k.no}, ${usia(p)}, ${jm(k)}</p>
-                  </div>${alergi(p)}</div>
-                <p class="asal">${E(k.dok)}, ${Un(k.unit).n}<span class="redup">, dikirim ${pukul(k.sejak)}</span></p>
+                  </div>${alergi(p)}<span class="baris">${btn('Lihat resep', 'lihatResep', k.id, 'b2 pas')}${btn('Cetak etiket', 'etiket', k.id, 'b2 pas')}</span></div>
+                <p class="asal">${E(k.dok)}, ${Un(k.unit).n}<span class="redup">, ${k.jauh ? 'ditulis dari luar klinik' : 'dikirim'} ${pukul(k.sejak)}</span></p>${k.jauh ? `<p><b class="tebal">${E(k.ambil)}</b>${k.cat ? `. Catatan dokter: ${E(k.cat)}` : ''}</p>` : ''}
                 <ul class="obatL">${k.resep.map(([i, q, r]) => {
             const o = Ob(i);
             return `<li>
                   <div><b>${o.n}</b><p>${E(r)}</p>
                   </div>
                   <div class="g">${gol(o.g)}</div>
-                  <div class="q"><b>${q} ${o.s}</b><p>${o.stok < q ? `<span class="merah tebal">Stok tinggal ${o.stok}</span>` : `Stok ${N(o.stok)}`}, kedaluwarsa ${blnThn(o.exp)}</p>
+                  <div class="q"><b>${q} ${o.s}</b><p>${o.stok < q ? `<span class="merah tebal">Stok tinggal ${o.stok}</span>` : `Stok ${N(o.stok)}`}, rak ${E(o.rak || 'belum diisi')}, kedaluwarsa ${blnThn(o.exp)}</p>
                   </div>
                 </li>`;
         })
@@ -57,7 +57,9 @@ A.pilihResep = v => {
 
 A.serah = v => {
     const k = Kj(v);
+    const nilai = jum(k.resep, ([i, q]) => nilaiS(Ob(i), q));
     k.resep.forEach(([i, q]) => stok(Ob(i), -q, `Resep ${k.no}, ${Un(k.unit).n}`));
+    catat('serah', `Obat resep ${k.no}`, [['hpp', nilai], ['stok', -nilai]], { no: k.no, b: 'apotek' });
     k.serah = jam();
     kabar(`Obat ${Pz(k.p).nama} diserahkan. Berikutnya: ${lanjut(k)}.`);
 };

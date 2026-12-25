@@ -126,7 +126,7 @@ A.pulang = v => {
         kel: 'Rawat inap ' + b.n,
         dx: b.dx,
         ranap: true,
-        rinci: [[`Kamar ${b.n}, ${b.hari} hari`, b.hari * S.tarifKamar], ['Kunjungan dokter rawat inap', 50000 * b.hari]]
+        rinci: [[`Kamar ${b.n}, ${b.hari} hari`, b.hari * S.tarifKamar, 'ranap'], ['Kunjungan dokter rawat inap', 50000 * b.hari, 'jasa']]
     });
     kabar(`${Pz(b.p).nama} pulang, tagihannya sudah di kasir.`);
     S.kamar[v] = { n: b.n };

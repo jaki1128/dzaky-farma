@@ -1,21 +1,11 @@
 /* Master data */
 
-const angkaD = k => +D(k).replace(/\D/g, '');
-
 HAL.master = {
     tab: () => [['obat', 'Obat'], ['tarif', 'Tindakan dan tarif'], ['kamar', 'Kamar'], ['peg', 'Pegawai'], ['jamin', 'Penjamin']],
-    alat: t => t === 'obat' ? btn('Tambah obat', 'panel', 'obatBaru/1') : t === 'tarif' ? btn('Tambah tindakan', 'panel', 'tarifBaru/1') : '',
+    alat: t => t === 'obat' ? btn('Unduh Excel', 'excelObat', '', 'b2') + (boleh('impor') ? btn('Ambil dari Vmedis', 'buka', 'impor/obat', 'b2') : '') + btn('Tambah obat', 'panel', 'obatBaru/1') : t === 'tarif' ? btn('Tambah tindakan', 'panel', 'tarifBaru/1') : t === 'peg' ? btn('Tambah pegawai', 'panel', 'pegawai/baru') : '',
     isi(t) {
         return {
-            obat: () => tbl(['Obat', 'Kode', 'Golongan', 'Satuan', '>Harga beli', '>Harga jual', '>Stok minimum'], S.obat.map(o => R([
-                `<b class="tebal">${E(o.n)}</b><br><span class="redup kecil">${E(o.kat)}</span>`,
-                o.kode,
-                gol(o.g),
-                o.s,
-                rp(o.b),
-                rp(o.h),
-                N(o.min)
-            ], 'panel', 'obatUbah/' + o.id, S.panel?.v == o.id))),
+            obat: layarObat,
             tarif: () => tbl(['Tindakan', 'Klinik', 'Bahan yang dipotong', '>Tarif'], S.tarif.map((x, i) => R([
                 `<b class="tebal">${E(x[0])}</b>`,
                 x[2] ? x[2].map(u => UNIT[u].s).join(', ') : 'Semua',
@@ -23,59 +13,22 @@ HAL.master = {
                 rp(x[1])
             ], 'panel', 'tarifUbah/' + i, S.panel?.v == i))),
             kamar: () => tbl(['Kamar', 'Keadaan', '>Tarif per hari'], S.kamar.map(k => [k.n, k.p ? 'Terisi' : 'Kosong', rp(S.tarifKamar)])),
-            peg: () => tbl(['Pegawai', 'Grup menu'], S.peg.map(p => [nm(p.n, p.j), E((a => a ? peran0(a) : 'Belum punya akun')(S.akun.find(a => a.n === p.n)))])),
+            peg: () => tbl(['Pegawai', 'Jam kerja', 'Akun', '>Gaji pokok', '>Tunjangan penuh'], S.peg.map((p, i) => R([
+                nm(p.n, p.j),
+                p.jad.join(' sampai '),
+                E((a => a ? peran0(a) : 'Belum punya akun')(S.akun.find(a => a.n === p.n))),
+                rp(p.pokok),
+                rp(p.tunj)
+            ], 'panel', 'pegawai/' + i, S.panel?.v == i))),
             jamin: () => tbl(['Penjamin', '>Pasien'], S.jaminan.map(j => [j, S.pasien.filter(p => p.jamin === j).length]))
         }[t]();
     }
 };
 
-PANEL.obatBaru = () => [
-    'Tambah obat',
-    `${fld('Nama dan kekuatan', 'm.n', { ph: 'Misalnya: Zinc 20 mg' })}${fld('Kategori', 'm.k', { pil: [...new Set(S.obat.map(o => o.kat))] })}${fld('Golongan', 'm.g', { pil: Object.entries(GOL) })}${fld('Satuan', 'm.s', { pil: ['tablet', 'kapsul', 'botol', 'saset', 'tube'] })}<div class="medan">${fld('Harga beli', 'm.b', { x: 'inputmode="numeric"' })}${fld('Harga jual', 'm.h', { x: 'inputmode="numeric"' })}</div>
-        <div>${btn('Simpan obat', 'obatBaru')}</div>`
-];
-
 PANEL.tarifBaru = () => [
     'Tambah tindakan',
     `${fld('Nama tindakan', 'm.t')}${fld('Klinik', 'm.u', { pil: [['', 'Semua klinik'], ...U4.map(u => [u, UNIT[u].n])] })}${fld('Tarif (Rp)', 'm.r', { x: 'inputmode="numeric"' })}<div>${btn('Simpan tindakan', 'tarifBaru')}</div>`
 ];
-
-/* ubah data: isian awalnya nilai yang sekarang, tersimpan setelah tombol ditekan */
-const isianObat = o => {
-    const f = (l, k, v, x = {}) => fld(l, `ob${o.id}.${k}`, { isi: v, ...x });
-    const rupiah = { x: 'inputmode="numeric"' };
-    return `${f('Nama dan kekuatan', 'n', o.n)}<div class="medan">${f('Harga jual', 'h', N(o.h), rupiah)}${f('Harga beli', 'b', N(o.b), rupiah)}${f('Stok minimum', 'min', N(o.min), rupiah)}${f('Satuan', 's', o.s, { pil: [...new Set([o.s, 'tablet', 'kapsul', 'botol', 'saset', 'tube', 'ampul'])] })}</div>${f('Kategori', 'kat', o.kat, { pil: [...new Set(S.obat.map(x => x.kat))] })}${f('Golongan', 'g', o.g, { pil: Object.entries(GOL) })}`;
-};
-
-PANEL.obatUbah = v => [
-    'Ubah obat',
-    `${isianObat(Ob(v))}<p class="redup kecil">Harga baru dipakai untuk tagihan berikutnya. Tagihan yang sudah dibayar tidak berubah.</p>
-        <div class="baris">${btn('Simpan', 'obatUbah', v)}${btn('Batal', 'batalUbah', v, 'b2')}</div>`
-];
-
-const bersihOb = v => ['n', 'h', 'b', 'min', 's', 'kat', 'g'].forEach(k => delete S.d[`ob${v}.${k}`]);
-const balikOb = v => {
-    bersihOb(v);
-    S.panel = S.hal === 'stok' ? { j: 'obat', v } : null;
-};
-
-A.batalUbah = balikOb;
-
-A.obatUbah = v => {
-    const o = Ob(v);
-    const d = (k, asal) => D(`ob${v}.${k}`, String(asal));
-    const a = (k, asal) => +d(k, asal).replace(/\D/g, '');
-    const n = d('n', o.n).trim();
-    if (n.length < 3 || !a('h', o.h))
-        return kabar('Isi nama obat dan harga jualnya.'), false;
-    const lama = o.h;
-    Object.assign(o, { n, h: a('h', o.h), b: a('b', o.b), min: a('min', o.min), s: d('s', o.s), kat: d('kat', o.kat), g: d('g', o.g) });
-    if (!bebasJual(o))
-        o.toko = false;
-    S.log.unshift([jam(), aku().n, `Mengubah data ${o.n}`]);
-    balikOb(v);
-    kabar(lama !== o.h ? `Harga ${o.n} sekarang ${rp(o.h)}.` : `Data ${o.n} tersimpan.`);
-};
 
 PANEL.tarifUbah = i => [
     'Ubah tindakan',
@@ -97,31 +50,6 @@ A.tarifUbah = i => {
     kabar(`Tarif ${n} sekarang ${rp(h)}.`);
 };
 
-A.obatBaru = () => {
-    const n = D('m.n').trim();
-    if (n.length < 3 || !angkaD('m.h'))
-        return kabar('Isi nama obat dan harga jualnya.'), false;
-    const id = Math.max(...S.obat.map(o => o.id)) + 1;
-    S.obat.push({
-        id,
-        kode: 'OB' + String(id).padStart(3, '0'),
-        n,
-        kat: D('m.k', S.obat[0].kat),
-        g: D('m.g', 'bebas'),
-        s: D('m.s', 'tablet'),
-        h: angkaD('m.h'),
-        b: angkaD('m.b'),
-        stok: 0,
-        min: 50,
-        batch: 'Belum ada',
-        exp: '2028-12',
-        jual: 0
-    });
-    ['m.n', 'm.b', 'm.h'].forEach(k => S.d[k] = '');
-    S.panel = null;
-    kabar(`${n} ditambahkan. Stoknya masih nol.`);
-};
-
 A.tarifBaru = () => {
     const n = D('m.t').trim();
     if (!n || !angkaD('m.r'))
@@ -130,4 +58,46 @@ A.tarifBaru = () => {
     S.d['m.t'] = S.d['m.r'] = S.d['m.u'] = '';
     S.panel = null;
     kabar(`${n} langsung bisa dipilih dokter.`);
+};
+
+const BAG_P = [['klinik', 'Klinik'], ['apotek', 'Apotek'], ['dua', 'Dibagi dua, klinik dan apotek']];
+
+PANEL.pegawai = v => {
+    const p = S.peg[v] || { n: '', j: '', sip: '', bag: 'klinik', pokok: '', tunj: '', jad: ['08.00', '16.00'] };
+    const f = (l, k, isi, x = {}) => fld(l, 'pg.' + k, { isi, ...x });
+    return [
+        S.peg[v] ? E(p.n) : 'Tambah pegawai',
+        `${f('Nama lengkap', 'n', p.n, { ph: 'Dengan gelar bila ada' })}${f('Jabatan', 'j', p.j, { ph: 'Misalnya: Perawat' })}${f('Nomor SIP atau SIPA (opsional)', 'sip', p.sip, { ph: 'Dipakai di resep dan surat' })}
+        <div class="medan" style="grid-template-columns:1fr 1fr">${f('Masuk', 'a', p.jad[0].replace('.', ':'), { tipe: 'time' })}${f('Pulang', 'b', p.jad[1].replace('.', ':'), { tipe: 'time' })}${f('Gaji pokok', 'pokok', p.pokok && N(p.pokok), { rp: 1, ph: '0' })}${f('Tunjangan penuh', 'tunj', p.tunj && N(p.tunj), { rp: 1, ph: '0' })}</div>
+        ${f('Gajinya ditanggung', 'bag', p.bag, { pil: BAG_P })}
+        <div>${btn(S.peg[v] ? 'Simpan' : 'Tambah pegawai', 'simpanPeg', v)}</div>
+        <p class="redup kecil">Akun untuk masuk dibuat di Master / sistem, dengan nama yang sama.</p>`
+    ];
+};
+
+A.simpanPeg = v => {
+    const p = S.peg[v];
+    const d = (k, asal = '') => String(D('pg.' + k, asal)).trim();
+    const x = {
+        n: d('n', p?.n), j: d('j', p?.j), sip: d('sip', p?.sip), bag: d('bag', p?.bag || 'klinik'),
+        jad: [d('a', (p?.jad[0] || '08.00').replace('.', ':')), d('b', (p?.jad[1] || '16.00').replace('.', ':'))].map(j => j.replace(':', '.')),
+        pokok: angkaD('pg.pokok', String(p?.pokok || 0)), tunj: angkaD('pg.tunj', String(p?.tunj || 0))
+    };
+    if (x.n.length < 3 || x.j.length < 3)
+        return kabar('Isi nama dan jabatannya.'), false;
+    if (!x.jad[0] || !x.jad[1] || x.jad[1] <= x.jad[0])
+        return kabar('Periksa jam kerjanya, jam pulang harus setelah jam masuk.'), false;
+    if (S.peg.some((q, i) => i !== +v && q.n.toLowerCase() === x.n.toLowerCase()))
+        return kabar('Pegawai dengan nama itu sudah ada.'), false;
+    if (p) {
+        /* akunnya ikut berganti nama supaya tetap tersambung */
+        S.akun.filter(a => a.n === p.n).forEach(a => a.n = x.n);
+        Object.assign(p, x);
+    }
+    else
+        S.peg.push({ ...x, riw: [], kpi: [{ t: 'Hadir sesuai jadwal', target: 95, hasil: 95, sat: '%', b: 100, st: 1 }] });
+    lupa('pg.');
+    S.panel = null;
+    S.log.unshift([jam(), aku().n, `${p ? 'Mengubah' : 'Menambah'} data pegawai ${x.n}`]);
+    kabar(`${x.n} tersimpan.`);
 };

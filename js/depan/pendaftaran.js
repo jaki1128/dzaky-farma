@@ -31,6 +31,8 @@ function pilihKlinik() {
     $('dokter').classList.toggle('ada', !!u);
     tulis('t-klinik', u?.n, 'Belum dipilih');
     tulis('t-dokter', u?.dok, 'Mengikuti klinik');
+    /* kalender Klinik Anak langsung membuka tahun-tahun terakhir */
+    $('lahir').dataset.awal = klinikKini() === 'anak' ? new Date().getFullYear() : 1990;
     if (!$('tiket').classList.contains('jadi'))
         $('huruf').textContent = (u?.h || 'A') + '-';
     pesan('salah-klinik');
@@ -47,19 +49,7 @@ $('nama').oninput = e => {
     pesan('salah-nama');
 };
 
-$('lahir-bln').innerHTML = '<option value="">Bulan</option>' + BULAN.map((b, i) => `<option value="${i + 1}">${b}</option>`).join('');
-
-const lahirKini = () => ['tgl', 'bln', 'thn'].map(x => $('lahir-' + x).value.trim());
-const warnaBulan = () => $('lahir-bln').classList.toggle('kosong', !$('lahir-bln').value);
-warnaBulan();
-
-for (const x of ['tgl', 'bln', 'thn'])
-    $('lahir-' + x).oninput = () => {
-        warnaBulan();
-        pesan('salah-lahir');
-    };
-
-for (const x of ['alamat', 'wa', 'nik'])
+for (const x of ['lahir', 'alamat', 'wa', 'nik'])
     $(x).oninput = () => pesan('salah-' + x);
 
 const isianDaftar = () => document.querySelectorAll('#form-daftar input,#form-daftar select');
@@ -88,9 +78,7 @@ $('form-daftar').onsubmit = e => {
     const u = klinikKini();
     const n = $('nama').value.trim();
     const w = $('wa').value.replace(/\D/g, '');
-    const lh = lahirKini();
-    const kurang = lh.findIndex(x => !x);
-    const lahir = isoLahir(...lh);
+    const lahir = tanggalDari($('lahir').value);
     const al = $('alamat').value.trim();
     const nik = $('nik').value.replace(/\D/g, '');
     /* [pesan, benar, isi pesan, kotak yang dituju] sesuai urutan di formulir */
@@ -98,9 +86,9 @@ $('form-daftar').onsubmit = e => {
         ['klinik', u, 'Pilih klinik yang ingin Anda datangi.', 'kl-' + U4[0]],
         ['nama', n.length > 2, 'Isi nama lengkap pasien.', 'nama'],
         ['wa', waSah(w), 'Isi nomor yang diawali 08.', 'wa'],
-        ['lahir', lahir, kurang < 0 ? 'Periksa lagi tanggalnya, misalnya 17 Agustus 1990.' : 'Lengkapi tanggal, bulan, dan tahun lahir.', 'lahir-' + ['tgl', 'bln', 'thn'][Math.max(0, kurang)]],
-        ['alamat', al.length > 4, 'Isi alamat pasien.', 'alamat'],
-        ['nik', !$('nik').value.trim() || nikSah(nik), 'NIK harus 16 angka, atau kosongkan.', 'nik']
+        ['lahir', lahir, $('lahir').value.trim() ? 'Periksa lagi, misalnya 17 Agustus 1990.' : 'Pilih tanggal lahir pasien.', 'lahir'],
+        ['nik', !$('nik').value.trim() || nikSah(nik), 'NIK harus 16 angka, atau kosongkan.', 'nik'],
+        ['alamat', al.length > 4, 'Isi alamat pasien.', 'alamat']
     ];
     for (const [id, ok, isi] of cek)
         pesan('salah-' + id, ok ? '' : isi);
@@ -172,7 +160,6 @@ function kosongkan() {
             e.value = '';
     }
     $('kode').value = '';
-    warnaBulan();
     $('hari0').checked = true;
     pilihHari();
     for (const e of document.querySelectorAll('[name=klinik]'))

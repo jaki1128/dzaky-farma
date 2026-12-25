@@ -1,4 +1,5 @@
-/* Data contoh: menu, akun, klinik, pasien, obat. Nanti diganti basis data */
+/* Data contoh: menu, akun, klinik, pasien, dan kunjungan. Obat di obat.js, pegawai di pegawai.js,
+   transaksi di riwayat.js, akreditasi di akreditasi.js. Nanti diganti basis data */
 
 const MENU = [
     ['', [['home', 'Home', 'rumah'], ['dasbor', 'Dashboard', 'dasbor']]],
@@ -21,13 +22,14 @@ const MENU = [
             ['anjungan', 'Anjungan', 'kios'],
             ['erm', 'E-Rekam medik', 'berkas'],
             ['rj', 'Klinik RJ', 'dokter'],
+            ['eresep', 'Resep online', 'pena'],
             ['ri', 'Klinik RI', 'ranjang'],
             ['obatk', 'Obat klinik', 'suntik'],
             ['lab', 'Laboratorium', 'lab']
         ]
     ],
     ['Keuangan', [['kasir', 'Kasir', 'kasir'], ['keuangan', 'Keuangan', 'uang'], ['qris', 'QRIS & Membership', 'qr']]],
-    ['Pegawai', [['absensi', 'Absensi pegawai', 'jam'], ['kpi', 'KPI', 'sasaran'], ['gaji', 'Penggajian', 'dompet']]],
+    ['Pegawai', [['absensi', 'Absensi', 'jam'], ['kpi', 'KPI', 'sasaran'], ['gaji', 'Penggajian', 'dompet']]],
     ['Pemasaran', [['wa', 'WA marketing', 'toa'], ['survey', 'Survey', 'bintang']]],
     [
         'Pengelolaan',
@@ -50,8 +52,9 @@ const USUL = {
     kasir: ['home', 'daftar', 'jual', 'kasir', 'qris', 'absensi'],
     admin: SEMUA.map(m => m[0]),
     analis: ['home', 'lab', 'absensi'],
-    pemilik: ['home', 'dasbor', 'keuangan', 'bisnis', 'kpi', 'gaji', 'absensi', 'survey', 'wa'],
-    dokter: ['home', 'daftar', 'erm', 'rj', 'ri', 'obatk', 'dx']
+    pemilik: ['home', 'dasbor', 'keuangan', 'bisnis', 'akreditasi', 'kpi', 'gaji', 'absensi', 'survey', 'wa'],
+    perawat: ['home', 'daftar', 'rj', 'ri', 'obatk', 'absensi'],
+    dokter: ['home', 'daftar', 'erm', 'rj', 'eresep', 'ri', 'obatk', 'absensi', 'dx']
 };
 
 const ICD = [
@@ -114,6 +117,7 @@ const GOL = {
     bebas: 'Bebas',
     terbatas: 'Bebas terbatas',
     keras: 'Keras',
+    khusus: 'Narkotika dan psikotropika',
     alkes: 'Alat kesehatan',
     lain: 'Bukan obat'
 };
@@ -127,27 +131,19 @@ const ST = {
     selesai: 'Selesai'
 };
 
+/* jenis surat dan kode di nomornya */
+const JENIS_S = {
+    'Keterangan sakit': 'SKS',
+    'Keterangan sehat': 'SKH',
+    Rujukan: 'RJK',
+    'Persetujuan tindakan': 'PST',
+    'Penolakan tindakan': 'PNT'
+};
+const ROMAWI = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
+const nomorSurat = (n, j) => `${String(n).padStart(3, '0')}/${JENIS_S[j]}/${ROMAWI[new Date().getMonth()]}/${new Date().getFullYear()}`;
+
 const lampau = m => Date.now() - m * 6e4;
 const pukul = t => new Date(t).toTimeString().slice(0, 5).replace(':', '.');
-
-/* riwayat stok seminggu ke belakang: [waktu, obat, perubahan, keterangan, sisa] */
-const riwayatAwal = obat => obat.flatMap((o, i) => {
-    const saat = (hari, jam) => {
-        const d = new Date();
-        d.setDate(d.getDate() - hari);
-        d.setHours(jam, i * 17 % 60, 0, 0);
-        return +d;
-    };
-    const a = Math.max(1, Math.round(o.jual / 60));
-    const b = Math.max(1, Math.round(o.jual / 40));
-    const c = o.s === 'botol' ? 12 : o.stok > 100 ? 100 : 20;
-    const ket = o.g === 'keras' ? 'Resep klinik' : o.g === 'alkes' ? 'Dikirim ke klinik' : 'Penjualan';
-    return [
-        [saat(1, 9 + i % 10), o.id, -a, ket, o.stok],
-        [saat(3, 10 + i % 9), o.id, -b, ket, o.stok + a],
-        [saat(6, 9 + i % 5), o.id, c, o.titip ? 'Titipan masuk' : 'Stok masuk', o.stok + a + b]
-    ];
-}).sort((x, y) => y[0] - x[0]);
 
 const awal = () => {
     const P = (id, rm, nama, jk, lahir, akhir, alergi, jamin, setuju, poin) => ({
@@ -186,27 +182,6 @@ const awal = () => {
         hasil: {},
         ...x
     });
-    const O = (id, n, kat, g, s, h, b, stok, min, batch, exp, jual, x) => ({ id, kode: 'OB' + String(id).padStart(3, '0'), n, kat, g, s, h, b, stok, min, batch, exp, jual, ...x });
-    const hist = [[1450, 1120], [1300, 980], [1600, 1210], [0, 690], [1150, 870], [1240, 905], [1380, 1040], [1290, 960], [1510, 1130], [1420, 1015], [0, 640], [1100, 820], [1330, 990]].map(a => a.map(x => x * 1000));
-    const keluar = {
-        1: ['Belanja obat', 860000],
-        3: ['Listrik dan internet', 740000],
-        6: ['Belanja obat', 1250000],
-        9: ['Alat tulis dan nota', 185000],
-        12: ['Servis AC ruang tunggu', 450000]
-    };
-    const jurnal = [
-        [0, pukul(lampau(95)), 'Penjualan obat bebas', 42500, 0, 'Tunai', 'apotek'],
-        [0, pukul(lampau(130)), 'Penjualan obat bebas', 28000, 0, 'QRIS', 'apotek']
-    ];
-    hist.forEach(([a, k], i) => {
-        const o = i + 1;
-        if (k)
-            jurnal.push([o, '17.00', 'Pendapatan klinik', k, 0, 'Campuran', 'klinik']);
-        jurnal.push([o, '17.00', 'Pendapatan apotek', a, 0, 'Campuran', 'apotek']);
-        if (keluar[o])
-            jurnal.push([o, '11.20', keluar[o][0], 0, keluar[o][1], 'Transfer', 'keluar']);
-    });
     const s = {
         pakai: null,
         hal: 'home',
@@ -215,11 +190,16 @@ const awal = () => {
         pil: {},
         panel: null,
         lipat: {},
-        noSurat: 41,
+        noSurat: 43,
+        noR: 0,
         bayarDulu: false,
-        jurnal,
+        jurnal: [],
+        rekap: [],
+        mutasi: [],
+        beli: [],
+        /* persen dari jasa periksa dan tindakan yang menjadi hak dokter */
+        bagi: { umum: 60, anak: 60, tht: 60, gigi: 50 },
         log: [],
-        surat: [],
         rmBersama: false,
         noU: { umum: 7, anak: 3, tht: 2, gigi: 2 },
         akses: JSON.parse(JSON.stringify(USUL)),
@@ -229,6 +209,7 @@ const awal = () => {
             ['admin', 'Admin'],
             ['analis', 'Analis lab'],
             ['pemilik', 'Pemilik'],
+            ['perawat', 'Perawat'],
             ['dokter', 'Klinik']
         ],
         akun: [
@@ -237,6 +218,8 @@ const awal = () => {
             { id: 1, n: 'Dian Pratama', g: ['admin'], aktif: true },
             { id: 5, n: 'Rudi Hartono', g: ['analis'], aktif: true },
             { id: 8, n: 'Pemilik', g: ['pemilik'], aktif: true },
+            { id: 10, n: 'Sari Wulandari', g: ['perawat'], aktif: true },
+            { id: 11, n: 'Yoga Permana', g: ['perawat'], aktif: true },
             ...[2, 3, 7, 9].map((id, i) => ({ id, n: UNIT[U4[i]].dok, g: ['dokter'], unit: U4[i], aktif: true }))
         ],
         pasien: [
@@ -261,7 +244,7 @@ const awal = () => {
             P(19, '000127', 'Nabila Zahra', 'P', 2019, '0127', [], 'Umum', true, 0)
         ],
         kunj: [
-            K(1, 'umum', 1, 17, 148, 'Loket', 'selesai', 60, 'Kontrol tekanan darah', { td: '140/90', suhu: '36,6', nadi: '80', bb: '74' }, 'I10', [[9, 30, '1 x 1 tablet']], [], { serah: pukul(lampau(66)), bayar: 'BPJS' }),
+            K(1, 'umum', 1, 17, 148, 'Loket', 'selesai', 60, 'Kontrol tekanan darah', { td: '140/90', suhu: '36,6', nadi: '80', bb: '74' }, 'I10', [[9, 30, '1 x 1 tablet']], [], { serah: pukul(lampau(66)), bayar: 'BPJS', tetap: [['Pemeriksaan dokter umum', 50000, 'jasa'], ['Amlodipine 5 mg × 30', 27000, 'obat']] }),
             K(2, 'umum', 2, 3, 126, 'Loket', 'kasir', 11, 'Nyeri ulu hati sejak semalam', { td: '130/80', suhu: '36,8', nadi: '84', bb: '58' }, 'K30', [[8, 10, '1 x 1 kapsul sebelum makan'], [7, 10, '3 x 1 tablet dikunyah']], [], { serah: pukul(lampau(11)) }),
             K(3, 'umum', 3, 4, 97, 'Online', 'obat', 18, 'Batuk pilek tiga hari', { td: '120/80', suhu: '37,2', nadi: '82', bb: '69' }, 'J06.9', [[1, 10, '3 x 1 tablet sesudah makan'], [11, 1, '3 x 1 sendok takar']], []),
             K(4, 'umum', 4, 5, 84, 'Anjungan', 'lab', 33, 'Demam naik turun empat hari', { td: '110/70', suhu: '38,4', nadi: '96', bb: '51' }, 'R50.9', [], ['hb', 'leu', 'tro']),
@@ -318,30 +301,7 @@ const awal = () => {
                 t: lampau(75)
             }
         ],
-        obat: [
-            O(1, 'Paracetamol 500 mg', 'Pereda nyeri dan demam', 'bebas', 'tablet', 500, 280, 420, 150, 'PC2611', '2028-03', 1280, { toko: true }),
-            O(2, 'Amoxicillin 500 mg', 'Antibiotik', 'keras', 'kapsul', 1200, 760, 180, 100, 'AM2607', '2027-11', 540, { al: 'Amoxicillin' }),
-            O(3, 'CTM 4 mg', 'Alergi', 'terbatas', 'tablet', 300, 120, 260, 100, 'CT2605', '2028-01', 310, { toko: true }),
-            O(4, 'Ibuprofen 200 mg', 'Pereda nyeri dan demam', 'terbatas', 'tablet', 700, 390, 64, 100, 'IB2603', '2027-08', 420, { toko: true }),
-            O(5, 'Vitamin C 500 mg', 'Vitamin', 'bebas', 'tablet', 400, 210, 350, 100, 'VC2609', '2028-05', 760, { toko: true }),
-            O(6, 'Oralit 200 ml', 'Cairan', 'bebas', 'saset', 1500, 800, 38, 50, 'OR2512', '2027-02', 150, { toko: true }),
-            O(7, 'Antasida DOEN', 'Lambung', 'bebas', 'tablet', 350, 180, 220, 100, 'AN2606', '2028-02', 390),
-            O(8, 'Omeprazole 20 mg', 'Lambung', 'keras', 'kapsul', 1800, 1050, 140, 80, 'OM2604', '2027-09', 460),
-            O(9, 'Amlodipine 5 mg', 'Tekanan darah', 'keras', 'tablet', 900, 480, 310, 120, 'AL2608', '2028-04', 980),
-            O(10, 'Metformin 500 mg', 'Gula darah', 'keras', 'tablet', 600, 310, 280, 120, 'MF2602', '2027-01', 720),
-            O(11, 'OBH sirup 100 ml', 'Batuk', 'bebas', 'botol', 14000, 9500, 26, 15, 'OB2610', '2027-12', 62, { toko: true }),
-            O(12, 'Kotrimoksazol 480 mg', 'Antibiotik', 'keras', 'tablet', 800, 430, 150, 60, 'KT2601', '2027-10', 120, { al: 'Sulfa' }),
-            O(13, 'Paracetamol sirup 60 ml', 'Pereda nyeri dan demam', 'bebas', 'botol', 9500, 6200, 34, 20, 'PS2609', '2028-01', 88, { toko: true }),
-            O(14, 'Asam mefenamat 500 mg', 'Pereda nyeri dan demam', 'keras', 'tablet', 650, 340, 240, 100, 'AF2608', '2028-06', 510),
-            O(15, 'Lidocaine 2% ampul', 'Obat tindakan', 'keras', 'ampul', 6000, 3200, 85, 40, 'LD2607', '2028-02', 36),
-            O(16, 'Kasa steril', 'Alat kesehatan', 'alkes', 'lembar', 1500, 800, 420, 200, 'KS2610', '2029-10', 140),
-            O(17, 'Spuit 3 ml', 'Alat kesehatan', 'alkes', 'buah', 2500, 1300, 310, 150, 'SP2609', '2029-09', 72),
-            O(18, 'Sarung tangan', 'Alat kesehatan', 'alkes', 'pasang', 2000, 1100, 140, 150, 'ST2611', '2029-11', 96),
-            O(19, 'Salbutamol nebul 2,5 mg', 'Obat tindakan', 'keras', 'ampul', 9000, 5400, 60, 30, 'SB2605', '2027-11', 22),
-            O(20, 'Madu 250 ml', 'Titipan', 'lain', 'botol', 58000, 45000, 14, 5, 'Titipan', '2028-06', 10, { titip: { pem: 'Rumah Madu Contoh', laku: 6, setor: 0 } }),
-            O(21, 'Minyak telon 60 ml', 'Titipan', 'lain', 'botol', 27000, 21000, 9, 4, 'Titipan', '2028-03', 15, { titip: { pem: 'Toko Telon Contoh', laku: 11, setor: 5 } }),
-            O(22, 'Teh jahe celup', 'Titipan', 'lain', 'kotak', 19000, 14000, 20, 5, 'Titipan', '2027-09', 4, { titip: { pem: 'Dapur Jahe Contoh', laku: 4, setor: 4 } })
-        ],
+        obat: contohObat(),
         stokK: {
             umum: { 15: [9, 6], 16: [34, 20], 17: [22, 12], 18: [28, 20], 19: [5, 4] },
             anak: { 17: [10, 6], 18: [16, 10], 19: [7, 6] },
@@ -354,20 +314,13 @@ const awal = () => {
             [pukul(lampau(20)), 'tht', 18, 1, 'Irigasi telinga C-01'],
             [pukul(lampau(8)), 'gigi', 18, 1, 'Tambal gigi D-01']
         ],
-        pemasok: ['PBF Contoh Utama', 'PBF Contoh Medika', 'Alkes Contoh Jaya'],
+        pemasok: contohPemasok(),
         noPo: 7,
-        po: [
-            { no: 'PO-007', pem: 0, isi: [[6, 100, 800]], o: 1, st: 0 },
-            { no: 'PO-006', pem: 2, isi: [[16, 300, 800], [17, 200, 1300]], o: 9, st: 1, faktur: 'F-1182', jt: 3 },
-            { no: 'PO-005', pem: 1, isi: [[9, 300, 480], [8, 200, 1050]], o: 16, st: 1, faktur: 'F-0934', jt: 14 },
-            { no: 'PO-004', pem: 0, isi: [[1, 500, 280]], o: 31, st: 1, faktur: 'F-0871', jt: -1, lunas: true }
-        ],
-        shift: { buka: pukul(lampau(190)), oleh: 'Lina Astuti', modal: 300000, tunai: 42500 },
-        shiftL: [
-            [1, 'Lina Astuti', 300000, 614500, 0],
-            [1, 'apt. Maya Kusuma', 300000, 388000, -2000],
-            [2, 'Lina Astuti', 300000, 571500, 0]
-        ],
+        noBeli: 124,
+        noNota: 418,
+        shift: { no: 'SH-212', t: lampau(190), oleh: 'Lina Astuti', modal: 300000 },
+        shiftL: [],
+        tahan: [],
         /* [nama, tarif, klinik, bahan dari stok klinik, 1 = jasa periksa] */
         tarif: [
             ['Pemeriksaan dokter umum', 50000, ['umum'], [], 1],
@@ -468,144 +421,34 @@ const awal = () => {
             [5, 5, 5, 'Ruangannya bersih.'],
             [4, 4, 4, '']
         ],
-        peg: [
-            {
-                n: 'dr. Nadia Putri',
-                j: 'Dokter umum',
-                masuk: '07.48',
-                hadir: 21,
-                telat: 0,
-                pokok: 7500000,
-                tunj: 1500000,
-                kpi: [['Rekam medis lengkap di hari yang sama', 95, 97, '%'], ['Pasien diperiksa per hari', 20, 22, 'orang']]
-            },
-            {
-                n: 'dr. Citra Ayu, Sp.A',
-                j: 'Dokter anak',
-                masuk: '07.52',
-                hadir: 20,
-                telat: 0,
-                pokok: 9500000,
-                tunj: 1500000,
-                kpi: [['Rekam medis lengkap di hari yang sama', 95, 96, '%']]
-            },
-            {
-                n: 'dr. Farid Anwar, Sp.THT-KL',
-                j: 'Dokter THT',
-                masuk: '07.57',
-                hadir: 18,
-                telat: 1,
-                pokok: 9500000,
-                tunj: 1500000,
-                kpi: [['Rekam medis lengkap di hari yang sama', 95, 92, '%']]
-            },
-            {
-                n: 'drg. Bayu Saputra',
-                j: 'Dokter gigi',
-                masuk: '07.44',
-                hadir: 21,
-                telat: 0,
-                pokok: 8000000,
-                tunj: 1500000,
-                kpi: [['Rekam medis lengkap di hari yang sama', 95, 98, '%']]
-            },
-            {
-                n: 'Sari Wulandari',
-                j: 'Perawat',
-                masuk: '07.41',
-                hadir: 22,
-                telat: 1,
-                pokok: 3800000,
-                tunj: 500000,
-                kpi: [
-                    ['Tanda vital tercatat sebelum pasien ke dokter', 95, 91, '%'],
-                    ['Catatan rawat inap tiap giliran jaga', 100, 96, '%']
-                ]
-            },
-            {
-                n: 'apt. Maya Kusuma',
-                j: 'Apoteker',
-                masuk: '07.55',
-                hadir: 22,
-                telat: 0,
-                pokok: 4800000,
-                tunj: 750000,
-                kpi: [['Resep selesai dalam 15 menit', 90, 82, '%'], ['Stok cocok saat opname', 98, 99, '%']]
-            },
-            {
-                n: 'Rudi Hartono',
-                j: 'Analis laboratorium',
-                masuk: '08.09',
-                hadir: 20,
-                telat: 3,
-                pokok: 3700000,
-                tunj: 400000,
-                kpi: [['Hasil lab keluar dalam 60 menit', 90, 88, '%']]
-            },
-            {
-                n: 'Lina Astuti',
-                j: 'Kasir dan pendaftaran',
-                masuk: '07.50',
-                hadir: 22,
-                telat: 1,
-                pokok: 3500000,
-                tunj: 400000,
-                kpi: [['Pendaftaran selesai dalam 5 menit', 90, 93, '%'], ['Uang kas cocok saat tutup', 100, 100, '%']]
-            },
-            {
-                n: 'Yoga Permana',
-                j: 'Perawat',
-                masuk: '07.44',
-                hadir: 21,
-                telat: 0,
-                pokok: 3700000,
-                tunj: 600000,
-                kpi: [['Catatan rawat inap tiap giliran jaga', 100, 98, '%']]
-            },
-            {
-                n: 'Dian Pratama',
-                j: 'Admin',
-                masuk: '',
-                hadir: 21,
-                telat: 0,
-                pokok: 4000000,
-                tunj: 400000,
-                kpi: [['Dokumen akreditasi diperbarui', 90, 68, '%']]
-            }
-        ],
-        akre: {
-            tkk: [
-                ['Izin operasional klinik', 2],
-                ['Struktur organisasi dan uraian tugas', 2],
-                ['Berkas pegawai: STR dan SIP', 1],
-                ['Rencana kerja tahunan', 0]
-            ],
-            pmkp: [
-                ['Tim mutu dan jadwal rapat', 2],
-                ['Indikator mutu bulanan', 1],
-                ['Laporan insiden keselamatan pasien', 0],
-                ['Sasaran keselamatan pasien', 1]
-            ],
-            pkp: [
-                ['Alur pendaftaran pasien', 2],
-                ['Pengelolaan rekam medis', 2],
-                ['Pelayanan kefarmasian', 1],
-                ['Pelayanan laboratorium', 0],
-                ['Persetujuan tindakan medik', 1]
-            ]
-        },
-        bisnis: {
-            apotek: [27, 29, 28, 31, 33, 34],
-            klinik: [21, 22, 24, 23, 25, 28],
-            lab: [4, 4, 5, 5, 6, 6],
-            online: [0, 1, 1, 2, 2, 3],
-            biaya: [38, 40, 41, 42, 44, 45]
-        },
+        peg: contohPegawai(),
+        /* tunjangan kinerja = persen dari KPI ditambah persen dari absensi */
+        aturanK: { kpi: 70, hadir: 30 },
+        /* titik apotek belum diisi: Admin menetapkannya dari HP di menu Absensi */
+        lokasi: { lat: null, lng: null, radius: 100, toleransi: 5 },
+        akre: contohAkre(),
         ramai: [14, 22, 19, 11, 8, 16, 20, 9],
         waRiwayat: [['Pengingat kontrol tekanan darah', '3 hari lalu', 41, 38], ['Jadwal libur klinik', '12 hari lalu', 212, 197]],
         jaminan: ['Umum', 'BPJS'],
         kios: { l: 'awal', k: '' }
     };
-    s.mutasi = riwayatAwal(s.obat);
+    /* satu surat sudah jadi, satu lagi diajukan perawat dan menunggu dokter */
+    s.surat = [[43, 4, 3, 2, 21, 'Sari Wulandari', 0], [42, 17, 1, 1, 70, UNIT.umum.dok, 1]].map(([n, p, kunj, h, m, oleh, st]) => ({
+        no: nomorSurat(n, 'Keterangan sakit'), j: 'Keterangan sakit', p, kunj, h, u: '', unit: 'umum', dok: UNIT.umum.dok,
+        sip: s.peg.find(x => x.n === UNIT.umum.dok).sip, tgl: isoTgl(), mulai: isoTgl(), jam: pukul(lampau(m)), oleh, st
+    }));
+    s.nota = contohNota(s);
+    s.absen = contohAbsen(s.peg);
+    isiRiwayat(s);
+    /* pesanan: yang terbaru belum datang, sisanya menjadi faktur */
+    s.po = [
+        { no: 'PO-007', pem: 0, isi: [[6, 300, 800]], tgl: isoTgl(-1), st: 0 },
+        ...s.beli.slice(0, 3).map((f, i) => {
+            const t = new Date(f.tgl + 'T12:00');
+            t.setDate(t.getDate() - 1);
+            f.po = 'PO-00' + (6 - i);
+            return { no: f.po, pem: f.pem, isi: f.isi.map(r => [r.o, r.q, r.h]), tgl: iso(t), st: 1, faktur: f.no };
+        })
+    ];
     return s;
 };

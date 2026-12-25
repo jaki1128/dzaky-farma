@@ -64,4 +64,85 @@
     width: 118mm;
     height: 118mm;
   }
+
+  dialog.kertasD,
+  dialog.lebarD {
+    width: 100%;
+    padding: 0;
+  }
+
+  .notaD {
+    display: block;
+  }
+
+  .ttdS .qr {
+    width: 34mm;
+    height: 34mm;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .ttdS,
+  .ttd2,
+  .suratL .rL li,
+  .laporan tr,
+  .etiket {
+    break-inside: avoid;
+  }
+
+  .etiketL {
+    grid-template-columns: 1fr 1fr;
+    gap: 5mm;
+  }
+
+  .etiket {
+    border: 1px solid #000;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .laporan {
+    max-width: none;
+  }
+
+  .laporan .taut {
+    text-decoration: none;
+  }
+
+  /* kertas A4 selebar layar kecil, jadi susunan HP dikembalikan ke susunan surat */
+  .suratL dl {
+    grid-template-columns: 172px minmax(0,1fr);
+    gap: 7px 16px;
+  }
+
+  .suratL dd+dt {
+    margin-top: 0;
+  }
+
+  .ttdS {
+    justify-self: end;
+  }
+
+  .ttd2 {
+    gap: 40px;
+  }
+
+  /* satu laporan muat di satu lembar */
+  .laporan th,
+  .laporan td {
+    height: 27px;
+    padding: 3px 0;
+    font-size: 15px;
+  }
+
+  .laporan .j th,
+  .laporan .j td {
+    padding-top: 13px;
+  }
+
+  .laporan .h th,
+  .laporan .h td {
+    height: 42px;
+    font-size: 18px;
+  }
 }

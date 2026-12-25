@@ -42,7 +42,9 @@ A.balas = v => {
 };
 
 const TAHAP = ['Baru', 'Disiapkan', 'Dikirim', 'Selesai'];
-const totP = p => jum(p.isi, ([o, q]) => Ob(o).h * q);
+/* harga dikunci saat pesanan disiapkan, sebelum itu mengikuti harga sekarang */
+const hargaP = (p, o) => p.harga?.[o] ?? Ob(o).h;
+const totP = p => jum(p.isi, ([o, q]) => hargaP(p, o) * q);
 const aksiP = (p, i, k = '') => p.st < 3 ? btn(['Siapkan', p.kirim === 'Diantar' ? 'Kirim' : 'Siap diambil', 'Selesaikan'][p.st], 'maju', i, k) : '';
 
 HAL.online = {
@@ -73,9 +75,9 @@ PANEL.pesan = v => {
         `<div class="nm">${av(p.nama)}<span><b class="tebal">${E(p.nama)}</b><br><span class="redup kecil">${E(p.kirim)}, masuk ${lama(p.t)}${mnt(p.t) < 1 ? '' : ' lalu'}</span></span></div>${p.wa ? dafis([['WhatsApp', E(p.wa)], p.alamat && ['Alamat', E(p.alamat)]]) : ''}
             <ul class="tahap">${TAHAP.map((n, i) => `<li class="${i < p.st || p.st === 3 ? 'l' : i === p.st ? 'k' : ''}"><svg aria-hidden="true"><use href="#hex"/></svg><span>${n === 'Dikirim' && p.kirim !== 'Diantar' ? 'Siap diambil' : n}</span></li>`)
             .join('')}</ul>${dafis([
-            ...p.isi.map(([o, q]) => [`${Ob(o).n} × ${q}`, rp(Ob(o).h * q)]),
+            ...p.isi.map(([o, q]) => [`${Ob(o).n} × ${q}`, rp(hargaP(p, o) * q)]),
             ['<b class="tebal" style="color:var(--tinta)">Total</b>', `<b class="tebal">${rp(totP(p))}</b>`]
-        ])}<div>${aksiP(p, v)}</div>${kotakWa('pesan', v)}`
+        ])}<div class="baris">${aksiP(p, v)}${p.st ? btn('Kirim atau cetak nota', 'nota', v, 'b2') : ''}</div>${kotakWa('pesan', v)}`
     ];
 };
 
@@ -89,10 +91,22 @@ A.maju = v => {
     const kr = p.st === 0 && p.isi.find(([o, q]) => Ob(o).stok < q);
     if (kr)
         return kabar(`Stok ${Ob(kr[0]).n} tinggal ${N(Ob(kr[0]).stok)}. Hubungi pembeli dulu.`), false;
-    if (p.st === 0)
-        p.isi.forEach(([o, q]) => terjual(Ob(o), q, 'Pesanan ' + p.id));
+    const l = p.isi.map(([o, q]) => [Ob(o), q]);
+    const titip = l.filter(([o]) => o.titip);
+    const biasa = l.filter(([o]) => !o.titip);
+    if (p.st === 0) {
+        /* barangnya keluar dari rak saat disiapkan, uangnya dicatat saat selesai */
+        const pokok = jum(biasa, ([o, q]) => nilaiS(o, q));
+        const setor = jum(titip, ([o, q]) => nilaiS(o, q));
+        p.harga = Object.fromEntries(p.isi.map(([o]) => [o, Ob(o).h]));
+        catat('online', `Barang pesanan ${p.id}`, [['hpp', pokok], ['stok', -pokok], ['setoran', setor], ['titipan', -setor]], { no: p.id, b: 'apotek', s: '' });
+        l.forEach(([o, q]) => terjual(o, q, 'Pesanan ' + p.id));
+    }
     p.st++;
-    if (p.st === 3)
-        catat('Pesanan ' + p.id, totP(p), 0, 'QRIS', 'apotek');
+    if (p.st === 3) {
+        const t = jum(titip, ([o, q]) => hargaP(p, o.id) * q);
+        p.tBayar = Date.now();
+        catat('online', 'Pesanan ' + p.id, [['qris', totP(p)], ['online', t - totP(p)], ['jualTitip', -t]], { no: p.id, b: 'apotek', s: '' });
+    }
     kabar(`${p.id} sekarang ${p.st === 2 && p.kirim !== 'Diantar' ? 'siap diambil' : TAHAP[p.st].toLowerCase()}.`);
 };

@@ -1,15 +1,4 @@
-/* Kasir */
-
-const nota = k => {
-    const p = Pz(k.p);
-    return `<div class="nota">
-          <div class="atas"><svg aria-hidden="true"><use href="#lambang"/></svg><p class="tebal">Dzaky Farma</p>
-            <p class="redup kecil">${APOTEK.alamat}</p>
-          </div>
-          <ul>
-            <li class="redup"><span>${k.no}, ${E(p.nama)}<br>${Un(k.unit).n}</span><span style="white-space:nowrap">${hr(0, { day: 'numeric', month: 'short', year: 'numeric' })}</span></li>${biaya(k).map(b => `<li><span>${E(b[0])}</span><span>${rp(b[1])}</span></li>`).join('')}<li class="tot"><span>Total</span><span>${rp(total(k))}</span></li>${k.bayar ? `<li class="redup"><span>Dibayar dengan</span><span>${k.bayar}</span></li>` : ''}</ul>
-        </div>`;
-};
+/* Kasir: tagihan pasien klinik. Notanya ada di nota.js */
 
 HAL.kasir = {
     tab: () => [['tagih', `Tagihan (${S.kunj.filter(k => k.st === 'kasir').length})`], ['lunas', 'Sudah dibayar']],
@@ -26,7 +15,7 @@ HAL.kasir = {
         const K = 'ks' + k.id;
         const jn = jm(k);
         const c = D(K + 'c', jn === 'BPJS' ? 'BPJS' : 'Tunai');
-        const u = +String(D(K + 'u')).replace(/\D/g, '');
+        const u = angkaD(K + 'u');
         const cepat = [...new Set([t, Math.ceil(t / 5e4) * 5e4, Math.ceil(t / 1e5) * 1e5])].slice(0, 3);
         return `<div class="lajur">
               <div>
@@ -34,11 +23,11 @@ HAL.kasir = {
                 <ul class="antre">${a.map(x => `<li><button type="button" data-a="pilihKasir" data-v="${x.id}" aria-pressed="${x === k}"><span class="no">${x.no}</span><b>${E(Pz(x.p).nama)}</b><small class="angka">${rp(total(x))}, ${Un(x.unit).s}</small></button></li>`)
             .join('')}</ul>
               </div>
-              <section>${nota(k)}</section>
+              <section>${notaHtml(notaDari(k.id))}</section>
               <aside class="tumpuk" style="gap:18px">
                 <div class="nm">${av(p.nama)}<span><b class="tebal">${E(p.nama)}</b><br><span class="redup kecil">${jn}${p.poin ? `, anggota ${N(p.poin)} poin` : ''}</span></span></div><div class="bayar${jn === 'BPJS' ? '' : ' tiga'}">${['Tunai', 'QRIS', 'Debit', ...(jn === 'BPJS' ? ['BPJS'] : [])].map(x => `<button type="button" data-a="set" data-v="${K}c=${x}" aria-pressed="${x === c}">${x}</button>`)
             .join('')}</div>${c === 'Tunai'
-            ? `${fld('Uang diterima', K + 'u', { live: 1, ph: N(t), x: 'inputmode="numeric"' })}<div class="tunai">${cepat.map((x, i) => btn(i ? N(x) : 'Uang pas', 'set', `${K}u=${N(x)}`, 'b2 pas')).join('')}</div>
+            ? `${fld('Uang diterima', K + 'u', { live: 1, ph: N(t), rp: 1 })}<div class="tunai">${cepat.map((x, i) => btn(i ? N(x) : 'Uang pas', 'set', `${K}u=${N(x)}`, 'b2 pas')).join('')}</div>
                 <div>
                   <p class="redup">Kembalian</p>
                   <p class="besar" id="kembali">${u >= t ? rp(u - t) : u ? `Kurang ${rp(t - u)}` : 'Rp0'}</p>
@@ -61,27 +50,17 @@ A.bayar = v => {
     const p = Pz(k.p);
     const t = total(k);
     const c = D('ks' + v + 'c', jm(k) === 'BPJS' ? 'BPJS' : 'Tunai');
-    if (c === 'Tunai' && !S.shift.buka)
+    if (c === 'Tunai' && !S.shift.t)
         return kabar('Buka shift dulu di Penjualan dan shift.'), false;
-    k.tetap = biaya(k);
-    k.bayar = c;
-    if (c !== 'BPJS') {
-        const ob = k.ranap ? 0 : jum(k.resep, ([o, q]) => Ob(o).h * q);
-        if (t - ob)
-            catat(`${k.no} ${p.nama}`, t - ob, 0, c);
-        if (ob)
-            catat(`Obat ${k.no} ${p.nama}`, ob, 0, c, 'apotek');
-        if (p.poin)
-            p.poin += Math.floor(t / 1000);
-    }
+    /* rinciannya dikunci, supaya nota lama tidak berubah saat tarif atau harga diganti */
+    Object.assign(k, { tetap: biaya(k), bayar: c, tBayar: Date.now(), terima: c === 'Tunai' ? angkaD('ks' + v + 'u') : t });
+    catat('kunj', `${k.no}, ${Un(k.unit).n}`, isiTagihan(k.tetap, c, S.bagi[k.unit]), { no: k.no, u: k.unit, n: 1 });
+    if (c !== 'BPJS' && p.poin)
+        p.poin += Math.floor(t / 1000);
+    lupa('ks' + v);
     const s = lanjut(k);
     gambar();
-    A.nota(v);
+    A.nota(v, true);
     kabar(`Pembayaran ${p.nama} tercatat. Berikutnya: ${s}.`);
-    return false;
-};
-
-A.nota = v => {
-    dialog(nota(Kj(v)), 1);
     return false;
 };

@@ -19,6 +19,7 @@
   </style>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@500;600&family=Funnel+Sans:wght@400;500;600&family=League+Spartan:wght@700&display=swap">
   <link rel="stylesheet" href="css/depan.css">
+  <link rel="stylesheet" href="css/kalender.css">
   <script>if(!matchMedia('(prefers-reduced-motion:reduce)').matches&&!location.hash&&!location.search){document.documentElement.classList.add('buka');setTimeout(()=>document.documentElement.classList.remove('buka'),8000)}</script>
 </head>
 <body>
@@ -269,22 +270,11 @@
                 </div>
               </div>
             </div>
-            <fieldset aria-describedby="salah-lahir">
-              <legend>Tanggal lahir</legend>
-              <div class="lahir">
-                <input type="text" id="lahir-tgl" inputmode="numeric" maxlength="2" autocomplete="bday-day" placeholder="Tanggal" aria-label="Tanggal lahir">
-                <select id="lahir-bln" autocomplete="bday-month" aria-label="Bulan lahir"></select>
-                <input type="text" id="lahir-thn" inputmode="numeric" maxlength="4" autocomplete="bday-year" placeholder="Tahun" aria-label="Tahun lahir">
-              </div>
-              <div class="pesan">
-                <p class="salah" id="salah-lahir" role="alert"></p>
-              </div>
-            </fieldset>
             <div class="duaI">
               <div>
-                <label for="alamat">Alamat</label><input type="text" id="alamat" maxlength="200" autocomplete="street-address" placeholder="Jalan dan nomor rumah" aria-describedby="salah-alamat">
+                <label for="lahir">Tanggal lahir</label><input type="text" id="lahir" data-kalender inputmode="none" autocomplete="bday" placeholder="Pilih tanggal" aria-haspopup="dialog" aria-expanded="false" aria-describedby="salah-lahir">
                 <div class="pesan">
-                  <p class="salah" id="salah-alamat" role="alert"></p>
+                  <p class="salah" id="salah-lahir" role="alert"></p>
                 </div>
               </div>
               <div>
@@ -292,6 +282,12 @@
                 <div class="pesan">
                   <p class="salah" id="salah-nik" role="alert"></p>
                 </div>
+              </div>
+            </div>
+            <div>
+              <label for="alamat">Alamat</label><input type="text" id="alamat" maxlength="200" autocomplete="street-address" placeholder="Jalan, nomor rumah, kelurahan" aria-describedby="salah-alamat">
+              <div class="pesan">
+                <p class="salah" id="salah-alamat" role="alert"></p>
               </div>
             </div>
             <fieldset>
@@ -569,6 +565,7 @@
   <script src="js/bersama/klinik.js"></script>
   <script src="js/bersama/penyimpanan.js"></script>
   <script src="js/bersama/tanggal-lahir.js"></script>
+  <script src="js/bersama/kalender.js"></script>
   <script src="js/depan/dasar.js"></script>
   <script src="js/depan/garis.js"></script>
   <script src="js/depan/pembuka.js"></script>
